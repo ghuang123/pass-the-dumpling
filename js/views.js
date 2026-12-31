@@ -275,8 +275,10 @@
       PDR.cue('📱', 'Spin or choose', '转或选', 'h-line') +
       '<div class="h-line muted">' + R.btn(('🎲 ' + PD.L('Spin', '转')), 'spin', '', 'ghost small', (' aria-label="' + PD.L('Spin for them', '帮忙转') + '"')) + '</div>' +
       '<div class="game-dots">' + v.games.filter(function (g) { return v.eligible.indexOf(g.id) >= 0; }).map(function (g) {
-        return '<span style="' + esc(PD.tileStyle ? PD.tileStyle(g.color) : '') + '"><span aria-hidden="true">' + PDR.gameIcon(g.id) + '</span> ' + zhSpan(esc(PD.t(g.name))) + '</span>';
-      }).join('') + '</div></div>';
+        return R.btn('<span aria-hidden="true">' + PDR.gameIcon(g.id) + '</span> ' + zhSpan(esc(PD.t(g.name))), 'choose', g.id, 'game-chip',
+          ' style="' + esc(PD.tileStyle ? PD.tileStyle(g.color) : '') + '" title="' + esc(PD.L('Play ', '玩') + PD.t(g.name)) + '"');
+      }).join('') + '</div>' +
+      '<div class="muted small-note">' + PD.L('Tap a game here to pick it', '点这里的游戏也可以直接选') + '</div></div>';
   };
 
   H.spin = function (v, R) {
@@ -549,11 +551,12 @@
 
   P.turn = function (v, R) {
     var me = v.me;
-    if (!me.leader) {
-      return R.lookUp('🎲 ' + PD.L(esc(R.leaderName()) + ' is picking a game', esc(R.leaderName()) + '在选游戏') + (v.timers.turn ? ' · ⏱️ ' + R.timer(v.timers.turn) : '')) +
-        (me.vip ? R.btn('🎲 ' + PD.L('Spin for ' + esc(R.leaderName()), '帮' + esc(R.leaderName()) + '转'), 'spin', '', 'ghost wide') : '');
-    }
     var ui = R.ui;
+    if (!me.leader && !(me.vip && ui.choosing)) {
+      return R.lookUp('🎲 ' + PD.L(esc(R.leaderName()) + ' is picking a game', esc(R.leaderName()) + '在选游戏') + (v.timers.turn ? ' · ⏱️ ' + R.timer(v.timers.turn) : '')) +
+        (me.vip ? '<div class="stack">' + R.btn('🎲 ' + PD.L('Spin for ' + esc(R.leaderName()), '帮' + esc(R.leaderName()) + '转'), 'spin', '', 'ghost wide') +
+          R.local('👆 ' + PD.L('Pick for ' + esc(R.leaderName()), '帮' + esc(R.leaderName()) + '选'), 'choosing', '1', 'gold wide') + '</div>' : '');
+    }
     if (!ui.choosing) {
       return '<div class="ph-center">' + R.mascot('excited', 'mascot sm') + ('<div class="ph-big">' + PD.L('It\'s your turn!', '轮到你了') + '</div>') +
         (v.timers.turn ? ('<div class="muted" aria-label="' + PD.L('Auto-spin', '自动转') + '">⏱️ ') + R.timer(v.timers.turn) + '</div>' : '') + '</div>' +
@@ -562,7 +565,8 @@
     // Opening this list and tapping a tile send a "browse" act (data-browse), which gives the leader at least
     // another 60 s before the auto-spin. The countdown stays in the sticky foot so it's never a surprise.
     var sel = ui.sel;
-    return PDR.cue('👆', 'Choose a game', '选游戏', 'ph-task') + '<div class="game-list">' + (v.choose || []).map(function (g) {
+    return (me.leader ? PDR.cue('👆', 'Choose a game', '选游戏', 'ph-task')
+      : PDR.cue('👆', 'Pick for ' + esc(R.leaderName()), '帮' + esc(R.leaderName()) + '选', 'ph-task')) + '<div class="game-list">' + (v.choose || []).map(function (g) {
       var card = PD.ruleCards && PD.ruleCards[g.id], tag = card && card.tag;
       var long = fillText(PD.t(g.blurb), v.settings);
       return '<button type="button" class="game-item' + (tag ? ' tile' : '') + (sel === g.id ? ' on' : '') + '" data-local="sel" data-browse="1" data-v="' + esc(g.id) + '" style="border-color:' + esc(g.color) + '"' +

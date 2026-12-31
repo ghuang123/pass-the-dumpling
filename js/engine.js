@@ -722,8 +722,8 @@
           if (S.phase !== 'turn' || !isLeader || S.pause || !S.timers.turn) return;
           if (S.timers.turn < now() + C.BROWSE_MS) { S.timers.turn = now() + C.BROWSE_MS; dirty = true; }
           return;
-        case 'choose':
-          if (S.phase !== 'turn' || !isLeader) return;
+        case 'choose': // the leader, the VIP, or a tap on the TV can pick (Dec 31: "I want to be able to pick the game")
+          if (S.phase !== 'turn' || !(isLeader || vip)) return;
           if (!chooseGame(String(v))) return;
           enterRules(String(v));
           return;
@@ -969,6 +969,8 @@
       if (S.phase === 'turn' && v.me.leader) {
         v.choose = eligibleGames().map(gameMeta);
         buzz = 'turn' + n.turn;
+      } else if (S.phase === 'turn' && v.me.vip) {
+        v.choose = eligibleGames().map(gameMeta);
       }
       if (S.phase === 'rules' && S.rulesInfo) {
         v.rules = { game: gameMeta(PDR.getGame(S.rulesInfo.game)) };
