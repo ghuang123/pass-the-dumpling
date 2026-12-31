@@ -718,12 +718,24 @@
 
   // ---------- the cutter: MediaPipe Tasks Vision, loaded at runtime, on-device ----------
   var MP_VER = '0.10.14';
-  var MP_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + MP_VER;
-  var MODELS = {
+  var MP_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + MP_VER;
+  var MP_REMOTE_MODELS = {
     face: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',
     selfie: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
     multi: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'
   };
+  // Self-hosted copy (vendor/mediapipe next to index.html) is tried first, so the cutout works
+  // even where the CDN is blocked; the CDN is the fallback (and the only source inside Claude).
+  function mpLocalBase() {
+    try { return new URL('vendor/mediapipe', location.href).href.replace(/\/$/, ''); } catch (e) { return ''; }
+  }
+  var MP_SOURCES = (function () {
+    var list = [], loc = (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) ? mpLocalBase() : '';
+    if (loc) list.push({ base: loc, models: { face: loc + '/models/blaze_face_short_range.tflite', selfie: loc + '/models/selfie_segmenter.tflite', multi: loc + '/models/selfie_multiclass_256x256.tflite' } });
+    list.push({ base: MP_CDN, models: MP_REMOTE_MODELS });
+    return list;
+  })();
+  var MODELS = MP_SOURCES[0].models;
   var cutState = { state: 'idle', engine: '', err: '' }; // idle | loading | ready | failed | off
   var visionP = null, faceP = null, segP = {};
   function cutOff() {
@@ -743,12 +755,19 @@
       p.then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
     });
   }
+  function visionFrom(i) {
+    var src = MP_SOURCES[i];
+    return dynImport(src.base + '/vision_bundle.mjs').then(function (mp) {
+      if (!mp || !mp.FilesetResolver || !mp.ImageSegmenter || !mp.FaceDetector) throw new Error('cutter script looks wrong');
+      return mp.FilesetResolver.forVisionTasks(src.base + '/wasm').then(function (fs) { MODELS = src.models; return { mp: mp, fs: fs }; });
+    }).catch(function (e) {
+      if (i + 1 < MP_SOURCES.length) return visionFrom(i + 1);
+      throw e;
+    });
+  }
   function vision() {
     if (!visionP) {
-      visionP = dynImport(MP_BASE + '/vision_bundle.mjs').then(function (mp) {
-        if (!mp || !mp.FilesetResolver || !mp.ImageSegmenter || !mp.FaceDetector) throw new Error('cutter script looks wrong');
-        return mp.FilesetResolver.forVisionTasks(MP_BASE + '/wasm').then(function (fs) { return { mp: mp, fs: fs }; });
-      });
+      visionP = visionFrom(0);
       visionP.catch(function () { visionP = null; });
     }
     return visionP;
