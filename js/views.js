@@ -341,7 +341,7 @@
     return '<div class="results center-col">' + R.mascot(r.skipped ? 'happy' : 'celebrate', 'mascot sm') +
       '<div class="h-title">' + esc(PD.t(r.title)) + '</div>' + (meta ? '<div class="h-line muted">' + gameName(meta) + '</div>' : '') +
       (r.skipped ? (('<div class="h-line" aria-label="' + PD.L('Skipped. Points already earned are kept.', '跳过了，已得的分保留。') + '">⏭ ') + PD.L('Skipped', '跳过') + '</div>') : '') +
-      (r.lines.length ? '<ul class="list big">' + r.lines.map(function (l) { return '<li>' + (l.pts ? '<span class="pts">' + esc(PD.t(l.pts)) + '</span>' : '') + esc(PD.t(l.text)) + '</li>'; }).join('') + '</ul>' : '') +
+      (r.lines.length ? '<ul class="list big' + (r.lines.length > 5 ? ' long' : '') + '">' + r.lines.map(function (l) { return '<li>' + (l.pts ? '<span class="pts">' + esc(PD.t(l.pts)) + '</span>' : '') + esc(PD.t(l.text)) + '</li>'; }).join('') + '</ul>' : '') +
       ('<div class="h-sub"><span aria-hidden="true">🏆</span> ' + PD.L('Points', '得分') + '</div>') + R.ptsChips(r.points, r.hidden) +
       (r.hidden && r.hidden.people ? PDR.cue('📱', 'Check your phone', '看手机', 'h-line muted') : '') +
       '<div class="h-line muted"><span aria-hidden="true">⏱️</span> ' + R.timer(v.timers.auto) + ' ' + R.btn(('⏭ ' + PD.L('Next', '下一步')), 'next', '', 'ghost small') + '</div></div>';
@@ -629,7 +629,7 @@
       h = '<div class="ph-center">' + R.lantern() + '<div class="ph-big">' + (w.done === 'wish' ? ('🏮 ' + PD.L('Lit ✓', '点亮了')) : ('⏭ ' + PD.L('Skipped', '跳过'))) + '</div>' +
         '<div class="muted" aria-label="' + PD.L(w.lit + ' of ' + w.total + ' lanterns lit. Look up!', '已点亮' + w.lit + '/' + w.total + '盏灯笼，看大屏幕！') + '">' + w.lit + ' / ' + w.total + ' 🏮 · 👀</div></div>';
     } else {
-      h = PDR.cue('🏮', 'Make a wish', '许个愿', 'ph-task') + (('<div class="muted" aria-label="' + PD.L('One secret wish for 2027. No names are shown.', '给2027年许一个秘密心愿，不显示名字。') + '">🤫 ') + PD.L('No names', '不显示名字') + '</div>') +
+      h = PDR.cue('🏮', 'Make a wish', '许个愿', 'ph-task') + (v.timers && v.timers.wish ? '<div class="h-line"><span aria-hidden="true">⏱️</span> ' + R.timer(v.timers.wish) + '</div>' : '') + (('<div class="muted" aria-label="' + PD.L('One secret wish for 2027. No names are shown.', '给2027年许一个秘密心愿，不显示名字。') + '">🤫 ') + PD.L('No names', '不显示名字') + '</div>') +
         ('<form class="wish-form" data-form="wish"><textarea name="v" data-keep="wish" maxlength="80" rows="4" placeholder="' + PD.L('In 2027 I wish…', '2027年我希望……') + '" aria-label="' + PD.L('Your wish for 2027', '你的2027心愿') + '"></textarea>') +
         '<div class="count-small"><span data-count-for="wish">0</span> / 80</div><div class="form-msg" role="status">' + esc(R.ui.msg || '') + '</div>' +
         ('<div class="row"><button type="button" class="btn ghost" data-act="wish" data-v="">⏭ ' + PD.L('Skip', '跳过') + ('</button><button type="submit" class="btn gold" aria-label="' + PD.L('Hang my lantern', '挂上我的灯笼') + '">🏮 ') + PD.L('Hang it', '挂上') + '</button></div></form>');

@@ -28,7 +28,7 @@
       { en: 'Everyone votes at the same time on their own phone. {t:30} seconds.', zh: '大家同时用自己的手机投票。{t:30}秒。' },
       { en: 'The leader also makes a secret prediction: who gets the most votes?', zh: '主持人还要秘密预测：谁会得最多票？' },
       { en: 'The big screen shows how many votes each person got, fewest first. Never who voted for whom.', zh: '大屏幕从少到多显示每人得几票，不显示谁投了谁。' },
-      { en: 'Points go to everyone who voted for the top person.', zh: '投给得票最多的人，都能得分。' }
+      { en: 'With 6 or more players, everyone who voted for the top person gets +1. The leader gets +2 for a right prediction.', zh: '6人或以上时，投给得票最多的人各 +1 分。主持人预测对了 +2 分。' }
     ],
     leader: [
       { en: 'Read the question out loud, then tap Open voting.', zh: '大声读问题，然后点“开始投票”。' },
@@ -36,7 +36,7 @@
     ],
     others: [
       { en: 'Tap one name on your phone. Yourself is allowed.', zh: '在手机上点一个名字。可以选自己。' },
-      { en: 'Want points? Vote for who most people will pick.', zh: '想得分？投给大多数人会选的人。' }
+      { en: 'With 6 or more players: vote for who most people will pick to score +1.', zh: '6人或以上时：投给大多数人会选的人，+1 分。' }
     ],
     dont: [
       { en: 'Don\'t peek at anyone else\'s phone while they vote.', zh: '别人投票的时候，不要偷看别人的手机。' },
@@ -48,6 +48,10 @@
       { en: 'Can I vote for myself? Yes!', zh: '可以投自己吗？可以！' },
       { en: 'Who voted for me? Nobody sees that. The big screen shows counts only, and your own phone tells you if you scored.', zh: '谁投了我？没人看得到。大屏幕只显示票数，你自己的手机会告诉你有没有得分。' },
       { en: 'Phone dropped before you voted? No vote from you this time. Voting ends as soon as everyone still here has voted.', zh: '还没投票手机就断了？这次就不算你的票。在场的人都投完，投票马上结束。' }
+    ],
+    points: [
+      { en: 'Leader predicted the top person: +2. In a tie, any tied person counts.', zh: '主持人预测对了：+2 分。平票时，选中其中任何一人都算对。' },
+      { en: 'With 6 or more players: +1 to everyone who voted for the top person. With fewer, votes score nothing, so nobody can work out who voted for whom.', zh: '6人或以上时：投给得票最多的人，每人 +1 分。人少时投票不计分，这样没人能猜出谁投了谁。' }
     ],
     short: [
       { en: 'Read the question out loud, then open the voting.', zh: '大声读问题，然后开始投票。' },
