@@ -45,6 +45,7 @@
     var room = (PD.roomRules && PD.roomRules[id]) || {};
     var out = {};
     ['intro', 'steps', 'leader', 'others', 'dont', 'example', 'points', 'win', 'edge'].forEach(function (k) { out[k] = fillLines(room[k] || base[k], settings); });
+    out.play = fillLines(room.play, settings);
     out.short = fillLines(room.short || base.points || base.steps, settings);
     var role = room.role || {};
     out.role = { leader: role.leader ? fillLines(role.leader, settings)[0] : null, others: role.others ? fillLines(role.others, settings)[0] : null };
@@ -315,12 +316,14 @@
       (rr.edge ? ('<section class="card rs edge"><div class="rs-h">' + PD.L('What if…', '如果……怎么办') + '</div>') + R.ruleList(ruleLines(rr.edge).slice(0, 4)) + '</section>' : '') +
       '</div>';
     var pics = PDR.picCard(meta.id, 'big');
+    // Example round: a 4-beat story of people playing one turn. Shown open (not behind More) on the full card.
+    var play = !short && rr.play && rr.play.length ? ('<section class="card rs play"><div class="rs-h">▶ ' + PD.L('Example round', '玩法示例') + '</div>') + R.ruleList(ruleLines(rr.play), true) + '</section>' : '';
     var full = (rr.intro && !short ? '<div class="rh-intro">' + R.ruleList(ruleLines(rr.intro).slice(0, 1)) + '</div>' : '') + page1 + page2;
     return '<div class="rules-host' + (short ? ' short' : ' paged') + (flipped ? ' flip' : '') + '"' + (pics ? ' data-pics="1"' : '') + (flipAt ? ' data-flip-at="' + flipAt + '"' : '') + '>' +
       '<div class="rh-top"><div class="rh-swatch" style="background:' + esc(meta.color) + '"></div><div class="rh-name">' + bi(meta.name, 'xl') + '</div>' +
       (short || pics ? '' : '<div class="rh-pages" aria-hidden="true"><b class="d1"></b><b class="d2"></b></div>') +
       ('<div class="rh-lead" aria-label="' + PD.L('Leader: ', '主持人：')) + esc(R.leaderName()) + '"><span aria-hidden="true">👑</span> ' + esc(R.leaderName()) + '</div></div>' +
-      (pics ? pics + PDR.more(full, 'rh-more') : full) +
+      (pics ? pics + play + PDR.more(full, 'rh-more') : play + full) +
       ('<div class="rh-foot" aria-label="' + PD.L('Starting soon, or the leader taps I\'m ready', '马上开始，或主持人点“准备好了”') + '"><span aria-hidden="true">⏱️</span> ') + R.timer(v.timers.rules, { tick: true }) + ' ' + R.btn(('▶ ' + PD.L('Start', '开始')), 'startnow', '', 'primary small') + '</div>' +
       '</div>';
   };
