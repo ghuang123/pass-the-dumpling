@@ -559,6 +559,9 @@
       '<div class="av-figs" role="group" aria-label="' + tr('Outfit', '服装') + '">' + list.map(function (f) {
         var L = figLabel(f);
         var nm = tr(L.en, L.zh); // the hanbok keeps its Korean name 한복 in both languages
+        // Neutral shows both cuts of Hanfu / Hanbok / red jacket / knit: say which is which.
+        var twin = list.filter(function (g) { var G = figLabel(g); return G.en === L.en; }).length > 1;
+        if (twin && BODIES[f] && STYLES[BODIES[f].s]) nm += ' (' + tr(STYLES[BODIES[f].s].en.toLowerCase(), STYLES[BODIES[f].s].zh) + ')';
         return '<button class="av-fig" type="button" data-pickfig="' + f + '" aria-pressed="' + (m.fig === f) + '" aria-label="' +
           esc(nm + (L.ko ? ' ' + L.ko : '')) + '">' +
           avatarHTML({ id: m.id, name: m.name, outfit: BODIES[f].c, acc: 'none', fig: f, style: m.style }, tpx, { bob: false, thumb: true }) +
@@ -648,7 +651,7 @@
     '.av-pick-compact .av-fig{flex:0 0 80px;scroll-snap-align:start;}' +
     '.av-pick-compact .av-fig-n{font-size:12px;}' +
     // editor
-    '.av-ed{background:rgba(29,47,42,.45);z-index:700;display:flex;align-items:flex-end;justify-content:center;padding:calc(var(--safe-t,0px) + 12px) 0 0;}' +
+    '.av-ed{position:fixed;top:0;right:0;bottom:0;left:0;overscroll-behavior:contain;background:rgba(29,47,42,.45);z-index:700;display:flex;align-items:flex-end;justify-content:center;padding:calc(var(--safe-t,0px) + 12px) 0 0;}' +
     '.av-ed-card{background:var(--paper,' + IVORY + ');color:' + INK + ';width:100%;max-width:480px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:28px 28px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;box-shadow:0 -10px 30px rgba(29,47,42,.25);}' +
     '.av-ed-top{display:flex;align-items:center;justify-content:' + (FLAVOR === 'room' ? 'space-between' : 'flex-start') + ';gap:10px;}' +
     '.av-ed-top .title{font-size:26px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}' +
@@ -666,6 +669,7 @@
     '.av-opt[disabled]{opacity:.45;cursor:default;}' +
     '.av-opt[aria-pressed="true"],.av-acc[aria-pressed="true"]{background:' + JADE + ';color:#fff;}' +
     '.av-msg{font-size:15px;font-weight:700;color:var(--ink-soft,#4B5E57);min-height:1em;}' +
+    '.av-intro{font-size:20px;font-weight:800;line-height:1.3;margin:4px 0 2px;}' +
     '.av-small{font-size:14px;color:var(--ink-soft,#4B5E57);font-weight:600;}' +
     '.av-stage{position:relative;width:min(100%,330px,44vh);margin:0 auto;aspect-ratio:1/1;border-radius:24px;overflow:hidden;background:' + INK + ';touch-action:none;}' +
     '.av-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;}' +
@@ -993,9 +997,10 @@
       var has = !!get(id);
       ov.innerHTML =
         '<div class="av-ed-card" role="dialog" aria-modal="true" aria-label="' + tr('Figurine for ' + esc(m.name), esc(m.name) + '的小人像') + '">' +
-        '<div class="av-ed-top"><div class="title">' + esc(m.name) + '</div>' +
+        '<div class="av-ed-top"><div class="title">' + (m.name && m.name !== '?' ? esc(m.name) : tr('Your figurine', '你的小人像')) + '</div>' +
         '<button class="av-ed-x" type="button" data-avx="close" aria-label="' + tr('Close', '关闭') + '">&times;</button></div>' +
-        '<div class="av-small"' + zhAttr() + '>' + tr('Make your figurine', '做你的小人像') + '</div>' +
+        (o.intro && !has ? '<div class="av-intro"' + zhAttr() + '>📸 ' + tr('First, a selfie! Your face goes on your little figurine.', '先来张自拍！你的脸会放在小人像上。') + '</div>'
+          : '<div class="av-small"' + zhAttr() + '>' + tr('Make your figurine', '做你的小人像') + '</div>') +
         '<div class="av-ed-prev">' + avatarHTML(m, 124, { label: true }) + '</div>' +
         '<div class="av-file-row">' +
         '<label class="btn primary av-file">' + tr('Take a selfie', '自拍') + '<input type="file" accept="image/*" capture="user" data-avfile="cam" aria-label="' + tr('Take a selfie', '自拍') + '"></label>' +
@@ -1009,7 +1014,7 @@
           return '<button class="chip av-acc" type="button" data-avacc="' + k + '" aria-pressed="' + (m.acc === k) + '"' + zhAttr() + '>' + tr(ACCS[k].en, ACCS[k].zh) + '</button>';
         }).join('') + '</div>' +
         '<div class="av-msg" role="status">' + esc(msg) + '</div>' +
-        '<button class="btn gold wide" type="button" data-avx="close">' + tr('Done', '好了') + '</button>' +
+        '<button class="btn ' + (o.intro && !has ? 'ghost' : 'gold') + ' wide" type="button" data-avx="close">' + (o.intro && !has ? tr('Skip for now', '先跳过') : tr('Done', '好了')) + '</button>' +
         '</div>';
       msg = '';
       wireMain();

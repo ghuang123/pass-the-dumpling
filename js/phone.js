@@ -211,7 +211,7 @@
       '<input id="jname" class="name-in" data-keep="name" value="' + esc(name) + ('" maxlength="12" autocomplete="nickname" enterkeyhint="go" placeholder="' + PD.L('Name', '名字') + '" aria-label="' + PD.L('Your name', '你的名字') + '">') +
       '<div class="join-av"><div class="join-prev">' + (PD.avatarHTML ? PD.avatarHTML(me, 'm') : '') + '</div><div class="stack">' +
       (PD.avatar && PD.avatar.pickerHTML ? PD.avatar.pickerHTML(me, { compact: true }) : ('<div class="lbl">👗 ' + PD.L('Outfit', '衣服') + '</div>') + swatches(outfit)) +
-      ('<button type="button" class="btn ghost small" data-selfie="1" aria-label="' + PD.L('Add a selfie (optional)', '加一张自拍（可选）') + '">🤳 ' + PD.L('Selfie?', '自拍') + '</button></div></div>') +
+      ('<button type="button" class="btn ' + (PD.avatar && PD.avatar.get('me') ? 'ghost' : 'gold') + ' wide" data-selfie="1" aria-label="' + (PD.avatar && PD.avatar.get('me') ? PD.L('Change my selfie', '换自拍') : PD.L('Add a selfie', '加一张自拍')) + '">📸 ' + (PD.avatar && PD.avatar.get('me') ? PD.L('Change selfie', '换自拍') : PD.L('Add a selfie', '加自拍')) + '</button></div></div>') +
       ('<div class="muted small-note" aria-label="' + PD.L('Your photo stays on your phone and is only sent to the big screen for tonight.', '照片留在你的手机里，只在今晚发给大屏幕。') + '">🔒 ' + PD.L('Tonight only', '只用今晚') + '</div>') +
       (msg ? '<div class="form-msg err" role="alert">' + esc(msg) + '</div>' : '') +
       (started ? ('<div class="muted" aria-label="' + PD.L('The game already started: you\'ll join at the next turn, or watch if the room is full.', '游戏已经开始：你会在下一轮加入；房间满了就先观看。') + '">⏭ ' + PD.L('Join next turn', '下一轮加入') + '</div>') : '') +
@@ -266,6 +266,18 @@
     setRegion('top', top);
     setRegion('body', body);
     setRegion('over', over);
+    selfieFirst();
+  }
+
+  // Selfie first: the first time a new player reaches the join form, open the figurine editor with a
+  // "First, a selfie!" prompt (camera / photo / Skip for now). Not for returning players or rejoin choices.
+  var selfieAsked = false;
+  function selfieFirst() {
+    if (selfieAsked || !PD.avatar || !document.querySelector('[data-joinform]')) return;
+    selfieAsked = true;
+    if (store.id || (who || []).filter(Boolean).length || PD.avatar.get('me')) return;
+    if (document.querySelector('.av-ed')) return;
+    setTimeout(function () { if (document.querySelector('[data-joinform]') && !document.querySelector('.av-ed')) { readForm(); openEditor(false, true); } }, 250);
   }
 
   // live countdowns
@@ -407,7 +419,7 @@
     }
   }
 
-  function openEditor(live) {
+  function openEditor(live, intro) {
     if (!PD.avatar) return;
     var outfit = live && view ? view.me.outfit : (form.outfit || store.outfit || 'red');
     var name = live && view ? view.me.name : (form.name || store.name || '?');
@@ -415,6 +427,7 @@
     var style = live && view ? view.me.style : (form.style || store.style || '');
     var fig = live && view ? view.me.fig : (form.fig || store.fig || '');
     PD.avatar.openEditor({ id: 'me', name: name, outfit: outfit, acc: acc, style: style, fig: fig }, {
+      intro: !!intro,
       onChange: function (meta) {
         if (meta && meta.outfit) {
           form.outfit = meta.outfit; form.acc = meta.acc || 'none'; form.style = meta.style || ''; form.fig = meta.fig || '';
