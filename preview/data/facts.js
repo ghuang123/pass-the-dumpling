@@ -1,0 +1,72 @@
+/* Fake or fact 真假难辨 — true, surprising, family-friendly facts with one blank.
+   Each item: {fact:{en,zh,py}, answer:{en,zh,py}, alt:[other accepted spellings], decoys:[{en,zh}]} */
+(function(){
+  var PD = window.PD = window.PD || {decks:{}, games:[], data:{}};
+  PD.data = PD.data || {};
+  function o(en, zh, py){ return {en:en, zh:zh, py:py}; }
+  function d(en, zh){ return {en:en, zh:zh}; }
+  // decoys: game-written fake answers (believable but false), shown when players wrote fewer than 4 fakes.
+  function f(fact, answer, alt, decoys){ return {fact:fact, answer:answer, alt:alt || [], decoys:decoys || []}; }
+  PD.data.facts = [
+    f(o('Fortune cookies were made popular in ____, not in China.', '幸运饼干是在____流行起来的，不是在中国。', 'Xìngyùn bǐnggān shì zài ____ liúxíng qǐlái de, bú shì zài Zhōngguó.'),
+      o('United States', '美国', 'Měiguó'), ['the United States', 'USA', 'US', 'America', 'United States of America'], [d('Canada', '加拿大'), d('England', '英国')]),
+    f(o('An octopus has ____ hearts.', '章鱼有____颗心脏。', 'Zhāngyú yǒu ____ kē xīnzàng.'),
+      o('three', '三', 'sān'), ['3', '三颗'], [d('two', '两'), d('five', '五')]),
+    f(o('A standard Go (weiqi) board has ____ lines going each way.', '标准的围棋棋盘横竖各有____条线。', 'Biāozhǔn de wéiqí qípán héng shù gè yǒu ____ tiáo xiàn.'),
+      o('19', '十九', 'shíjiǔ'), ['nineteen', '十九条'], [d('21', '二十一'), d('16', '十六')]),
+    f(o('The only mammal that can truly fly is the ____.', '唯一真正会飞的哺乳动物是____。', 'Wéiyī zhēnzhèng huì fēi de bǔrǔ dòngwù shì ____.'),
+      o('bat', '蝙蝠', 'biānfú'), ['bats'], [d('flying squirrel', '鼯鼠'), d('flying lemur', '鼯猴')]),
+    f(o('Scientifically speaking, a banana is a kind of ____.', '从植物学上说，香蕉是一种____。', 'Cóng zhíwùxué shang shuō, xiāngjiāo shì yì zhǒng ____.'),
+      o('berry', '浆果', 'jiāngguǒ'), ['berries'], [d('nut', '坚果'), d('melon', '瓜')]),
+    f(o('On Venus, one day lasts longer than one ____.', '在金星上，一天比一____还长。', 'Zài Jīnxīng shang, yì tiān bǐ yì ____ hái cháng.'),
+      o('year', '年', 'nián'), ['一年', 'a year'], [d('century', '世纪'), d('millennium', '千年')]),
+    f(o('The tallest volcano in our solar system is on ____.', '太阳系最高的火山在____上。', 'Tàiyángxì zuì gāo de huǒshān zài ____ shang.'),
+      o('Mars', '火星', 'Huǒxīng'), [], [d('Venus', '金星'), d('the Moon', '月球')]),
+    f(o('In the zodiac race legend, the ____ won by riding on the ox\u2019s back.', '在十二生肖赛跑的传说里，____骑在牛背上赢了比赛。', 'Zài shí\u2019èr shēngxiào sàipǎo de chuánshuō li, ____ qí zài niú bèi shang yíngle bǐsài.'),
+      o('rat', '老鼠', 'lǎoshǔ'), ['鼠', 'mouse', 'the rat'], [d('rooster', '公鸡'), d('monkey', '猴子')]),
+    f(o('A newborn giant panda is ____, with only thin white fur.', '刚出生的大熊猫是____的，只有一层薄薄的白毛。', 'Gāng chūshēng de dàxióngmāo shì ____ de, zhǐ yǒu yì céng báobáo de bái máo.'),
+      o('pink', '粉红色', 'fěnhóngsè'), ['粉色', '粉红'], [d('yellow', '黄色'), d('gray', '灰色')]),
+    f(o('Sea otters often ____ while they sleep so they don\u2019t drift apart.', '海獭睡觉时常常____，这样就不会漂散。', 'Hǎitǎ shuìjiào shí chángcháng ____, zhèyàng jiù bú huì piāosàn.'),
+      o('hold hands', '手拉手', 'shǒu lā shǒu'), ['holding hands', '拉手', '牵手'], [d('hold their breath', '憋气'), d('hum softly', '轻轻哼歌')]),
+    f(o('The largest organ of the human body is the ____.', '人体最大的器官是____。', 'Réntǐ zuì dà de qìguān shì ____.'),
+      o('skin', '皮肤', 'pífū'), [], [d('liver', '肝脏'), d('lungs', '肺')]),
+    f(o('The ____ is the only bone in your body that doesn\u2019t join onto another bone.', '人体里唯一不和其他骨头相连的骨头是____。', 'Réntǐ li wéiyī bù hé qítā gǔtou xiānglián de gǔtou shì ____.'),
+      o('hyoid bone', '舌骨', 'shégǔ'), ['hyoid'], [d('kneecap', '膝盖骨'), d('tailbone', '尾骨')]),
+    f(o('The smallest bone in your body is inside your ____.', '人体最小的骨头在____里。', 'Réntǐ zuì xiǎo de gǔtou zài ____ li.'),
+      o('ear', '耳朵', 'ěrduo'), ['ears', '耳', '耳朵里'], [d('nose', '鼻子'), d('toe', '脚趾')]),
+    f(o('Gunpowder was discovered by Chinese alchemists who were trying to make ____.', '火药是中国古代炼丹师在炼制____时发现的。', 'Huǒyào shì Zhōngguó gǔdài liàndānshī zài liànzhì ____ shí fāxiàn de.'),
+      o('an immortality potion', '长生不老药', 'chángshēng bù lǎo yào'), ['immortality potion', 'elixir of life', 'elixir of immortality', 'elixir', '仙丹', '丹药', '长生药'], [d('fireworks', '烟花'), d('perfume', '香水')]),
+    f(o('The Popsicle was invented by a boy who was only ____ years old.', '冰棒是一个只有____岁的男孩发明的。', 'Bīngbàng shì yí gè zhǐ yǒu ____ suì de nánhái fāmíng de.'),
+      o('11', '十一', 'shíyī'), ['eleven'], [d('8', '八'), d('14', '十四')]),
+    f(o('Velcro was inspired by ____ stuck in a dog\u2019s fur.', '魔术贴的灵感来自粘在狗毛上的____。', 'Móshùtiē de línggǎn láizì zhān zài gǒu máo shang de ____.'),
+      o('burrs', '带刺的种子', 'dài cì de zhǒngzi'), ['burr', 'plant burrs', 'burdock', '苍耳', '刺果', '种子'], [d('pine needles', '松针'), d('chewing gum', '口香糖')]),
+    f(o('Bubble wrap was first invented to be ____.', '气泡膜最初是被发明来当____用的。', 'Qìpàomó zuìchū shì bèi fāmíng lái dāng ____ yòng de.'),
+      o('wallpaper', '墙纸', 'qiángzhǐ'), ['壁纸'], [d('a raincoat', '雨衣'), d('a pool float', '游泳圈')]),
+    f(o('Beijing\u2019s Forbidden City was built during the ____ dynasty.', '北京故宫是在____朝建成的。', 'Běijīng Gùgōng shì zài ____ cháo jiànchéng de.'),
+      o('Ming', '明', 'Míng'), ['明朝', 'Ming dynasty'], [d('Tang', '唐'), d('Song', '宋')]),
+    f(o('The Terracotta Army was found in 1974 by ____ digging a well.', '兵马俑是1974年____在打井时发现的。', 'Bīngmǎyǒng shì yī jiǔ qī sì nián ____ zài dǎ jǐng shí fāxiàn de.'),
+      o('farmers', '农民', 'nóngmín'), ['farmer', 'some farmers'], [d('students', '学生'), d('soldiers', '士兵')]),
+    f(o('Mount Everest sits on the border between China and ____.', '珠穆朗玛峰位于中国和____的边境上。', 'Zhūmùlǎngmǎ Fēng wèiyú Zhōngguó hé ____ de biānjìng shang.'),
+      o('Nepal', '尼泊尔', 'Níbó\u2019ěr'), [], [d('India', '印度'), d('Bhutan', '不丹')]),
+    f(o('The Korean alphabet, Hangul, was created by King ____.', '韩文字母是由____大王创造的。', 'Hánwén zìmǔ shì yóu ____ Dàwáng chuàngzào de.'),
+      o('Sejong', '世宗', 'Shìzōng'), ['Sejong the Great', '世宗大王'], [d('Taejo', '太祖'), d('Gwanggaeto', '广开土')]),
+    f(o('In Ireland, the first jack-o\u2019-lanterns were carved from ____, not pumpkins.', '在爱尔兰，最早的南瓜灯是用____刻的，不是南瓜。', 'Zài Ài\u2019ěrlán, zuì zǎo de nánguādēng shì yòng ____ kè de, bú shì nánguā.'),
+      o('turnips', '芜菁', 'wújīng'), ['turnip', '大头菜', '萝卜'], [d('apples', '苹果'), d('cabbages', '卷心菜')]),
+    f(o('Bamboo is actually a kind of ____.', '竹子其实是一种____。', 'Zhúzi qíshí shì yì zhǒng ____.'),
+      o('grass', '草', 'cǎo'), ['草本植物'], [d('tree', '树'), d('fern', '蕨类植物')]),
+    f(o('A bolt of lightning is about ____ times hotter than the surface of the Sun.', '闪电的温度大约是太阳表面的____倍。', 'Shǎndiàn de wēndù dàyuē shì tàiyáng biǎomiàn de ____ bèi.'),
+      o('five', '五', 'wǔ'), ['5', '五倍', '5倍'], [d('two', '两'), d('ten', '十')]),
+    f(o('Seen from an airplane, a rainbow can be a full ____.', '从飞机上看，彩虹可以是一个完整的____。', 'Cóng fēijī shang kàn, cǎihóng kěyǐ shì yí gè wánzhěng de ____.'),
+      o('circle', '圆', 'yuán'), ['圆圈', '圆形', 'ring'], [d('square', '正方形'), d('spiral', '螺旋')]),
+    f(o('Peanuts aren\u2019t really nuts. They are ____.', '花生其实不是坚果，而是____。', 'Huāshēng qíshí bú shì jiānguǒ, ér shì ____.'),
+      o('legumes', '豆类', 'dòulèi'), ['legume', 'beans', 'bean', '豆子', '豆'], [d('roots', '根'), d('berries', '浆果')]),
+    f(o('The first farmed carrots were mostly ____ or yellow, not orange.', '最早种植的胡萝卜大多是____或黄色的，不是橙色。', 'Zuì zǎo zhòngzhí de húluóbo dàduō shì ____ huò huángsè de, bú shì chéngsè.'),
+      o('purple', '紫色', 'zǐsè'), ['紫'], [d('green', '绿色'), d('blue', '蓝色')]),
+    f(o('Butterflies taste things with their ____.', '蝴蝶用____来尝味道。', 'Húdié yòng ____ lái cháng wèidao.'),
+      o('feet', '脚', 'jiǎo'), ['foot', 'legs', '脚掌'], [d('wings', '翅膀'), d('eyes', '眼睛')]),
+    f(o('Cats can\u2019t taste ____ things.', '猫尝不出____味。', 'Māo cháng bu chū ____ wèi.'),
+      o('sweet', '甜', 'tián'), ['sugary', '甜的', '甜味'], [d('salty', '咸'), d('sour', '酸')]),
+    f(o('An ostrich\u2019s eye is bigger than its ____.', '鸵鸟的眼睛比它的____还大。', 'Tuóniǎo de yǎnjing bǐ tā de ____ hái dà.'),
+      o('brain', '大脑', 'dànǎo'), ['脑', '脑子'], [d('heart', '心脏'), d('beak', '嘴')])
+  ];
+})();

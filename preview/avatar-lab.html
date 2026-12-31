@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Avatar lab · 头像实验室 · Pass the Dumpling</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFBF2">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Baloo+2:wght@700;800&display=swap">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/room.css">
+<style>
+  /* Lab page only. Jade Garden: ivory paper, jade ink, mint + blush washes. */
+  :root { --lab-ink: #1D2F2A; --lab-jade: #2A7E66; --lab-mint: #D3EFE2; --lab-blush: #FFE1E9; --lab-ivory: #FFFBF2; }
+  html, body { background: var(--lab-ivory); }
+  body.lab { color: var(--lab-ink); font-family: var(--font-body, 'Fredoka', system-ui, sans-serif); }
+  .lab-wrap { max-width: 640px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(28px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; }
+  .lab-h { display: flex; flex-direction: column; gap: 2px; }
+  .lab-h h1 { margin: 0; font-family: var(--font-head, 'Baloo 2', system-ui); font-size: 30px; line-height: 1.1; color: var(--lab-ink); }
+  .lab-h .py { color: #4B5E57; font-weight: 600; }
+  .lab-card { background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(42, 126, 102, .18); border-radius: 22px; padding: 14px; box-shadow: 0 6px 20px rgba(29, 47, 42, .08); }
+  .lab-card h2 { margin: 0 0 8px; font-size: 19px; font-family: var(--font-head, 'Baloo 2', system-ui); color: var(--lab-ink); }
+  .lab-card h2 small { font-weight: 600; color: #4B5E57; font-size: 14px; }
+  .lab-me { display: flex; gap: 14px; align-items: flex-end; }
+  .lab-me .lab-big { flex: 0 0 auto; background: radial-gradient(ellipse at 50% 70%, var(--lab-mint), rgba(211, 239, 226, 0) 70%); border-radius: 20px; padding: 6px 8px 0; }
+  .lab-me .stack { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .lab-name { font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 14px; border: 2px solid rgba(29, 47, 42, .25); background: #fff; color: var(--lab-ink); width: 100%; box-sizing: border-box; }
+  .lab-btn { min-height: 52px; border-radius: 16px; border: 0; font: inherit; font-weight: 700; font-size: 18px; padding: 8px 14px; cursor: pointer; }
+  .lab-btn.jade { background: var(--lab-jade); color: #fff; }
+  .lab-btn.ghost { background: transparent; color: var(--lab-ink); box-shadow: inset 0 0 0 2px rgba(29, 47, 42, .35); }
+  .lab-status { font-size: 14px; font-weight: 600; color: #4B5E57; }
+  .lab-status b { color: var(--lab-ink); }
+  .lab-sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 18px; }
+  .lab-size { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: #4B5E57; }
+  .lab-lobby { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+  .lab-lobby .la { display: flex; flex-direction: column; align-items: center; gap: 4px; background: rgba(211, 239, 226, .45); border-radius: 18px; padding: 8px 4px; }
+  .lab-lobby .la-n { font-weight: 700; font-size: 15px; display: flex; gap: 4px; align-items: center; }
+  .lab-lobby .seat { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: var(--lab-jade); color: #fff; font-size: 12px; align-items: center; justify-content: center; }
+  .lab-figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+  .lab-figs .la { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; background: rgba(211, 239, 226, .45); border-radius: 18px; padding: 8px 4px; }
+  .lab-figs .la-n { display: flex; font-weight: 700; color: var(--lab-ink); }
+  .lab-rows { display: flex; flex-direction: column; gap: 8px; }
+  .lab-row { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 16px; padding: 6px 10px; }
+  .lab-row .rk { width: 22px; font-weight: 800; color: #4B5E57; }
+  .lab-row .nm { flex: 1 1 auto; font-weight: 700; }
+  .lab-row .bar { flex: 0 0 34%; height: 12px; border-radius: 8px; background: var(--lab-mint); overflow: hidden; }
+  .lab-row .bar i { display: block; height: 100%; background: var(--lab-jade); border-radius: 8px; }
+  .lab-row .pt { font-weight: 800; min-width: 28px; text-align: right; }
+  .lab-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lab-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--lab-mint); border-radius: 999px; padding: 3px 12px 3px 4px; font-weight: 700; font-size: 15px; }
+  .lab-pod { display: flex; justify-content: center; align-items: flex-end; gap: 8px; padding-top: 30px; }
+  .lab-pod .pd { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1 1 0; max-width: 150px; }
+  .lab-pod .blk { width: 100%; border-radius: 14px 14px 6px 6px; display: flex; align-items: flex-start; justify-content: center; font-weight: 800; font-size: 22px; padding-top: 6px; color: var(--lab-ink); }
+  .lab-pod .p1 .blk { height: 92px; background: linear-gradient(#F7DA98, #E5B04A); }
+  .lab-pod .p2 .blk { height: 64px; background: var(--lab-mint); }
+  .lab-pod .p3 .blk { height: 44px; background: var(--lab-blush); }
+  .lab-pod .pn { font-weight: 800; }
+  .lab-note { font-size: 14px; color: #4B5E57; line-height: 1.4; }
+  .lab-note code { background: var(--lab-mint); padding: 1px 5px; border-radius: 6px; font-size: 13px; }
+  .lab-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lab-links a { color: var(--lab-jade); font-weight: 700; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+</head>
+<body class="lab">
+<div class="lab-wrap" id="lab">Loading… · 加载中…</div>
+<noscript><div style="padding:24px;font:700 20px system-ui">The avatar lab needs JavaScript turned on.</div></noscript>
+<script src="js/core.js"></script>
+<script src="js/avatar.js"></script>
+<script>
+/* Avatar lab: try the selfie cutout + watercolor figurine at every size. Uses the game room's avatar.js.
+   The lab's head is saved on this device only (IndexedDB, id "lab"), like the real game. */
+(function () {
+  'use strict';
+  var PD = window.PD, A = PD && PD.avatar;
+  var root = document.getElementById('lab');
+  if (!A) { root.textContent = 'avatar.js did not load.'; return; }
+  var esc = PD.esc;
+  var KEY = 'ptd-avatar-lab';
+  var me = { id: 'lab', name: 'You', outfit: 'jade', acc: 'none', style: 'neutral', fig: 'neutral-jadejacket' };
+  try {
+    var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && typeof s === 'object') {
+      if (s.name) me.name = String(s.name).slice(0, 12);
+      if (A.OUTFITS.hasOwnProperty(s.outfit)) me.outfit = s.outfit;
+      if (A.ACCS.hasOwnProperty(s.acc)) me.acc = s.acc;
+      if (A.validFig(s.fig)) me.fig = s.fig;
+      if (A.validStyle(s.style)) me.style = s.style;
+    }
+  } catch (e) { /* ignore */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) { /* ignore */ } }
+  var fam = [
+    { id: 'm-mom', name: 'Mom', outfit: 'jade', acc: 'scarf', style: 'feminine', fig: 'feminine-qipao' },
+    { id: 'm-dad', name: 'Dad', outfit: 'jade', acc: 'lantern', style: 'masculine', fig: 'masculine-tangjacket' },
+    { id: 'm-auntie', name: '阿姨', outfit: 'lavender', acc: 'none', style: 'feminine', fig: 'feminine-qipao-lavender' },
+    { id: 'm-leo', name: 'Leo', outfit: 'sky', acc: 'orange', style: 'masculine', fig: 'masculine-hanbok' },
+    { id: 'm-ana', name: 'Ana', outfit: 'gold', acc: 'none' }   /* older saved data: colour only -> default figurine */
+  ];
+  var byId = {}; fam.forEach(function (p) { byId[p.id] = p; });
+  A.lookup = function (id) { return id === 'lab' ? me : (byId[id] || null); };
+  var nocut = /[?&]nocut=1/.test(location.search);
+
+  function av(p, size, o) { return PD.avatarHTML(p, size, o); }
+  function cutterLine() {
+    var c = A.cutter();
+    var t = c.state === 'ready' ? '<b>ready</b> (' + (c.engine === 'multi' ? 'sharper hair model' : 'quick selfie model') + ') · 已就绪'
+      : c.state === 'loading' ? '<b>loading…</b> · 加载中'
+      : c.state === 'failed' ? '<b>couldn\'t load</b>, photos use the hand-fit round crop · 没加载，改用手动圆形裁剪'
+      : c.state === 'off' ? '<b>turned off</b> for this test (round crop) · 已关闭（测试）'
+      : '<b>waiting</b>, it loads when you pick a photo · 选照片时加载';
+    var miss = A.art().missing.length;
+    return 'Auto cutout · 自动抠图: ' + t + '<br>Painted bodies · 手绘身体: <b>' + (A.BODY_KEYS.length - miss) + ' of ' + A.BODY_KEYS.length + '</b> loaded' +
+      (miss ? ' (' + miss + ' missing, drawn in SVG · 缺的用水彩矢量图)' : '') +
+      '<br>Photo storage · 照片存储: <b>' + (A.mode() === 'idb' ? 'on this device' : A.mode() === 'memory' ? 'this visit only' : 'checking…') + '</b>';
+  }
+  function allBodies() {
+    return '<div class="lab-figs">' + A.BODY_KEYS.map(function (k) {
+      var b = A.BODIES[k], L = A.FIG_OUTFITS[b.o], S = A.STYLES[b.s];
+      return '<div class="la">' + av({ id: me.id, name: me.name, acc: me.acc, fig: k, style: b.s }, 80, { bob: false, thumb: true }) +
+        '<div class="la-n" style="flex-direction:column;gap:0;font-size:13px;text-align:center">' + esc(L.en) + (L.ko ? ' ' + L.ko : '') + ' <span lang="zh-Hans">' + esc(L.zh) + '</span><span style="font-weight:600;color:#33463F">' + esc(S.en + ' ' + S.zh) + '</span></div></div>';
+    }).join('') + '</div>';
+  }
+  function accs() {
+    return '<div class="av-accs">' + A.ACC_KEYS.map(function (k) {
+      return '<button class="btn chip av-acc" type="button" data-acc="' + k + '" aria-pressed="' + (me.acc === k) + '">' + A.ACCS[k].en + ' <span lang="zh-Hans">' + A.ACCS[k].zh + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function render() {
+    var all = [me].concat(fam);
+    var scores = { lab: 14, 'm-mom': 11, 'm-dad': 9, 'm-auntie': 7, 'm-leo': 4, 'm-ana': 2 };
+    var ranked = all.slice().sort(function (a, b) { return scores[b.id] - scores[a.id]; });
+    var top = scores[ranked[0].id];
+    root.innerHTML =
+      '<div class="lab-h"><h1>Avatar lab · 头像实验室</h1><div class="py">tóuxiàng shíyànshì · Pass the Dumpling 传饺子</div></div>' +
+      '<section class="lab-card"><h2>Your figurine · 你的小人像 <small>nǐ de xiǎo rénxiàng</small></h2>' +
+        '<div class="lab-me"><div class="lab-big">' + av(me, 150, { label: true }) + '</div><div class="stack">' +
+          '<label class="lab-note" for="labname">Name · 名字</label>' +
+          '<input id="labname" class="lab-name" maxlength="12" value="' + esc(me.name) + '" autocomplete="nickname">' +
+          '<button class="lab-btn jade" type="button" data-a="edit">📷 Selfie &amp; adjust · 自拍和调整</button>' +
+        '</div></div>' +
+        A.pickerHTML(me) +
+        '<div class="av-sec">New Year extra · <span lang="zh-Hans">新年小物</span></div>' + accs() +
+        '<p class="lab-status" role="status">' + cutterLine() + '</p>' +
+      '</section>' +
+      '<section class="lab-card"><h2>Every size · 所有尺寸 <small>suǒyǒu chǐcùn</small></h2><div class="lab-sizes">' +
+        [24, 31, 32, 40, 64, 96, 160, 240].map(function (px) { return '<div class="lab-size">' + av(me, px, { bob: px >= 64 }) + '<span>' + px + ' px' + (px < 32 ? ' (head only · 只有头)' : '') + '</span></div>'; }).join('') +
+      '</div></section>' +
+      '<section class="lab-card"><h2>Every outfit · 所有服装 <small>suǒyǒu fúzhuāng</small></h2>' + allBodies() + '</section>' +
+      '<section class="lab-card"><h2>Lobby · 大厅 <small>dàtīng</small></h2><div class="lab-lobby">' +
+        all.map(function (p, i) { return '<div class="la">' + av(p, 72) + '<div class="la-n"><span class="seat">' + (i + 1) + '</span>' + esc(p.name) + '</div></div>'; }).join('') +
+      '</div><p class="lab-note">No selfie? You get a watercolor dumpling with your first letter. · 没自拍就是一个写着首字母的小饺子。</p></section>' +
+      '<section class="lab-card"><h2>Scoreboard · 积分榜 <small>jīfēnbǎng</small></h2><div class="lab-rows">' +
+        ranked.map(function (p, i) {
+          var sc = scores[p.id];
+          return '<div class="lab-row"><span class="rk">' + (i + 1) + '</span>' + av(p, 40, { bob: false, crown: i === 0 }) + '<span class="nm">' + esc(p.name) + '</span>' +
+            '<span class="bar"><i style="width:' + Math.round(sc / top * 100) + '%"></i></span><span class="pt">' + sc + '</span></div>';
+        }).join('') +
+      '</div><div class="av-sec">Points chips · 得分 (28 px, head only)</div><div class="lab-chips">' +
+        ranked.slice(0, 4).map(function (p, i) { return '<span class="lab-chip">' + av(p, 28) + '+' + (3 - Math.min(i, 2)) + ' ' + esc(p.name) + '</span>'; }).join('') +
+      '</div></section>' +
+      '<section class="lab-card"><h2>Podium · 领奖台 <small>lǐngjiǎngtái</small></h2><div class="lab-pod">' +
+        [1, 0, 2].map(function (k) {
+          var p = ranked[k], cls = k === 0 ? 'p1' : k === 1 ? 'p2' : 'p3';
+          return '<div class="pd ' + cls + '">' + av(p, k === 0 ? 120 : 88, { crown: k === 0 }) + '<div class="pn">' + esc(p.name) + '</div><div class="blk">' + (k + 1) + '</div></div>';
+        }).join('') +
+      '</div></section>' +
+      '<section class="lab-card"><h2>Try the fallback · 测试备用方式</h2>' +
+        '<p class="lab-note">If the cutter can\'t load (no internet, an older phone), photos fall back to a round crop with a soft edge that you fit by hand. ' +
+        'Open the lab with the cutter switched off to see it. · 如果抠图工具加载不了，就用手动圆形裁剪。</p>' +
+        '<div class="lab-links">' + (nocut ? '<a href="avatar-lab.html">Turn the auto cutout back on · 打开自动抠图</a>' : '<a href="avatar-lab.html?nocut=1">Try without the auto cutout · 关闭自动抠图试试</a>') + '</div>' +
+        '<p class="lab-note">Your photo stays on this device. Nothing is uploaded; the cutter runs in this browser. · 照片只留在这台设备上。</p>' +
+        '<p class="lab-note">Painted bodies: <code>art/body-&lt;style&gt;-&lt;outfit&gt;.png</code> (13 files, transparent, 150 : 199). Bigger versions can replace them with the same names. If one is missing, the old watercolor drawing stands in.</p>' +
+        '<button class="lab-btn ghost" type="button" data-a="clear">Remove my lab photo · 删除照片</button>' +
+      '</section>';
+  }
+
+  root.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-a],[data-pickstyle],[data-pickfig],button[data-acc]') : null;
+    if (!b || b.closest('.av-ed')) return;
+    if (b.hasAttribute('data-pickstyle') || b.hasAttribute('data-pickfig')) {
+      var st = b.hasAttribute('data-pickstyle');
+      var r = A.applyPick(me, st ? 'style' : 'fig', b.getAttribute(st ? 'data-pickstyle' : 'data-pickfig'));
+      me.style = r.style; me.fig = r.fig; me.outfit = r.outfit; save(); render(); return;
+    }
+    if (b.hasAttribute('data-acc')) { me.acc = b.getAttribute('data-acc'); save(); render(); return; }
+    var a = b.getAttribute('data-a');
+    if (a === 'edit') {
+      A.openEditor(me, {
+        onChange: function (meta) { me.outfit = meta.outfit; me.acc = meta.acc; if (meta.fig) { me.fig = meta.fig; me.style = meta.style; } save(); },
+        onClose: render
+      });
+    } else if (a === 'clear') { A.remove('lab'); render(); }
+  });
+  root.addEventListener('input', function (ev) {
+    if (ev.target && ev.target.id === 'labname') {
+      me.name = String(ev.target.value || '').slice(0, 12) || 'You';
+      save();
+      var els = document.querySelectorAll('.av[data-avid="lab"]');
+      for (var i = 0; i < els.length; i++) els[i].setAttribute('data-avname', me.name);
+      A.refresh('lab');
+    }
+  });
+  render();
+  A.load().then(render, render);
+  // keep the status line fresh while the cutter loads
+  var last = '';
+  setInterval(function () {
+    var c = A.cutter(), k = c.state + c.engine + A.art().count;
+    if (k !== last) { last = k; var el = root.querySelector('.lab-status'); if (el) el.innerHTML = cutterLine(); }
+  }, 800);
+})();
+</script>
+</body>
+</html>
