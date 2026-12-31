@@ -159,30 +159,113 @@
 
   T.peer = {
     host: function (code, handlers) {
-      var peer = null, dead = false;
-      function status(s, d) { try { if (handlers.onStatus) handlers.onStatus(s, d); } catch (e) { /* ignore */ } }
-      loadPeerJs().then(function (Peer) {
+      var peer = null, dead = false, everOpen = false, Peer = null;
+      var probing = false, probeTimer = null, rcTimer = null, takenTimer = null, selfDrop = false;
+      var PROBE_MS = (root.PTD_PROBE_MS > 0 ? root.PTD_PROBE_MS : 30000); // test hook: window.PTD_PROBE_MS
+      function status(s, d) { dbg('status', s, d || ''); try { if (handlers.onStatus) handlers.onStatus(s, d); } catch (e) { /* ignore */ } }
+      function dbg() { if (root.PTD_DEBUG) try { console.log.apply(console, ['[ptd-host]'].concat([].slice.call(arguments))); } catch (e) { /* ignore */ } }
+      function make() {
         if (dead) return;
         peer = new Peer(PREFIX + code, { debug: 1 });
-        peer.on('open', function () { status('open'); });
+        T._hostPeer = peer; // debugging / tests only
+        peer.on('open', function () { everOpen = true; clearTimeout(takenTimer); status('open'); });
         peer.on('connection', function (dc) {
+          // The TV's own self-check (see probe()): answer it, never show it as a player.
+          if (dc.metadata && dc.metadata.ptdProbe) {
+            dc.on('open', function () { setTimeout(function () { try { dc.close(); } catch (e) { /* ignore */ } }, 300); });
+            return;
+          }
           var conn = makeConn('p-' + (dc.peer || ++seq));
           wrapDataConnection(dc, conn);
           handlers.onConnection(conn);
         });
-        peer.on('disconnected', function () {
-          if (dead) return;
-          status('reconnecting');
-          setTimeout(function () { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) { /* ignore */ } }, 1500);
-        });
+        peer.on('disconnected', function () { if (!dead && !selfDrop) { status('reconnecting'); relink(1500); } });
         peer.on('error', function (err) {
           var t = (err && err.type) || 'error';
-          if (t === 'unavailable-id') status('taken');
-          else if (t === 'peer-unavailable') { /* a phone left mid-connect; harmless */ }
-          else status(t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed' ? 'offline' : 'error', t);
+          if (t === 'unavailable-id') {
+            // First open: the code really is in use, let the host pick another. A room that was already
+            // open must keep its code (phones and the QR point at it): the broker frees the old id within
+            // about a minute, so keep trying.
+            if (!everOpen) { status('taken'); return; }
+            status('reconnecting');
+            clearTimeout(takenTimer);
+            takenTimer = setTimeout(function () { rebuild(); }, 5000);
+          } else if (t === 'peer-unavailable') { /* a phone left mid-connect; harmless */ }
+          else status(T.BROKER_ERRORS.indexOf(t) >= 0 ? 'offline' : 'error', t);
         });
+      }
+      // Re-register with the broker under the same id. Keeps every phone's open data connection.
+      // force: the self-check found the link dead even though PeerJS thinks it is fine, so drop it on purpose.
+      function relink(wait, force) {
+        if (dead || rcTimer) return;
+        rcTimer = setTimeout(function () {
+          rcTimer = null;
+          if (dead || !peer) return;
+          dbg('relink', 'force:', !!force, 'destroyed:', peer.destroyed, 'disconnected:', peer.disconnected);
+          if (peer.destroyed) { rebuild(); return; }
+          if (!peer.disconnected) {
+            if (!force) return; // already back (a retry that is no longer needed)
+            selfDrop = true; // our own disconnect() fires 'disconnected': don't treat it as a new drop
+            try { peer.disconnect(); } catch (e) { /* ignore */ }
+            selfDrop = false;
+          }
+          setTimeout(function () { try { if (!dead && peer && !peer.destroyed && peer.disconnected) peer.reconnect(); } catch (e) { /* ignore */ } }, 300);
+        }, wait || 0);
+      }
+      // Last resort (the id is lost or the peer is gone): a fresh peer with the same room code.
+      function rebuild() {
+        if (dead) return;
+        var old = peer;
+        if (old && !old.destroyed && old.open) return;
+        // Keep any phones that are still connected on the old peer: only drop it if it is destroyed.
+        if (old && !old.destroyed && Object.keys(old.connections || {}).length) { relink(0); return; }
+        try { if (old) old.destroy(); } catch (e) { /* ignore */ }
+        make();
+      }
+      // Self-check: can a phone reach this room right now? Dial our own room code from a throwaway peer.
+      // Catches the silent "zombie" case (after a laptop sleep or frozen tab, the broker still lists the room
+      // but phones' join requests never arrive). On failure, re-register so phones can join again.
+      function probe() {
+        if (dead || probing || !peer || !everOpen) return;
+        if (peer.destroyed) { rebuild(); return; }
+        if (peer.disconnected) { relink(0); return; }
+        probing = true;
+        var p2 = null, done = false;
+        function end(ok) {
+          if (done) return;
+          dbg('probe', ok ? 'ok' : 'FAILED', 'probe reached broker:', !!(p2 && p2.open));
+          done = true; probing = false;
+          clearTimeout(t);
+          var reached = !!(p2 && p2.open); // read before destroy() clears it
+          try { if (p2) p2.destroy(); } catch (e) { /* ignore */ }
+          // Only blame our own link if the probe itself reached the broker (otherwise the internet is down).
+          if (!ok && !dead && reached) { status('reconnecting'); relink(0, true); }
+        }
+        var t = setTimeout(function () { end(false); }, 12000);
+        try {
+          p2 = new Peer({ debug: 0 });
+          p2.on('open', function () {
+            var dc = p2.connect(PREFIX + code, { reliable: true, metadata: { ptdProbe: 1 } });
+            dc.on('open', function () { end(true); });
+            dc.on('error', function () { end(false); });
+          });
+          p2.on('error', function (e) { if (e && e.type === 'peer-unavailable') { status('reconnecting'); relink(0, true); } end(true); });
+        } catch (e) { end(true); }
+      }
+      T._hostProbe = probe; // tests only
+      function wake() { if (!document.hidden) setTimeout(probe, 1500); }
+      loadPeerJs().then(function (P) {
+        if (dead) return;
+        Peer = P;
+        make();
+        probeTimer = setInterval(probe, PROBE_MS);
+        try { document.addEventListener('visibilitychange', wake); root.addEventListener('online', wake); root.addEventListener('focus', wake); } catch (e) { /* ignore */ }
       }, function () { status('nolib'); });
-      return { close: function () { dead = true; try { if (peer) peer.destroy(); } catch (e) { /* ignore */ } } };
+      return { close: function () {
+        dead = true; clearInterval(probeTimer); clearTimeout(rcTimer); clearTimeout(takenTimer);
+        try { document.removeEventListener('visibilitychange', wake); root.removeEventListener('online', wake); root.removeEventListener('focus', wake); } catch (e) { /* ignore */ }
+        try { if (peer) peer.destroy(); } catch (e) { /* ignore */ }
+      } };
     },
     client: function (code) {
       var conn = makeConn();
