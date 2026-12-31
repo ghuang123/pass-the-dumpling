@@ -21,6 +21,21 @@
   function now() { return Date.now() + offset; }
 
   // ---------- connection ----------
+  // Still on "Connecting" after 20 s (or inside an app's built-in browser, which often blocks phone-to-TV links):
+  // offer a fresh reload and say what to try. The reload uses a new URL so the newest code loads.
+  var connSince = 0;
+  var IN_APP = /MicroMessenger|WeChat|FBAN|FBAV|Instagram|Line\/|LinkedInApp|Snapchat|TikTok|musical_ly/i.test(navigator.userAgent || '');
+  function slowHelp() {
+    if (!connSince) { connSince = Date.now(); setTimeout(function () { if (connSince) render(); }, 20500); }
+    var slow = Date.now() - connSince > 20000;
+    if (!slow && !IN_APP) return '';
+    return '<div class="slow-help card">' +
+      (IN_APP ? '<div class="ph-task">🧭 ' + PD.L('Open this page in Safari or Chrome', '请用 Safari 或 Chrome 打开') + '</div><div class="muted">' +
+        PD.L('Tap ··· (top right), then "Open in Browser". App browsers like WeChat can\'t connect to the big screen.', '点右上角 ···，选“在浏览器打开”。微信等应用里的浏览器连不上大屏幕。') + '</div>' : '') +
+      (slow ? '<div class="muted">' + PD.L('Taking a while. Is the big screen still open? Try again, or switch Wi-Fi / mobile data.', '有点慢。大屏幕还开着吗？再试一次，或者换个 Wi-Fi／移动数据。') + '</div>' +
+        '<button type="button" class="btn primary wide" data-reload="1">🔄 ' + PD.L('Try again', '再试一次') + '</button>' : '') +
+      '</div>';
+  }
   function connect() {
     clearTimeout(retryTimer);
     if (conn) { var old = conn; conn = null; try { old.close(); } catch (e) { /* ignore */ } }
@@ -212,6 +227,7 @@
   }
 
   function render() {
+    if (screen !== 'connecting' || who !== null) connSince = 0;
     if (!regions) return;
     var top = '', body = '', over = '';
     if (screen === 'live' && view && view.me) {
@@ -239,7 +255,8 @@
     } else if (screen === 'join') {
       body = joinScreen();
     } else {
-      body = ('<div class="ph-center"><div class="spinner" aria-hidden="true"></div><div class="ph-task">📶 ' + PD.L('Connecting', '连接中') + ' 🔑 ') + esc(code) + '</div></div>' +
+      body = ('<div class="ph-center"><div class="spinner" aria-hidden="true"></div><div class="ph-task">📶 ' + PD.L('Connecting', '连接中') + ' 🔑 ') + esc(code) + '</div>' +
+        (who === null ? slowHelp() : '') + '</div>' +
         (who === null ? '' : joinScreen());
     }
     if (PD.theme) {
@@ -317,7 +334,10 @@
       return;
     }
     if (b.hasAttribute('data-retry')) { retry = 0; screen = joinedOnce ? 'lost' : 'connecting'; connect(); return; }
-    if (b.hasAttribute('data-reload')) { location.reload(); return; }
+    if (b.hasAttribute('data-reload')) {
+      try { var u = new URL(location.href); u.searchParams.set('v', String(Date.now())); location.replace(u.toString()); } catch (e) { location.reload(); }
+      return;
+    }
     if (b.hasAttribute('data-claim')) { send({ t: 'claim', id: b.getAttribute('data-claim') }); return; }
     if (b.hasAttribute('data-outfit')) { readForm(); form.outfit = b.getAttribute('data-outfit'); render(); return; }
     if (b.hasAttribute('data-selfie')) { readForm(); openEditor(false); return; }
