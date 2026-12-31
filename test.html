@@ -13,13 +13,16 @@ iframe{border:0;background:#fff;border-radius:12px;transform-origin:0 0}
 .lab{padding:2px 8px}
 </style></head><body>
 <div class="lab">Test bench: one laptop-size shared screen and simulated phones in this one browser. Not real phones.</div>
+<pre id="log" style="white-space:pre-wrap;max-height:180px;overflow:auto;margin:0 6px;font-size:12px"></pre>
 <div class="row" id="phones"><div class="wrap h"><iframe id="host" title="Shared screen"></iframe></div></div>
 <script>
+function hook(f){const L=document.getElementById('log');const add=t=>{L.textContent+=f.title+': '+t+'\n'};f.addEventListener('load',()=>{try{const w=f.contentWindow;w.addEventListener('error',e=>add('ERR '+e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno));w.addEventListener('unhandledrejection',e=>add('REJ '+(e.reason&&e.reason.message||e.reason)));const ce=w.console.error.bind(w.console);w.console.error=(...a)=>{add('console.error '+a.join(' '));ce(...a)};const cw=w.console.warn.bind(w.console);w.console.warn=(...a)=>{add('warn '+a.join(' '));cw(...a)};}catch(e){add('hook fail '+e.message)}});}
+hook(document.getElementById('host'));
 {
   const n = Math.max(3, Math.min(6, +(new URLSearchParams(location.search).get('phones') || 4)));
   const q = new URLSearchParams(location.search);
   const extra = q.get('local') === '1' ? '&local=1' : '';
-  document.getElementById('host').src = './?host=1' + extra;
+  document.getElementById('host').src = './?host=1' + extra + (q.get('fresh') ? '&fresh=1' : '');
   const box = document.getElementById('phones');
   let tries = 0;
   const t = setInterval(() => {
@@ -33,7 +36,7 @@ iframe{border:0;background:#fff;border-radius:12px;transform-origin:0 0}
       clearInterval(t);
       for (let i = 1; i <= n; i++) {
         const f = document.createElement('iframe');
-        f.className = 'ph'; f.title = 'Phone ' + i; f.src = './?room=' + code + extra;
+        f.className = 'ph'; f.title = 'Phone ' + i; hook(f); f.src = './?room=' + code + extra;
         const w = document.createElement('div'); w.className = 'wrap p'; w.appendChild(f);
         box.appendChild(w);
       }
