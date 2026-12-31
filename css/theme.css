@@ -1,0 +1,107 @@
+/* Pass the Dumpling — game room THEME. Every color, radius, font, shadow and big-type size lives here.
+   room.css and the games only use these variables, so a redesign (frosted glass, floating stickers…)
+   is a swap of this one file. Contrast rule: body text >= 4.5:1, large text and buttons >= 3:1. */
+:root {
+  /* accents */
+  --red: #e23b2e;          /* New Year red (fills, decoration) */
+  --red-btn: #d63226;      /* red that carries white text (4.8:1) */
+  --red-dark: #b8261b;     /* red as text on light grounds */
+  --gold: #f5b301;         /* carries ink text */
+  --gold-dark: #c98f00;
+  --gold-text: #8a5300;    /* gold that stays readable as text */
+  --jade: #12a47a;         /* decoration only */
+  --jade-btn: #0b7a5a;     /* jade that carries white text (5.3:1) */
+  --on-strong: #ffffff;    /* text on red / jade buttons */
+
+  /* ink + surfaces */
+  --ink: #2a1410;
+  --ink-soft: #6b4a3e;     /* secondary text, >= 5.9:1 on every pastel here */
+  --paper: #fff8ec;
+  --surface: #ffffff;      /* cards */
+  --surface-2: #fff3e6;    /* quiet panels */
+  --card-border: transparent;
+  --card-blur: 0px;        /* set e.g. 18px plus a translucent --surface for a frosted-glass look */
+  --overlay: rgba(42, 20, 16, .45);
+  --line: rgba(42, 20, 16, .14);
+
+  /* pastels */
+  --peach: #ffe9e3;
+  --blush: #ffd6e0;
+  --mint: #c9f2e3;
+  --butter: #fff1b8;
+  --lavender: #e6dcff;
+  --sky: #d6ecff;
+  --edge: #f1c4b9;         /* soft 3D bottom edge under white things */
+
+  /* states */
+  --good-bg: #c9f2e3;
+  --good-text: #0b6a4e;
+  --pass-bg: #ffd9a8;
+  --off-opacity: .45;      /* disabled buttons only (not text people must read) */
+  --offline-opacity: .7;   /* offline / not-yet-voted names: ink stays >= 6:1 on every surface here */
+  --fh-bg: #d63226;        /* forehead leader screen */
+  --fh-ink: #ffffff;
+  --ml-bar: #ff8fbf;
+  --ml-edge: #f3c3d6;
+
+  /* page background */
+  --bg-color: #fff3ec;
+  --bg-image:
+    radial-gradient(rgba(226, 59, 46, .07) 1.6px, transparent 1.9px),
+    radial-gradient(circle at 10% -6%, rgba(255, 214, 224, .95), transparent 40%),
+    radial-gradient(circle at 108% 26%, rgba(230, 220, 255, .6), transparent 38%),
+    radial-gradient(circle at -12% 82%, rgba(201, 242, 227, .6), transparent 38%),
+    radial-gradient(circle at 104% 104%, rgba(255, 241, 184, .7), transparent 36%),
+    linear-gradient(180deg, #ffe9e3 0%, #fff8ec 72%);
+  --bg-size: 24px 24px, auto, auto, auto, auto, auto;
+  --sky-bg: linear-gradient(180deg, #2a1a4a 0%, #5a2a5e 55%, #b8261b 100%);
+
+  /* shape */
+  --radius: 24px;
+  --radius-lg: 32px;
+  --radius-btn: 20px;
+  --radius-pill: 999px;
+  --shadow: 0 5px 0 var(--edge), 0 14px 28px rgba(184, 38, 27, .12);
+  --shadow-sm: 0 3px 0 var(--edge), 0 8px 16px rgba(184, 38, 27, .08);
+  --btn-shadow: 0 4px 0 rgba(42, 20, 16, .22);
+
+  /* type */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-head: "Fredoka", "Baloo 2", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Noto Sans SC", sans-serif;
+  --zh: "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+
+  /* sizes */
+  --tap: 56px;                              /* minimum button height */
+  --phone-body: 18px;
+  --phone-word: clamp(40px, 13vw, 64px);    /* the word card on phones */
+  /* host = a laptop / TV browser in landscape (1280-1920 px wide), read from across the room.
+     Each size follows the smaller of width and height, so 1280x720 and 1920x1080 scale the same way. */
+  --host-body: clamp(24px, min(2vw, 3.6vh), 32px);      /* 25.6 px at 1280x720, 32 px at 1920x1080 */
+  --host-name: clamp(28px, min(2.5vw, 4.4vh), 44px);    /* names, card headings */
+  --host-title: clamp(48px, min(4vw, 7.2vh), 72px);     /* 51 px at 1280x720, 72 px at 1920x1080 */
+  --host-word: clamp(64px, min(6.6vw, 12vh), 128px);    /* the word / answer: readable from 4 m */
+  --host-code: clamp(64px, min(6vw, 11vh), 132px);      /* room code letters */
+  --host-qr: min(38vh, 24vw, 380px);                    /* lobby QR */
+  --host-pad: clamp(16px, 2.4vw, 48px);
+  --host-side: clamp(300px, 26vw, 460px);               /* lobby join column */
+
+  --fs-btn-bg: rgba(255, 255, 255, .85);
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+/* Host screen fallback on a phone or a small tablet held upright: smaller type so it still fits. */
+@media (max-width: 900px), (orientation: portrait) and (max-width: 1100px) {
+  :root {
+    --host-body: clamp(17px, 2.6vw, 24px);
+    --host-name: clamp(19px, 3.2vw, 30px);
+    --host-title: clamp(28px, 6vw, 48px);
+    --host-word: clamp(44px, 11vw, 80px);
+    --host-code: clamp(44px, 12vw, 90px);
+    --host-qr: min(60vw, 300px);
+    --host-pad: 12px;
+  }
+}
