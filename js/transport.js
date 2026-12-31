@@ -157,6 +157,17 @@
     if (dc.open) conn._emit('open');
   }
 
+  // ICE servers: Google STUN for direct links, plus the TURN relay in data/turn.js (window.PTD_TURN) for phones
+  // whose network blocks direct links (cellular, guest Wi-Fi, iCloud Private Relay). PeerJS's own free TURN
+  // servers are unreachable as of Dec 31 2026, so they are not used.
+  function peerOpts(debug) {
+    var ice = [{ urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:stun.l.google.com:19302' }];
+    var turn = root.PTD_TURN;
+    if (turn && turn.length) ice = ice.concat(turn);
+    return { debug: debug, config: { iceServers: ice, sdpSemantics: 'unified-plan' } };
+  }
+  T.peerOpts = peerOpts;
+
   T.peer = {
     host: function (code, handlers) {
       var peer = null, dead = false, everOpen = false, Peer = null;
@@ -166,7 +177,7 @@
       function dbg() { if (root.PTD_DEBUG) try { console.log.apply(console, ['[ptd-host]'].concat([].slice.call(arguments))); } catch (e) { /* ignore */ } }
       function make() {
         if (dead) return;
-        peer = new Peer(PREFIX + code, { debug: 1 });
+        peer = new Peer(PREFIX + code, peerOpts(1));
         T._hostPeer = peer; // debugging / tests only
         peer.on('open', function () { everOpen = true; clearTimeout(takenTimer); status('open'); });
         peer.on('connection', function (dc) {
@@ -243,7 +254,7 @@
         }
         var t = setTimeout(function () { end(false); }, 12000);
         try {
-          p2 = new Peer({ debug: 0 });
+          p2 = new Peer(peerOpts(0));
           p2.on('open', function () {
             var dc = p2.connect(PREFIX + code, { reliable: true, metadata: { ptdProbe: 1 } });
             dc.on('open', function () { end(true); });
@@ -301,7 +312,7 @@
       conn.close = baseClose;
       loadPeerJs().then(function (Peer) {
         if (done) return;
-        peer = new Peer({ debug: 1 });
+        peer = new Peer(peerOpts(1));
         peer.on('open', function () {
           if (done) return;
           rcDelay = 1500;
