@@ -21,6 +21,7 @@ hook(document.getElementById('host'));
 {
   const n = Math.max(3, Math.min(6, +(new URLSearchParams(location.search).get('phones') || 4)));
   const q = new URLSearchParams(location.search);
+  if (q.get('fresh')) { try { sessionStorage.removeItem('ptd-host-v1'); } catch (e) {} }
   const extra = q.get('local') === '1' ? '&local=1' : '';
   document.getElementById('host').src = './?host=1' + extra + (q.get('fresh') ? '&fresh=1' : '');
   const box = document.getElementById('phones');
