@@ -36,6 +36,9 @@
   var HOST = 'host';
   var OUTFITS = ['red', 'gold', 'jade', 'pink', 'sky', 'lavender'];
   var ACCS = ['none', 'scarf', 'lantern', 'orange'];
+  // Painted figurine (cosmetic only, see avatar.js): body style + '<style>-<outfit>' body key, carried beside outfit / acc.
+  var FIG_STYLES = ['feminine', 'masculine', 'neutral'];
+  function figOk(f) { return typeof f === 'string' && f.length <= 40 && /^(feminine|masculine|neutral)-[a-z]+(-[a-z]+)?$/.test(f); }
   var CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I, no O (and no digits at all, so no 0 or 1)
   var RUDE_CODES = /^(ANAL|ANUS|ARSE|BUTT|COCK|CRAP|CUNT|DAMN|DICK|DUMB|DYKE|FAGS|FART|FUCK|FUKK|GAYS|HELL|HOMO|JERK|JIZZ|KILL|KKKK|NAZI|NUDE|PAKI|PCP|PEEN|PENS|PISS|POOP|PORN|PUBE|PUKE|PUSS|RAPE|SCUM|SEXY|SHAG|SHAT|SHIT|SLAG|SLUT|SMUT|SPAZ|SUCK|TITS|TURD|TWAT|UGLY|WANK|WHOR|XXXX)$/;
 
@@ -146,7 +149,7 @@
         .sort(function (a, b) { return b.s - a.s || a.i - b.i; });
     }
     function rankOf(sorted, s) { var r = 1; sorted.forEach(function (x) { if (x.s > s) r++; }); return r; }
-    function pub(p) { return p ? { id: p.id, name: p.name, outfit: p.outfit, acc: p.acc || 'none' } : null; }
+    function pub(p) { return p ? { id: p.id, name: p.name, outfit: p.outfit, acc: p.acc || 'none', style: p.style || '', fig: p.fig || '' } : null; }
     function eligibleGames() {
       var n = participants().filter(function (p) { return !p.sitting; }).length;
       return PDR.games.filter(function (g) { return (g.minPlayers || 3) <= Math.max(n, C.MIN_P); });
@@ -228,7 +231,7 @@
         return;
       }
       setPhase('turn');
-      setTimer('turn', C.TURN_MS);
+      // Owner's call (Dec 31): picking a game is not timed. No auto-spin; the VIP or the big screen can spin for a stuck leader.
       dirty = true;
     }
 
@@ -461,7 +464,7 @@
         inGame: function (pid) { return G.players.indexOf(pid) >= 0; },
         isActive: function (pid) { var p = player(pid); return !!p && p.connected && !p.sitting && G.players.indexOf(pid) >= 0; },
         activeIds: function () { return G.players.filter(function (id) { var p = player(id); return p && p.connected && !p.sitting; }); },
-        player: function (pid) { var p = player(pid); return p ? { id: p.id, name: p.name, outfit: p.outfit, acc: p.acc || 'none' } : null; },
+        player: function (pid) { var p = player(pid); return p ? { id: p.id, name: p.name, outfit: p.outfit, acc: p.acc || 'none', style: p.style || '', fig: p.fig || '' } : null; },
         name: nm,
         draw: function (list, key, n) { return PD.draw ? PD.draw(list, key, n) : (list || []).slice(0, n || 1); },
         decks: PDR.allDecks ? PDR.allDecks() : [],
@@ -530,7 +533,7 @@
       rec.pid = p.id; rec.last = '';
       p.connected = true; p.discAt = 0; p.lastSeen = now();
       if (!p.token || isNew === 'claim') p.token = randId('t', 18);
-      send(rec, { t: 'welcome', id: p.id, token: p.token, code: S.code, name: p.name, outfit: p.outfit, acc: p.acc || 'none' });
+      send(rec, { t: 'welcome', id: p.id, token: p.token, code: S.code, name: p.name, outfit: p.outfit, acc: p.acc || 'none', style: p.style || '', fig: p.fig || '' });
       Object.keys(photos).forEach(function (id) { send(rec, { t: 'avatar', id: id, data: photos[id] }); });
       dirty = true;
     }
@@ -571,6 +574,7 @@
       if (m.t === 'profile') {
         if (m.outfit && OUTFITS.indexOf(m.outfit) >= 0) { me.outfit = m.outfit; dirty = true; }
         if (m.acc && ACCS.indexOf(m.acc) >= 0) { me.acc = m.acc; dirty = true; }
+        if (figOk(m.fig)) { me.fig = m.fig; me.style = FIG_STYLES.indexOf(m.style) >= 0 ? m.style : m.fig.split('-')[0]; dirty = true; }
         if (m.name != null && S.phase === 'lobby') {
           var nn = tidyName(m.name);
           var bad = nameProblem(nn, me.id);
@@ -606,6 +610,8 @@
         id: randId('p', 7), name: name,
         outfit: OUTFITS.indexOf(m.outfit) >= 0 ? m.outfit : OUTFITS[S.players.length % OUTFITS.length],
         acc: ACCS.indexOf(m.acc) >= 0 ? m.acc : 'none',
+        style: figOk(m.fig) ? (FIG_STYLES.indexOf(m.style) >= 0 ? m.style : m.fig.split('-')[0]) : '',
+        fig: figOk(m.fig) ? m.fig : '',
         token: '', joined: now(), connected: false, discAt: 0, lastSeen: now(),
         sitting: false, watcher: false, pending: false
       };
@@ -861,7 +867,7 @@
       return S.order.concat(S.players.filter(function (p) { return p.watcher; }).map(function (p) { return p.id; }))
         .map(player).filter(Boolean).map(function (p) {
           return {
-            id: p.id, name: p.name, outfit: p.outfit, acc: p.acc || 'none',
+            id: p.id, name: p.name, outfit: p.outfit, acc: p.acc || 'none', style: p.style || '', fig: p.fig || '',
             connected: !!p.connected, away: !!p.away, sitting: !!p.sitting, watcher: !!p.watcher, pending: !!p.pending,
             score: shown(p.id), rank: S.night && !p.watcher && !p.pending ? rankOf(sorted, shown(p.id)) : null
           };
@@ -903,7 +909,7 @@
       if (S.phase === 'wish' && n) v.wish = { lit: n.wishes.length, done: Object.keys(n.wished).length, total: activePlayers().length };
       if (['reveal', 'winner', 'wall'].indexOf(S.phase) >= 0 && n) {
         var sorted = sortedScores();
-        v.final = sorted.map(function (x) { return { id: x.p.id, name: x.p.name, outfit: x.p.outfit, acc: x.p.acc || 'none', score: x.s, rank: rankOf(sorted, x.s) }; });
+        v.final = sorted.map(function (x) { return { id: x.p.id, name: x.p.name, outfit: x.p.outfit, acc: x.p.acc || 'none', style: x.p.style || '', fig: x.p.fig || '', score: x.s, rank: rankOf(sorted, x.s) }; });
         v.revealIdx = n.revealIdx;
       }
       if (S.phase === 'wall' && n) v.wishes = n.wishes.slice();
@@ -933,7 +939,7 @@
       var L = leaderId();
       var inNight = !!n && !p.watcher && !p.pending;
       v.me = {
-        id: p.id, name: p.name, outfit: p.outfit, acc: p.acc || 'none', vip: vipId() === p.id, leader: L === p.id,
+        id: p.id, name: p.name, outfit: p.outfit, acc: p.acc || 'none', style: p.style || '', fig: p.fig || '', vip: vipId() === p.id, leader: L === p.id,
         watcher: !!p.watcher, pending: !!p.pending, sitting: !!p.sitting,
         score: score(p.id), rank: inNight ? rankOf(sorted, score(p.id)) : null
       };

@@ -10,7 +10,7 @@ window.PD = window.PD || {decks:{},games:[],data:{}}; PD.data = PD.data || {};
     T('The real reason Mom keeps so many plastic bags', '妈妈攒那么多塑料袋的真正原因', 'Māma zǎn nàme duō sùliàodài de zhēnzhèng yuányīn'),
     T('What Grandma says when you only eat one bowl of rice', '你只吃一碗饭时，奶奶会说什么', 'Nǐ zhǐ chī yì wǎn fàn shí, nǎinai huì shuō shénme'),
     T('A new dumpling flavor nobody asked for', '没人想要的新口味饺子', 'Méi rén xiǎng yào de xīn kǒuwèi jiǎozi'),
-    T('The worst thing to say at a wedding banquet', '喜宴上最不该说的话', 'Xǐyàn shang zuì bù gāi shuō de huà'),
+    T('The worst thing to say at a wedding banquet', '喜宴上最不该说的话', 'Xǐyàn shàng zuì bù gāi shuō de huà'),
     T('What the goldfish would say if it could talk', '金鱼要是会说话，它会说什么', 'Jīnyú yàoshi huì shuōhuà, tā huì shuō shénme'),
     T('A terrible superhero name for Grandpa', '给爷爷起的最烂超级英雄名字', 'Gěi yéye qǐ de zuì làn chāojí yīngxióng míngzi'),
     T('The most useless kitchen gadget', '最没用的厨房小工具', 'Zuì méiyòng de chúfáng xiǎo gōngjù'),
@@ -47,6 +47,22 @@ window.PD = window.PD || {decks:{},games:[],data:{}}; PD.data = PD.data || {};
     T('The worst thing to put in fried rice', '炒饭里最不该放的东西', 'Chǎofàn li zuì bù gāi fàng de dōngxi'),
     T('A new chore nobody wants to do', '没人想做的新家务', 'Méi rén xiǎng zuò de xīn jiāwù'),
     T('What Mom\'s slippers would say if they could talk', '妈妈的拖鞋要是会说话，会说什么', 'Māma de tuōxié yàoshi huì shuōhuà, huì shuō shénme'),
-    T('A terrible name for a family band', '家庭乐队最糟糕的名字', 'Jiātíng yuèduì zuì zāogāo de míngzi')
+    T('A terrible name for a family band', '家庭乐队最糟糕的名字', 'Jiātíng yuèduì zuì zāogāo de míngzi'),
+    T('The worst gift to give Grandma', '送给奶奶最糟糕的礼物', 'Sòng gěi nǎinai zuì zāogāo de lǐwù'),
+    T('What the dumplings talk about in the fridge', '饺子在冰箱里聊什么', 'Jiǎozi zài bīngxiāng li liáo shénme'),
+    T('A terrible name for a new phone app', '新手机应用最糟糕的名字', 'Xīn shǒujī yìngyòng zuì zāogāo de míngzi'),
+    T('The real reason the cat knocks things off the table', '猫把东西推下桌子的真正原因', 'Māo bǎ dōngxi tuī xià zhuōzi de zhēnzhèng yuányīn'),
+    T('What Grandpa\'s first text message would say', '爷爷发的第一条短信会写什么', 'Yéye fā de dì yī tiáo duǎnxìn huì xiě shénme'),
+    T('A new rule for the New Year\'s Eve dinner table', '年夜饭桌上的新规矩', 'Niányèfàn zhuō shàng de xīn guīju'),
+    T('What the karaoke machine thinks of our singing', '卡拉OK机觉得我们唱得怎么样', 'Kǎlā OK jī juéde wǒmen chàng de zěnmeyàng'),
+    T('The worst way to wake someone up', '叫醒别人最糟糕的方法', 'Jiàoxǐng biérén zuì zāogāo de fāngfǎ'),
+    T('A terrible mooncake flavor', '最难吃的月饼口味', 'Zuì nánchī de yuèbǐng kǒuwèi'),
+    T('What the firecrackers are scared of', '鞭炮害怕什么', 'Biānpào hàipà shénme'),
+    T('The secret ingredient in Grandma\'s soup', '奶奶汤里的秘密配料', 'Nǎinai tāng li de mìmì pèiliào'),
+    T('A bad name for a dragon', '给龙起的烂名字', 'Gěi lóng qǐ de làn míngzi'),
+    T('What the snowman is thinking', '雪人在想什么', 'Xuěrén zài xiǎng shénme'),
+    T('A terrible job for a panda', '最不适合熊猫的工作', 'Zuì bú shìhé xióngmāo de gōngzuò'),
+    T('Why the noodles are so long', '面条为什么这么长', 'Miàntiáo wèishénme zhème cháng'),
+    T('The most useless superpower', '最没用的超能力', 'Zuì méiyòng de chāonénglì')
   ];
 })();

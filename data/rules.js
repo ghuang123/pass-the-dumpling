@@ -57,7 +57,8 @@
   PD.rules.charades = {
     intro: [
       {en:'Speed charades: act out as many words as you can in 90 seconds, with no talking.', zh:'快速比划猜词：90秒内不说话，表演越多越好。'},
-      {en:'The fun is the silly acting and everyone shouting guesses at once.', zh:'好玩在于搞笑的表演，和大家一起抢着猜。'}
+      {en:'The fun is the silly acting and everyone shouting guesses at once.', zh:'好玩在于搞笑的表演，和大家一起抢着猜。'},
+      {en:'Or pick Classic charades 经典比划: act out one title or phrase (a 成语, movie, song, book or everyday saying) in 2 minutes, with the classic hand signals.', zh:'也可以选“经典比划”：2分钟内用经典手势表演一个题目（成语、电影、歌曲、书或日常短语）。'}
     ],
     steps: [
       {en:'The leader picks a category. Only the leader looks at the screen.', zh:'主持人选一个类别。只有主持人看屏幕。'},
@@ -65,37 +66,48 @@
       {en:'Everyone else shouts guesses in English or Chinese.', zh:'其他人用中文或英文大声猜。'},
       {en:'Someone gets it: tap Got it! 猜对了, then pick who guessed.', zh:'有人猜对了：点“猜对了”，再选是谁猜对的。'},
       {en:'Too hard? Tap Skip 跳过 (3 max). Broke a rule? Tap Foul 犯规 (3 max).', zh:'太难了？点“跳过”（最多3次）。犯规了？点“犯规”（最多3次）。'},
-      {en:'When time\'s up, see the list and the points.', zh:'时间到后，看清单和得分。'}
+      {en:'When time\'s up, see the list and the points.', zh:'时间到后，看清单和得分。'},
+      {en:'Classic charades: the leader picks Classic, then a category. After the pass screen only the leader sees the title. Tap Hide it and start: 2 minutes.', zh:'经典比划：主持人选“经典比划”，再选类别。传手机后只有主持人看题目。点“藏好，开始”：2分钟。'},
+      {en:'Classic: show the category sign, then the word count with fingers (tap the number so everyone sees it). Act word by word or the whole thing. Someone says it: point to your nose, tap Got it and pick who.', zh:'经典比划：先比划类别，再用手指比出几个词（点一下数字让大家看到）。可以一个词一个词演，也可以演整个题目。有人猜对：指鼻子，点“猜对了”，选是谁。'}
     ],
     leader: [
       {en:'Only you look at the screen. Act out the word with no talking.', zh:'只有你看屏幕。不说话，把这个词表演出来。'},
       {en:'When someone gets it, tap Got it! 猜对了 and pick who guessed.', zh:'有人猜对了，点“猜对了”，再选是谁猜对的。'},
-      {en:'Too hard? Tap Skip 跳过. You can skip up to 3 words.', zh:'太难了？点“跳过”，最多可以跳过3个词。'}
+      {en:'Too hard? Tap Skip 跳过. You can skip up to 3 words.', zh:'太难了？点“跳过”，最多可以跳过3个词。'},
+      {en:'Classic: your screen shows the hand-signal cheat sheet. Forgot the title? Peek 偷看 (only you look).', zh:'经典比划：屏幕上有手势表。忘了题目？点“偷看”（只有你看）。'}
     ],
     others: [
       {en:'Watch closely and shout guesses in English or Chinese.', zh:'仔细看，用中文或英文大声猜。'},
       {en:'Guess lots of things fast. Close guesses help the actor.', zh:'快速多猜几个。猜得接近也能帮表演的人。'},
-      {en:'Watch for signals: fingers for how many words, ear tug for "sounds like".', zh:'注意手势：伸几根手指表示几个词，拉耳朵表示“听起来像”。'}
+      {en:'Watch for signals: fingers for how many words, ear tug for "sounds like".', zh:'注意手势：伸几根手指表示几个词，拉耳朵表示“听起来像”。'},
+      {en:'Classic: watch the category sign and the word count first. The guess screen shows every hand signal.', zh:'经典比划：先看类别手势和词数。猜题页面上有所有手势。'}
     ],
     dont: [
       {en:'Actor: no words, no sounds, no mouthing words.', zh:'表演的人：不能说话、不能出声、不能做口型。'},
       {en:'No spelling letters in the air or with your hands.', zh:'不能在空中或用手比划字母或写字。'},
-      {en:'No pointing at things in the room.', zh:'不能指房间里的东西。'}
+      {en:'No pointing at things in the room.', zh:'不能指房间里的东西。'},
+      {en:'Classic: no letters or Chinese characters in the air, and no pointing at anything that spells or shows the title.', zh:'经典比划：不能在空中写字母或汉字，不能指能拼出或显示题目的东西。'}
     ],
     example: {en:'Panda → walk slowly on all fours, sit, then munch on pretend bamboo.', zh:'熊猫 → 慢慢地四脚爬，坐下来，假装啃竹子。'},
     points: [
       {en:'Each word guessed: +1 to the actor and +1 to whoever guessed it.', zh:'每猜对一个词：表演的人 +1 分，猜对的人 +1 分。'},
-      {en:'Skipped or fouled words get no points.', zh:'跳过或犯规的词没有分。'}
+      {en:'Skipped or fouled words get no points.', zh:'跳过或犯规的词没有分。'},
+      {en:'Classic: guessed in time: +2 to the actor and +2 to whoever got it. Time runs out, or a foul: no points.', zh:'经典比划：时间内猜中：表演的人+2，猜中的人+2。时间到或犯规：没有分。'}
     ],
     win: [
-      {en:'Actor: get through as many words as you can. Guessers: shout first to grab the point.', zh:'表演的人：表演越多越好。猜的人：抢先喊出答案就能得分。'}
+      {en:'Actor: get through as many words as you can. Guessers: shout first to grab the point.', zh:'表演的人：表演越多越好。猜的人：抢先喊出答案就能得分。'},
+      {en:'Classic: use the signals to break the title into small pieces so your family gets it fast.', zh:'经典比划：用手势把题目拆成小块，让家人更快猜中。'}
     ],
     edge: [
       {en:'The actor talks or says the word? Tap Foul 犯规: that card is out, no points. It doesn\'t use a skip. Up to 3 fouls a turn, then use Skip 跳过.', zh:'表演的人说话或说出了词？点“犯规”：这张作废，没有分，不算跳过次数。一次表演最多3次，用完后请点“跳过”。'},
       {en:'Tapped Got it! by mistake? On the name list, pick Oops, nobody. Picked the wrong person? Tap Oops, undo 撤销: the points come off.', zh:'误点了“猜对了”？在名单上选“没人猜到”。选错了人？点“撤销”：分数会扣回来。'},
       {en:'Two people shout it at once? The actor picks who they heard first.', zh:'两个人同时喊出来？由表演的人选先听到的那个。'},
       {en:'Time runs out while you pick who guessed? That guess still counts.', zh:'正在选谁猜对时时间到了？这次仍然算分。'},
-      {en:'Foul 犯规 is for broken rules only, not for hard words. Use Skip 跳过 for those.', zh:'“犯规”只用于违反规则，不是用来换难词的。难词请用“跳过”。'}
+      {en:'Foul 犯规 is for broken rules only, not for hard words. Use Skip 跳过 for those.', zh:'“犯规”只用于违反规则，不是用来换难词的。难词请用“跳过”。'},
+      {en:'Classic: don\'t know the title? Skip, new one 换一个: free, once a turn, only before or in the first 20 seconds. The clock starts over with the new title.', zh:'经典比划：不会演？“换一个”：免费，每轮一次，只能在开始前或前20秒内。换题后重新计时。'},
+      {en:'Classic: the actor talks, mouths a word or writes it in the air? Tap Foul 犯规 and confirm: the turn ends with no points.', zh:'经典比划：表演的人说话、做口型或在空中写字？点“犯规”并确认：本轮结束，没有分。'},
+      {en:'Classic: picked the wrong guesser? On the reveal, tap Oops, undo 撤销: the points come off. Time runs out while you pick? That pick still counts.', zh:'经典比划：选错了人？在揭晓页点“撤销”：分数会扣回来。正在选人时时间到了？仍然算分。'},
+      {en:'Classic: a 成语 is 4 characters, so show 4. You can act in English or Chinese: show the count for the language you act in.', zh:'经典比划：成语是4个字，就比4。可以用英文或中文表演，比出你用的语言的词数。'}
     ]
   };
 
@@ -237,43 +249,53 @@
 
   PD.rules.guess = {
     intro: [
-      {en:'How well does your family know you? The leader answers 3 questions in secret, and everyone guesses the answers.', zh:'家人有多了解你？主持人秘密回答3个问题，大家来猜答案。'},
+      {en:'How well does your family know you? The leader answers 3 questions in secret, and the family guesses the answers.', zh:'家人有多了解你？主持人秘密回答3个问题，家人来猜答案。'},
+      {en:'Pick from 4 choices, or type the answer yourself. The leader judges whether a typed guess is close enough.', zh:'可以从4个选项里选，也可以自己写答案。写的答案由主持人判断“差不多”就算对。'},
       {en:'Like the Newlywed Game, for the whole family. The fun is the stories behind the answers.', zh:'像“新婚夫妻游戏”，全家都能玩。好玩在于每个答案背后的故事。'}
     ],
     steps: [
-      {en:'Others look away. The leader answers 3 questions in secret.', zh:'其他人先别看。主持人秘密回答3个问题。'},
-      {en:'None of the answers fit? The leader picks Something else.', zh:'没有合适的答案？主持人选“其他”。'},
-      {en:'Pass the phone: each player guesses all 3 of the leader\'s answers.', zh:'传手机：每人猜主持人的3个答案。'},
-      {en:'Reveal, one question at a time: who matched the leader?', zh:'一题一题揭晓：谁猜中了主持人的答案？'},
+      {en:'Others look away. The leader picks how to play: All multiple choice, One typed (the usual), or All typed.', zh:'其他人先别看。主持人选玩法：全部选择题、一题写答案（默认），或全部写答案。'},
+      {en:'The leader answers 3 questions in secret: tap a choice, or type a short answer ✍️.', zh:'主持人秘密回答3个问题：点一个选项，或写一个简短的答案 ✍️。'},
+      {en:'None of the choices fit? The leader picks Something else.', zh:'没有合适的选项？主持人选“其他”。'},
+      {en:'Pass the phone: each player guesses all 3 of the leader\'s answers (tap, or type).', zh:'传手机：每人猜主持人的3个答案（点选或写）。'},
+      {en:'Reveal, one question at a time. Typed: the leader shows their answer, then marks each guess ✓ close enough 差不多 or ✗.', zh:'一题一题揭晓。写答案题：主持人先亮出答案，再判每个猜测：差不多 ✓ 或 ✗。'},
       {en:'The leader tells the story behind each answer.', zh:'主持人讲讲每个答案背后的故事。'}
     ],
     leader: [
-      {en:'Others look away. Read each question and tap YOUR true answer.', zh:'其他人先别看。读每个问题，选出你真正的答案。'},
-      {en:'Be honest! None fit? Tap Something else 其他 and tell us at the reveal.', zh:'要诚实！都不对？点“其他”，揭晓时告诉大家。'},
-      {en:'After each reveal, tell the story behind your answer.', zh:'每题揭晓后，讲讲你为什么选这个答案。'}
+      {en:'Others look away. Pick how to play, then answer each question about YOU.', zh:'其他人先别看。选好玩法，再回答每个关于你的问题。'},
+      {en:'Be honest! None of the choices fit? Tap Something else 其他 and tell us at the reveal.', zh:'要诚实！选项都不对？点“其他”，揭晓时告诉大家。'},
+      {en:'Typed: keep it short (1 to 3 words). At the reveal, mark each guess. Same idea in English or Chinese? Your call.', zh:'写答案题：简短就好（1到3个词）。揭晓时判每个猜测。中英文意思一样？你说了算。'},
+      {en:'After each reveal, tell the story behind your answer.', zh:'每题揭晓后，讲讲你为什么这样答。'}
     ],
     others: [
-      {en:'In secret, tap what you think the leader picked, for all 3 questions.', zh:'偷偷选出你觉得主持人会选的答案，3题都要选。'},
+      {en:'In secret, guess what the leader said, for all 3 questions: tap a choice, or type it.', zh:'偷偷猜主持人的答案，3题都要猜：点选项，或写答案。'},
       {en:'Think about the leader, not yourself. What would THEY say?', zh:'想想主持人，而不是你自己。主持人会怎么回答？'},
+      {en:'Typed: English or 中文 is fine. No idea? Tap I don\'t know 不知道.', zh:'写答案题：中文英文都可以。完全不知道？点“不知道”。'},
       {en:'Use what you know: their habits, favorite foods, past trips.', zh:'用你对他们的了解：习惯、爱吃的东西、去过的地方。'}
     ],
     dont: [
-      {en:'No talking while people pick in secret.', zh:'别人秘密选的时候不要说话。'},
-      {en:'Don\'t peek at anyone else\'s screen.', zh:'不要偷看别人的选择。'},
-      {en:'Leader: no hints or faces to give it away!', zh:'主持人：不能给提示，也不能用表情暗示！'}
+      {en:'No talking while people answer in secret.', zh:'别人秘密作答的时候不要说话。'},
+      {en:'Don\'t peek at anyone else\'s screen.', zh:'不要偷看别人的答案。'},
+      {en:'Leader: no hints or faces to give it away!', zh:'主持人：不能给提示，也不能用表情暗示！'},
+      {en:'Leader: judge fairly. Close enough means the same idea, not the same spelling.', zh:'主持人：公平判分。“差不多”是意思一样，不是拼写一样。'}
     ],
-    example: {en:'"Best breakfast?" Mom picks Congee. Grandma guesses Congee too: +1 each!', zh:'“最好吃的早餐？”妈妈选了粥。奶奶也猜粥：各 +1 分！'},
+    example: {en:'"What\'s my go-to snack?" Mom types Spicy chips. Grandma types 辣薯片: close enough, +2!', zh:'“我最常吃的零食是什么？”妈妈写了“Spicy chips”。奶奶写“辣薯片”：差不多，+2 分！'},
     points: [
-      {en:'Each question: +1 to each person who matches the leader\'s answer.', zh:'每一题：猜中主持人答案的人，每人 +1 分。'},
-      {en:'Leader: +1 for each match, up to +3 per question.', zh:'主持人：每有一个人猜中 +1 分，每题最多 +3 分。'},
-      {en:'Leader picked Something else: no points for that question.', zh:'主持人选了“其他”：这一题没有分。'}
+      {en:'Multiple choice: +1 to each person who matches the leader\'s answer.', zh:'选择题：猜中主持人答案的人，每人 +1 分。'},
+      {en:'Typed: +2 to each guess the leader marks ✓ close enough (typing it is harder).', zh:'写答案题：主持人判“差不多”✓ 的，每人 +2 分（写比选难）。'},
+      {en:'Leader: +1 for each person who got it, up to +3 per question.', zh:'主持人：每有一个人猜中 +1 分，每题最多 +3 分。'},
+      {en:'Something else, or a blank guess: no points for it.', zh:'选“其他”或没写答案：没有分。'}
     ],
     win: [
       {en:'Guessers: know the leader best and match all 3. Leader: answer honestly so your family can match you.', zh:'猜的人：最了解主持人，3题全中。主持人：诚实回答，家人才猜得中。'}
     ],
     edge: [
-      {en:'None of the 4 answers fit? The leader picks Something else and tells the real answer. No points that question.', zh:'4个答案都不对？主持人选“其他”，说出真正的答案。这一题没有分。'},
+      {en:'None of the 4 choices fit? The leader picks Something else and tells the real answer. No points that question.', zh:'4个选项都不对？主持人选“其他”，说出真正的答案。这一题没有分。'},
       {en:'Nobody matches? No points that question, for anyone.', zh:'没人猜中？这一题大家都没有分。'},
+      {en:'Same typed guess from two people? It shows once with both names, and both get the points.', zh:'两个人写的一样？只显示一次，两个人都得分。'},
+      {en:'Exact same words as the leader start as ✓. The leader can change any mark before Done.', zh:'和主持人一字不差的答案自动打 ✓。按“打完分”之前，主持人都可以改。'},
+      {en:'English vs Chinese, a typo, close but not quite? The leader decides.', zh:'中英文不同、打错字、差一点？主持人说了算。'},
+      {en:'6 or more typed guesses? They all show at once: tap the close-enough ones, then Done.', zh:'6个以上的猜测？一次全部显示：点“差不多”的那些，再点“打完分”。'},
       {en:'Tapped the wrong answer? Answers are final once saved, so check before you tap.', zh:'点错了？答案保存后不能改，点之前看清楚。'},
       {en:'Disagree with the leader\'s answer? The leader\'s answer is final. It\'s their life!', zh:'不同意主持人的答案？以主持人为准，毕竟是主持人自己的事！'}
     ]
@@ -281,45 +303,51 @@
 
   PD.rules.funny = {
     intro: [
-      {en:'Like Quiplash: two players write a funny answer to the same prompt. Everyone else votes, without knowing who wrote what.', zh:'就像“妙语连珠”：两个人给同一个题目写搞笑答案，其他人不知道是谁写的，投票选更好笑的。'},
+      {en:'Like Quiplash: everyone writes funny answers. Two people answer each prompt and the rest vote, then everyone writes for the Last laugh final. Nobody knows who wrote what until the reveal.', zh:'就像“妙语连珠”：每个人都写搞笑答案。每题两个人写、其他人投票，最后大家一起写“最后一笑”决赛。揭晓之前，没人知道是谁写的。'},
       {en:'The fun is reading the answers out loud and the surprise of who wrote which.', zh:'好玩在于大声读答案，还有揭晓作者时的惊喜。'}
     ],
     steps: [
-      {en:'The writers are the leader and one random player. Read the prompt.', zh:'写的人是主持人和随机一位玩家。先读题目。'},
-      {en:'Pass the phone: each writer types an answer in secret.', zh:'传手机：两位作者秘密写答案。'},
-      {en:'Pass again: everyone else taps the funnier answer in secret.', zh:'再传手机：其他人秘密点更好笑的答案。'},
-      {en:'Reveal: the votes, then who wrote what.', zh:'揭晓：先看票数，再看是谁写的。'}
+      {en:'The leader picks how to play: Everyone writes (2 rounds) or Quick (just two writers, one round).', zh:'主持人选玩法：人人都写（两轮），或快速（只有两个人写，一轮）。'},
+      {en:'Round 1: up to 4 prompts, two writers on each. With 3 or 4 players everyone answers 2 prompts. With 9 or more, 8 writers take turns across the night.', zh:'第一轮：最多4题，每题两个人写。3到4人时每人写2题。9人以上时，每次轮流8个人写。'},
+      {en:'Pass the phone: each writer gets 60 seconds for their prompts, in secret. Stuck? Tap Give me a joke 给我一个笑话.', zh:'传手机：每位作者一共60秒，秘密写自己的题目。想不出来？点“给我一个笑话”。'},
+      {en:'Vote by show of hands: the phone goes to the leader and shows both answers as A and B, with no names. Read them out loud. Everyone who didn\'t write that prompt raises a hand for the funnier one, and the leader taps the count.', zh:'举手投票：手机交给主持人，显示A和B两个答案，不显示名字。大声读出来。没写这题的人举手选更好笑的，主持人点举手人数。'},
+      {en:'Reveal: who wrote what, and the points.', zh:'揭晓：是谁写的，得了几分。'},
+      {en:'Last laugh 最后一笑: pass the phone so everyone answers the same prompt (45 seconds each). Read all the answers out loud. Everyone raises a hand for 3 different answers, never their own. Every vote counts double.', zh:'最后一笑：传手机，每人回答同一个题目（每人45秒）。大声读所有答案。每人给3个不同的答案举手，不能投自己。每票双倍分。'},
+      {en:'Quick: the leader and one random player write, then everyone else taps the funnier answer in secret.', zh:'快速：主持人和随机一位玩家写，其他人秘密点更好笑的答案。'}
     ],
     leader: [
-      {en:'Two writers: the leader and one more player. Read the prompt.', zh:'两个人写：主持人和另一位玩家。先读题目。'},
-      {en:'In secret, type the funniest short answer you can, in English or Chinese.', zh:'偷偷写一个最搞笑的简短答案，中文英文都可以。'},
+      {en:'Pick Everyone writes or Quick. You write too.', zh:'选“人人都写”或“快速”。你也要写。'},
+      {en:'Voting: read the answers out loud, count the hands, and tap the numbers.', zh:'投票时：大声读答案，数举手人数，点数字。'},
       {en:'Short is funnier! Surprise people with something silly.', zh:'越短越好笑！写点意想不到的傻话。'}
     ],
     others: [
-      {en:'Voters: you don\'t know who wrote which answer.', zh:'投票的人：你不知道哪个答案是谁写的。'},
-      {en:'When the phone comes to you, tap the answer that made you laugh more.', zh:'手机传到你手上时，点让你笑得更厉害的那个答案。'},
-      {en:'Read both answers out loud first. It makes them funnier!', zh:'先把两个答案大声读出来，更好笑！'}
+      {en:'When the phone comes to you, write in secret. Nobody else looks!', zh:'手机传到你手上时，偷偷写。别人不许看！'},
+      {en:'Voting: raise your hand for the answer that made you laugh more. Wrote that prompt? Keep your hand down and your poker face on.', zh:'投票时：给让你笑得更厉害的答案举手。这题是你写的？别举手，也别露馅。'},
+      {en:'Last laugh: raise your hand for 3 different answers.', zh:'最后一笑：给3个不同的答案举手。'}
     ],
     dont: [
       {en:'No mean jokes about people at the table.', zh:'不能拿在场的人开刻薄的玩笑。'},
       {en:'Keep it family friendly for kids and grandparents.', zh:'内容要适合全家，小孩和老人都能看。'},
-      {en:'Vote for the funniest answer, not your favorite person.', zh:'投最好笑的答案，不是投你最喜欢的人。'},
+      {en:'Vote for the funniest answer, not your favorite person. Never vote for your own.', zh:'投最好笑的答案，不是投你最喜欢的人。不能投自己。'},
       {en:'Writers: don\'t say which answer is yours.', zh:'写的人：不要说哪个答案是你写的。'}
     ],
     example: {en:'"Why is the cat staring at me?" → "It\'s waiting for you to pay rent."', zh:'“猫为什么一直盯着我？” → “它在等你交房租。”'},
     points: [
-      {en:'Writers get +1 for every vote their answer gets.', zh:'写的人：答案每得一票 +1 分。'},
-      {en:'Get every vote, with 2 or more voters: +2 sweep bonus.', zh:'至少2人投票，且拿到全部的票：额外 +2 分。'},
-      {en:'Used Need an idea? 没灵感？ without changing it: half points, rounded down.', zh:'用了“没灵感？”而且没改：分数减半，向下取整。'}
+      {en:'Round 1: +1 for every vote your answer gets.', zh:'第一轮：答案每得一票 +1 分。'},
+      {en:'Sweep: every vote, with 3 or more votes: +1 bonus.', zh:'全票：拿到全部的票，且至少3票：额外 +1 分。'},
+      {en:'Last laugh: +2 for every vote.', zh:'最后一笑：每得一票 +2 分。'},
+      {en:'Give me a joke 给我一个笑话 left unchanged: it shows as the game\'s joke and earns half, rounded down.', zh:'用了“给我一个笑话”而且没改：显示为游戏的笑话，分数减半，向下取整。'},
+      {en:'Quick: +1 per vote, +2 for a sweep with 2 or more voters. Need an idea? 没灵感？ left unchanged: half.', zh:'快速：每票 +1，至少2人投票且全票再 +2。用了“没灵感？”不改：减半。'}
     ],
     win: [
-      {en:'Make the most people laugh: every vote is +1, and a clean sweep adds +2.', zh:'逗笑最多的人：每一票 +1，全票再加 +2。'}
+      {en:'Make the most people laugh. The Last laugh counts double, so save a good one!', zh:'逗笑最多的人。最后一笑双倍分，留一个好笑的！'}
     ],
     edge: [
-      {en:'Both writers wrote the same thing? Jinx! Nobody scores and there\'s no vote.', zh:'两人写的一模一样？撞答案！都没有分，也不用投票。'},
-      {en:'Used Need an idea? If you don\'t change it, it earns half points. Change it and it\'s all yours.', zh:'用了“没灵感？”？不改的话只得一半分。改过就算你自己的。'},
-      {en:'Votes tied? Both writers keep their votes. No bonus.', zh:'平票？两人各得自己的票数，没有奖励。'},
-      {en:'Only one voter? No sweep bonus. It needs 2 or more voters.', zh:'只有一个人投票？没有全票奖励，至少要2人投票。'}
+      {en:'Same answer as your opponent? Jinx! No vote, no points. In the Last laugh, same answers share one card nobody can vote for.', zh:'和对手写得一样？撞答案！不投票，都没有分。最后一笑里，一样的答案合成一张卡，谁都不能投。'},
+      {en:'Time ran out? Typed words still count. Nothing typed in round 1: the game writes a joke for you. It gets voted like any answer, but nobody gets its points. Nothing typed in the Last laugh: no card.', zh:'时间到了？已经打的字照样算。第一轮什么都没写：游戏帮你写一个笑话，照样投票，但谁都不得分。最后一笑没写：就没有卡。'},
+      {en:'Votes tied? Both keep their votes. No bonus. Nobody raises a hand? No points for that prompt.', zh:'平票？各得自己的票数，没有奖励。没人举手？这题都没有分。'},
+      {en:'The leader can\'t tap more hands than there are voters.', zh:'主持人点的举手人数不能超过投票人数。'},
+      {en:'English, Chinese or both are fine, up to 60 characters.', zh:'中文、英文或混着写都可以，最多60个字。'}
     ]
   };
 

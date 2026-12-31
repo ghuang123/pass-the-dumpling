@@ -316,6 +316,7 @@
       if (g.step === 'pick') v.options = g.options.map(function (op) { return op.text; });
       if (g.step === 'reveal' || g.step === 'points') {
         v.rows = g.rev.slice(0, g.shown).map(function (r) { return revRow(api, r); });
+        v.anyPicks = Object.keys(g.picks || {}).length > 0;
         v.left = g.rev.length - g.shown;
       }
       if (g.step === 'points') { v.endAt = api.timerEnd('done'); v.points = api.points(); }
@@ -376,13 +377,13 @@
       var big = v.step === 'fact' || v.step === 'write';
       h += '<div class="hg-prompt card ff-fact">' + R.bi(v.fact, big ? 'xl' : 'l') + '</div>';
       if (v.step === 'fact') {
-        h += '<div class="hg-line">' + R.esc(R.leaderName()) + ' reads it out loud · 大声读出来</div>' +
-          '<div class="hg-line muted">Everyone writes a FAKE answer for the blank. Writing opens in ' + R.timer(v.endAt) + '</div>';
+        h += R.cue('📢', R.esc(R.leaderName()) + ' reads it out loud', '大声读出来', 'hg-line') +
+          '<div class="hg-line muted" aria-label="Everyone writes a fake answer for the blank. Writing opens in">✍️ 🤫 ⏱️ ' + R.timer(v.endAt) + '</div>';
       } else if (v.step === 'write') {
-        h += '<div class="hg-row"><div class="hg-big">Write a fake on your phone! · 写一个假答案</div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
+        h += '<div class="hg-row"><div class="hg-big"><span aria-hidden="true">✍️</span> Write a fake 🤫 · <span lang="zh-Hans">写假答案</span></div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
           ticks('Fakes in');
       } else if (v.step === 'pick') {
-        h += '<div class="hg-row"><div class="hg-big">Which one is REAL? · 哪个是真的？</div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
+        h += '<div class="hg-row"><div class="hg-big"><span aria-hidden="true">🔍</span> Find the real one · <span lang="zh-Hans">哪个是真的？</span></div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
           '<div class="ff-opts-host">' + v.options.map(function (t) { return '<div class="ff-opt-host">' + R.esc(t) + '</div>'; }).join('') + '</div>' +
           ticks('Picks in');
       } else {
@@ -395,16 +396,16 @@
           }
           if (r.kind === 'truth') {
             return '<div class="ff-row real' + pop + '"><div class="ff-tag">✓ THE REAL ANSWER · 真答案</div>' + R.bi(r.answer, 'l') +
-              '<div class="ff-pts">' + (r.who.length ? avs(r.who) + ' +2 each: ' + who(r.who) : 'Nobody found it! 😮 Everyone got fooled. · 没人猜对！') + '</div></div>';
+              '<div class="ff-pts">' + (r.who.length ? avs(r.who) + ' +2 each: ' + who(r.who) : (v.anyPicks ? '😮 Nobody found it! · <span lang="zh-Hans">没人猜对！</span>' : '⏰ No picks · <span lang="zh-Hans">没人来得及选</span>')) + '</div></div>';
           }
           var game = r.kind === 'decoy';
           return '<div class="ff-row fake' + pop + '"><div class="ff-by">' + (game ? '🥟 The game\u2019s fake · 游戏的假答案' : avs(r.authors, 'm') + '<b>' + who(r.authors) + '</b>\u2019s fake') + '</div>' +
             '<div class="ff-fake">\u201c' + R.esc(r.text) + '\u201d</div>' +
             '<div class="ff-fooled">fooled ' + avs(r.who) + ' ' + who(r.who) + '</div>' +
-            '<div class="ff-pts">' + (game ? 'No points for anyone · 不算分' : r.authors.map(function (id) { return '+' + r.who.length + ' ' + R.esc(R.name(id)); }).join(' · ')) + '</div></div>';
+            '<div class="ff-pts">' + (game ? '0 · <span lang="zh-Hans">不算分</span>' : r.authors.map(function (id) { return '+' + r.who.length + ' ' + R.esc(R.name(id)); }).join(' · ')) + '</div></div>';
         }).join('') + '</div>';
-        if (v.step === 'reveal') h += '<div class="hg-drum">' + (v.left === 1 ? 'And the real answer is… 🥁' : 'Who fooled whom… 🥁') + '</div>';
-        if (v.step === 'points') h += R.ptsChips(v.points) + '<div class="hg-line muted">Next in ' + R.timer(v.endAt) + '</div>';
+        if (v.step === 'reveal') h += '<div class="hg-drum">' + (v.left === 1 ? '🥁 The real one… · <span lang="zh-Hans">真答案是…</span>' : '🥁 😈 Who fooled whom? · <span lang="zh-Hans">谁骗了谁</span>') + '</div>';
+        if (v.step === 'points') h += R.ptsChips(v.points) + '<div class="hg-line muted"><span aria-label="Next in">⏭ ⏱️</span> ' + R.timer(v.endAt) + '</div>';
       }
       return h + '</div>';
     },
@@ -414,48 +415,48 @@
       var fact = '<div class="card ph-prompt ff-fact">' + R.bi(v.fact, 'm') + '</div>';
       if (v.step === 'fact') {
         h += fact;
-        if (v.leader) h += '<div class="ph-task">Read it out loud, then start the writing.</div>' + R.gbtn('Start writing · 开始写', 'begin', '', 'primary wide');
-        else h += R.lookUp(R.esc(v.leaderName) + ' is reading it out loud. Get ready to write a fake!');
+        if (v.leader) h += R.cue('📢', 'Read it out', '大声读', 'ph-task') + R.gbtn('✍️ Start writing · 开始写', 'begin', '', 'primary wide');
+        else h += R.lookUp('📢 ' + R.esc(v.leaderName) + ' · ✍️ 🤫');
       } else if (v.step === 'write') {
         h += fact;
         if (v.need === 'write') {
-          h += '<div class="ph-task">Write a FAKE answer 🤫 · 写一个假答案<br><small>Make it sound real. English or 中文.</small></div>';
-          if (v.warned) h += '<div class="ff-warn" role="status">That\u2019s the real answer! No points for that. Write a different, fake one.<br><span lang="zh-Hans">那是真答案！不算分。请换一个假答案。</span></div>';
+          h += R.mascot('shh', 'mascot xs') + R.cue('✍️', 'Write a fake 🤫', '写假答案', 'ph-task');
+          if (v.warned) h += '<div class="ff-warn" role="status" aria-label="That\u2019s the real answer! No points for that. Write a different, fake one.">⚠️ That\u2019s the real answer! Write a fake · <span lang="zh-Hans">那是真答案！换一个假的</span></div>';
           var key = 'ff' + v.warned;
           h += '<form class="wish-form ff-form" data-form="g:write"><textarea name="v" data-keep="' + key + '" maxlength="' + MAX_LEN + '" rows="2" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Type in English or 中文" aria-label="Your fake answer"></textarea>' +
             '<div class="count-small"><span data-count-for="' + key + '">0</span> / ' + MAX_LEN + '</div>' +
             '<div class="form-msg" role="status">' + (v.rude ? 'Try another word 🙂' : R.esc(R.ui.msg || '')) + '</div>' +
-            '<button type="submit" class="btn gold wide">Lock it in · 提交</button></form>';
-          if (v.canLie) h += R.gbtn('Lie for me 🎲 · 帮我编', 'lie', '', 'ghost wide');
+            '<button type="submit" class="btn gold wide">🔒 Lock it in · 提交</button></form>';
+          if (v.canLie) h += R.gbtn('🎲 Lie for me · 帮我编', 'lie', '', 'ghost wide');
         } else {
-          h += R.locked('Fake locked in ✓ · 已提交', 'Your fake: \u201c' + R.esc(v.myFake.en) + (v.myFake.zh && v.myFake.zh !== v.myFake.en ? ' · ' + R.esc(v.myFake.zh) : '') + '\u201d' + (v.lied ? ' (the game wrote it)' : '')) +
-            '<div class="muted center">' + (v.waiting ? 'Waiting on ' + v.waiting + ' more…' : 'All in!') + '</div>';
+          h += R.locked('Fake locked in ✓ · 已提交', '😈 \u201c' + R.esc(v.myFake.en) + (v.myFake.zh && v.myFake.zh !== v.myFake.en ? ' · ' + R.esc(v.myFake.zh) : '') + '\u201d' + (v.lied ? ' 🎲' : '')) +
+            '<div class="muted center">' + (v.waiting ? '⏳ ' + v.waiting : '✅ All in!') + '</div>';
         }
         h += '<div class="center">' + R.timer(v.endAt) + '</div>';
       } else if (v.step === 'pick') {
         h += fact;
         if (v.need === 'pick') {
-          h += '<div class="ph-task">Which one is REAL? 🔍 · 哪个是真的？</div><div class="ff-opts">' + v.options.map(function (t, i) {
+          h += R.cue('🔍', 'Find the real one', '哪个是真的？', 'ph-task') + '<div class="ff-opts">' + v.options.map(function (t, i) {
             var mine = i === v.mine;
             return '<button type="button" class="choice ff-opt' + (mine ? ' mine' : '') + '" data-act="g:pick" data-v="' + i + '"' + (mine ? ' disabled' : '') + '>' +
               '<span class="choice-n">' + R.esc(t) + (mine ? ' <small>(yours)</small>' : '') + '</span></button>';
           }).join('') + '</div>';
         } else {
-          h += R.locked('Pick locked ✓ · 已选好', 'You picked \u201c' + R.esc(v.options[v.myPick]) + '\u201d') +
-            '<div class="muted center">' + (v.waiting ? 'Waiting on ' + v.waiting + ' more…' : 'All in!') + '</div>';
+          h += R.locked('Pick locked ✓ · 已选好', '🔍 \u201c' + R.esc(v.options[v.myPick]) + '\u201d') +
+            '<div class="muted center">' + (v.waiting ? '⏳ ' + v.waiting : '✅ All in!') + '</div>';
         }
         h += '<div class="center">' + R.timer(v.endAt) + '</div>';
       } else if (v.step === 'reveal') {
-        h += R.lookUp('Who fooled whom? The real answer comes last.');
+        h += R.lookUp('😈 🥁');
       } else if (v.step === 'points') {
         var m = v.out;
         var by = m.pickedBy === 'game' ? 'the game\u2019s fake' : (m.pickedBy ? m.pickedBy.map(function (id) { return R.esc(R.name(id)); }).join(' & ') + '\u2019s fake' : '');
         h += '<div class="card ff-ans"><div class="ff-tag">✓ The real answer · 真答案</div>' + R.bi(v.answer, 'm') + '</div>' +
           '<div class="ph-result ' + (m.pts ? 'good' : '') + '">' +
-          (m.picked == null ? '<div>No pick from you this time.</div>' : m.found ? '<div>You found it! <b>+2</b> ✓</div>' : '<div>You picked \u201c' + R.esc(m.picked) + '\u201d: ' + by + '</div>') +
-          (v.wrote ? '<div>Your fake fooled ' + (m.fooled.length ? m.fooled.map(function (id) { return R.esc(R.name(id)); }).join(', ') + ' <b>+' + m.fooled.length + '</b>' : 'nobody') + '</div>' : '') +
-          '<div class="ph-big">' + (m.pts ? '+' + m.pts + ' for you!' : 'No points this time') + '</div></div>';
-        if (v.leader) h += R.gbtn('Next · 下一步', 'next', '', 'gold wide');
+          R.ptsBig(m.pts) +
+          (m.picked == null ? '<div>🔍 —</div>' : m.found ? '<div>🎯 Found it! <b>+2</b> ✓</div>' : '<div>🔍 \u201c' + R.esc(m.picked) + '\u201d: ' + by + '</div>') +
+          (v.wrote ? '<div>😈 ' + (m.fooled.length ? m.fooled.map(function (id) { return R.esc(R.name(id)); }).join(', ') + ' <b>+' + m.fooled.length + '</b>' : '0') + '</div>' : '') + '</div>';
+        if (v.leader) h += R.gbtn('⏭ Next · 下一步', 'next', '', 'gold wide');
       }
       return h + '</div>';
     },

@@ -79,59 +79,25 @@
   PD.pastel = pastel;
   PD.tileStyle = tileStyle;
 
-  // Dumpling mascot (original drawing). mood: 'happy' | 'excited' | 'celebrate'.
+  // Dumpling mascot: hand-painted watercolor poses (art/mascot-<pose>.png, Jade Garden kit).
+  // mood: 'happy' | 'excited' | 'thinking' | 'shh' | 'sleepy' | 'cheering' | 'crowned' ('celebrate' = 'cheering').
+  // Decoration only; bilingual alt text. Sizes come from the class (mascot, mascot sm, mascot xs), never the file.
+  var MASCOT = {
+    happy: 'Happy dumpling mascot · 开心的饺子',
+    excited: 'Excited dumpling mascot · 兴奋的饺子',
+    thinking: 'Thinking dumpling mascot · 思考中的饺子',
+    shh: 'Dumpling mascot saying shh, keep it secret · 嘘，保密的饺子',
+    sleepy: 'Sleepy dumpling mascot · 困了的饺子',
+    cheering: 'Cheering dumpling mascot · 欢呼的饺子',
+    crowned: 'Dumpling mascot wearing a crown · 戴皇冠的饺子王'
+  };
   function mascot(mood, cls) {
-    mood = mood === 'excited' || mood === 'celebrate' ? mood : 'happy';
-    var INK = '#2a1410', DOUGH = '#fffaf0', CHEEK = '#ffa9b8', RED = '#e23b2e', GOLD = '#f5b301';
-    var labels = { happy: 'Smiling dumpling mascot', excited: 'Excited dumpling mascot', celebrate: 'Cheering dumpling mascot' };
-    function star(x, y, r, fill) {
-      var a = r * 0.32;
-      return '<path d="M' + x + ' ' + (y - r) + ' L' + (x + a) + ' ' + (y - a) + ' L' + (x + r) + ' ' + y + ' L' + (x + a) + ' ' + (y + a) +
-        ' L' + x + ' ' + (y + r) + ' L' + (x - a) + ' ' + (y + a) + ' L' + (x - r) + ' ' + y + ' L' + (x - a) + ' ' + (y - a) + ' Z" fill="' + fill +
-        '" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>';
-    }
-    function arm(d) {
-      return '<path d="' + d + '" stroke="' + INK + '" stroke-width="15" fill="none" stroke-linecap="round"/>' +
-        '<path d="' + d + '" stroke="' + DOUGH + '" stroke-width="7" fill="none" stroke-linecap="round"/>';
-    }
-    var arms, eyes, mouth, extra = '';
-    if (mood === 'celebrate') {
-      arms = arm('M40 116 Q24 96 22 72') + arm('M160 116 Q176 96 178 72');
-      eyes = '<path d="M68 118 Q77 105 86 118" stroke="' + INK + '" stroke-width="5.5" fill="none" stroke-linecap="round"/>' +
-        '<path d="M114 118 Q123 105 132 118" stroke="' + INK + '" stroke-width="5.5" fill="none" stroke-linecap="round"/>';
-      mouth = '<path d="M86 128 Q100 152 114 128 Z" fill="' + RED + '" stroke="' + INK + '" stroke-width="4.5" stroke-linejoin="round"/>' +
-        '<path d="M93 138 Q100 134 107 138 Q103 145 100 145 Q97 145 93 138 Z" fill="#ff8a9a"/>';
-      extra = '<circle cx="44" cy="34" r="6" fill="#c9f2e3" stroke="' + INK + '" stroke-width="2.5"/>' +
-        '<rect x="146" y="20" width="12" height="8" rx="2" transform="rotate(25 152 24)" fill="#ffd6e0" stroke="' + INK + '" stroke-width="2.5"/>' +
-        '<circle cx="186" cy="104" r="5" fill="#e6dcff" stroke="' + INK + '" stroke-width="2.5"/>' +
-        '<rect x="8" y="104" width="11" height="7" rx="2" transform="rotate(-20 13 107)" fill="' + GOLD + '" stroke="' + INK + '" stroke-width="2.5"/>';
-    } else if (mood === 'excited') {
-      arms = arm('M30 132 Q16 128 12 116') + arm('M170 132 Q184 128 188 116');
-      eyes = '<ellipse cx="77" cy="116" rx="8.5" ry="10" fill="' + INK + '"/><ellipse cx="123" cy="116" rx="8.5" ry="10" fill="' + INK + '"/>' +
-        '<circle cx="80" cy="112" r="3.4" fill="#fff"/><circle cx="126" cy="112" r="3.4" fill="#fff"/>' +
-        '<circle cx="74" cy="120" r="1.8" fill="#fff"/><circle cx="120" cy="120" r="1.8" fill="#fff"/>' +
-        '<path d="M68 98 Q77 91 86 97 M114 97 Q123 91 132 98" stroke="' + INK + '" stroke-width="4" fill="none" stroke-linecap="round"/>';
-      mouth = '<ellipse cx="100" cy="137" rx="8" ry="9" fill="' + RED + '" stroke="' + INK + '" stroke-width="4.5"/>';
-      extra = '<path d="M16 84 l-9 -6 M14 96 h-10 M184 84 l9 -6 M186 96 h10" stroke="' + INK + '" stroke-width="3.5" stroke-linecap="round"/>';
-    } else {
-      arms = '<ellipse cx="27" cy="136" rx="9" ry="7" transform="rotate(-25 27 136)" fill="' + DOUGH + '" stroke="' + INK + '" stroke-width="4.5"/>' +
-        '<ellipse cx="173" cy="136" rx="9" ry="7" transform="rotate(25 173 136)" fill="' + DOUGH + '" stroke="' + INK + '" stroke-width="4.5"/>';
-      eyes = '<ellipse cx="78" cy="117" rx="6.5" ry="8" fill="' + INK + '"/><ellipse cx="122" cy="117" rx="6.5" ry="8" fill="' + INK + '"/>' +
-        '<circle cx="80.5" cy="113.5" r="2.6" fill="#fff"/><circle cx="124.5" cy="113.5" r="2.6" fill="#fff"/>';
-      mouth = '<path d="M89 130 Q100 142 111 130" stroke="' + INK + '" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
-    }
-    return '<svg class="' + esc(cls || 'mascot') + ' m-' + mood + '" viewBox="0 0 200 180" role="img" aria-label="' + labels[mood] + '">' +
-      '<ellipse cx="100" cy="170" rx="64" ry="8" fill="rgba(184,38,27,.16)"/>' +
-      '<g class="m-anim">' + arms +
-      '<path d="M22 122 Q26 96 44 90 Q46 70 66 72 Q72 52 92 58 Q100 40 108 58 Q128 52 134 72 Q154 70 156 90 Q174 96 178 122 Q180 160 100 162 Q20 160 22 122 Z" fill="' + DOUGH + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-      '<path d="M66 74 Q70 82 69 90 M92 60 Q95 70 94 80 M108 60 Q105 70 106 80 M134 74 Q130 82 131 90" stroke="#e8cfa6" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-      '<path d="M40 128 Q42 146 62 152" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>' +
-      '<ellipse cx="60" cy="133" rx="11" ry="7" fill="' + CHEEK + '"/><ellipse cx="140" cy="133" rx="11" ry="7" fill="' + CHEEK + '"/>' +
-      eyes + mouth + '</g>' +
-      '<g class="m-spark">' + star(170, 46, 13, GOLD) + star(28, 58, 7, '#ffd6e0') + '</g>' + extra +
-      '</svg>';
+    if (mood === 'celebrate') mood = 'cheering';
+    if (!MASCOT[mood]) mood = 'happy';
+    return '<img class="' + esc(cls || 'mascot') + ' m-' + mood + '" src="art/mascot-' + mood + '.png" alt="' + MASCOT[mood] + '" draggable="false" decoding="async">';
   }
   PD.mascot = mascot;
+  PD.MASCOT_POSES = Object.keys(MASCOT);
 
   // ---------- draw history (whole night, persisted by app) ----------
   PD.draws = PD.draws || {};

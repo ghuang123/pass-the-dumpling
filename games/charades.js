@@ -160,6 +160,363 @@
     api.finish({ title: n ? n + ' word' + (n === 1 ? '' : 's') + ' acted out!' : 'Time\'s up!', lines: lines });
   }
 
+  // ---------- Classic charades 经典比划: one title or phrase per turn ----------
+  // Steps cready → ccount → cplay → creveal. The title goes ONLY to the actor's phone until creveal.
+  // The host shows the category, the word count the actor taps, the gesture cheat sheet and the timer.
+  // Got it → picker (others + Nobody, which goes back to acting) → +2 actor, +2 guesser. Time out = 0.
+  // One free "Skip, new title" per turn: in cready, or in the first 20 s of cplay (then the clock starts over).
+  // Foul (talked, mouthed, pointed, wrote it in the air) asks once, then ends the turn with no points.
+  var C_SECS = 120 /* × the Extended setting */, C_PTS = 2, C_SKIP_MS = 20000, C_READY_MS = 45000;
+  var CSTEPS = { cready: 1, ccount: 1, cplay: 1, creveal: 1 };
+  var C_FALLBACK = [{ id: 'phrase', name: { en: 'Everyday phrases', zh: '日常短语', py: 'rìcháng duǎnyǔ' }, color: '#1f7ac2', icon: '💬',
+    sign: { en: 'Draw quote marks in the air', zh: '在空中比划引号' },
+    items: [{ en: 'Make dumplings', zh: '包饺子', py: 'bāo jiǎozi' }, { en: 'Fly a kite', zh: '放风筝', py: 'fàng fēngzheng' }, { en: 'Brush your teeth', zh: '刷牙', py: 'shuā yá' }] }];
+  function pcats(api) {
+    var d = (api.data && api.data.phrases) || (root.PD && root.PD.data && root.PD.data.phrases) || [];
+    d = d.filter(function (c) { return c && c.items && c.items.length; });
+    return d.length ? d : C_FALLBACK;
+  }
+  function pcatById(api, id) { var out = null; pcats(api).forEach(function (c) { if (c.id === id) out = c; }); return out; }
+  function cSecs(api) { return api.secs ? api.secs(C_SECS) : C_SECS; }
+  function cleanP(it) { var o = { en: it.en, zh: it.zh || '', py: it.py || '' }; if (it.mean) o.mean = it.mean; return o; }
+  function countEn(s) { return String(s || '').replace(/[^A-Za-z0-9'\- ]+/g, ' ').trim().split(/\s+/).filter(Boolean).length; }
+  function countZh(s) { return (String(s || '').match(/[\u3400-\u9fff]/g) || []).length; }
+  function drawPhrase(api, cat, prev) {
+    var got = api.draw(cat.items, 'phrases:' + cat.id, 2) || [];
+    var it = got[0];
+    if (it && prev && it.en === prev.en && got[1]) it = got[1];
+    if (!it) it = cat.items[Math.floor(Math.random() * cat.items.length)];
+    return cleanP(it);
+  }
+  function chooseClassic(api, id) {
+    var g = api.g;
+    if (g.step !== 'category') return;
+    var list = pcats(api);
+    var cat = pcatById(api, id) || list[Math.floor(Math.random() * list.length)];
+    api.clearTimer('pick');
+    g.mode = 'classic';
+    g.c = { cat: { id: cat.id, name: cat.name, color: cat.color, icon: cat.icon || '', sign: cat.sign || null },
+      phrase: drawPhrase(api, cat, null), skipUsed: false, wc: 0, picking: false, timeUp: false, foulAsk: false, outcome: null, undone: false, playStart: 0 };
+    g.seq = 0;
+    g.lastTap = 0;
+    g.step = 'cready';
+    api.setTimer('ready', C_READY_MS);
+    api.sfx('tap');
+  }
+  function cBeginCount(api) {
+    var g = api.g;
+    if (g.step !== 'cready') return;
+    api.clearTimer('ready');
+    g.step = 'ccount';
+    api.setTimer('go', COUNT_MS);
+    api.sfx('tick');
+  }
+  function cSkipOpen(api) {
+    var g = api.g, c = g.c;
+    if (!c || c.skipUsed) return false;
+    if (g.step === 'cready') return true;
+    return g.step === 'cplay' && !c.picking && !c.timeUp && api.now() - c.playStart <= C_SKIP_MS;
+  }
+  function cSkip(api) {
+    var g = api.g, c = g.c;
+    if (!cSkipOpen(api)) return;
+    var cat = pcatById(api, c.cat.id) || pcats(api)[0];
+    c.skipUsed = true;
+    c.phrase = drawPhrase(api, cat, c.phrase);
+    c.wc = 0;
+    c.foulAsk = false;
+    g.seq++;
+    if (g.step === 'cplay') { api.clearTimer('play'); g.step = 'cready'; } // read the new title, then a fresh clock
+    api.setTimer('ready', C_READY_MS);
+    api.sfx('skip');
+  }
+  function cReveal(api, out) {
+    var g = api.g;
+    if (g.step !== 'cplay') return;
+    api.clearTimer('play');
+    api.clearTimer('grace');
+    g.c.picking = false;
+    g.c.foulAsk = false;
+    g.c.outcome = out;
+    g.step = 'creveal';
+    g.seq++;
+    api.setTimer('recap', RECAP_MS);
+    api.sfx(out.kind === 'got' ? 'good' : 'end');
+  }
+  function cResolve(api, who) {
+    var g = api.g, c = g.c;
+    if (g.step !== 'cplay' || !c.picking) return;
+    c.picking = false;
+    api.clearTimer('grace');
+    if (who) {
+      api.award(api.leader.id, C_PTS);
+      api.award(who, C_PTS);
+      return cReveal(api, { kind: 'got', by: who });
+    }
+    g.seq++;
+    if (c.timeUp) return cReveal(api, { kind: 'timeout' });
+    g.lastTap = api.now();
+  }
+  function cUndo(api) {
+    var c = api.g.c;
+    if (!c.outcome || c.outcome.kind !== 'got' || c.undone) return;
+    c.undone = true;
+    api.award(api.leader.id, -C_PTS);
+    api.award(c.outcome.by, -C_PTS);
+    api.g.seq++;
+    api.sfx('skip');
+  }
+  function cFinish(api) {
+    var g = api.g, c = g.c;
+    if (g.finished) return;
+    g.finished = true;
+    api.clearTimer('recap');
+    var L = api.leader.name, t = '"' + c.phrase.en + '" ' + c.phrase.zh, o = c.outcome || { kind: 'timeout' }, lines = [];
+    if (o.kind === 'got' && !c.undone) {
+      lines.push({ text: L + ' acted out ' + t, pts: '+' + C_PTS + ' ' + L });
+      lines.push({ text: api.name(o.by) + ' got it', pts: '+' + C_PTS + ' ' + api.name(o.by) });
+    } else if (o.kind === 'got') lines.push({ text: t + ': undone', pts: 'no points' });
+    else if (o.kind === 'foul') lines.push({ text: 'Foul on ' + t + ' (talked or pointed)', pts: 'no points' });
+    else lines.push({ text: 'Nobody got ' + t + ' in time', pts: 'no points' });
+    api.finish({ title: o.kind === 'got' && !c.undone ? 'On the nose!' : 'Classic charades', lines: lines });
+  }
+  function classicAct(api, pid, a, v) {
+    var g = api.g, c = g.c;
+    if (a === 'start' && g.step === 'cready' && (pid === api.leader.id || (api.isVip && api.isVip(pid)))) return cBeginCount(api);
+    if (pid !== api.leader.id) return;
+    v = v == null ? '' : String(v);
+    if (g.step === 'cready') { if (a === 'cskip' && !bounce(api, v)) cSkip(api); return; }
+    if (g.step === 'cplay') {
+      if (a === 'wc' && !c.picking && !c.timeUp) {
+        var n = parseInt(v, 10);
+        if (!(n >= 1 && n <= 8)) return;
+        c.wc = c.wc === n ? 0 : n;
+        return;
+      }
+      if (a === 'got' && !c.picking && !c.timeUp) {
+        if (bounce(api, v)) return;
+        c.picking = true;
+        c.foulAsk = false;
+        g.seq++;
+        api.sfx('tap');
+        return;
+      }
+      if (a === 'who' && c.picking) {
+        var okWho = v === 'none' || api.others.some(function (p) { return p.id === v; });
+        if (!okWho || bounce(api, '')) return;
+        return cResolve(api, v === 'none' ? null : v);
+      }
+      if (a === 'cskip' && !c.picking && !c.timeUp) { if (!bounce(api, v)) cSkip(api); return; }
+      if (a === 'foul' && !c.picking && !c.timeUp) { if (!bounce(api, v)) { c.foulAsk = true; g.seq++; } return; }
+      if (a === 'foulno') { c.foulAsk = false; g.seq++; return; }
+      if (a === 'foulyes' && c.foulAsk && !c.picking && !c.timeUp) { if (!bounce(api, '')) cReveal(api, { kind: 'foul' }); return; }
+      return;
+    }
+    if (g.step === 'creveal') {
+      if (a === 'undo') { if (!bounce(api, '')) cUndo(api); return; }
+      if (a === 'done') return cFinish(api);
+    }
+  }
+  function classicTimer(api, name) {
+    var g = api.g, c = g.c;
+    if (name === 'ready' && g.step === 'cready') return cBeginCount(api);
+    if (name === 'go' && g.step === 'ccount') {
+      g.step = 'cplay';
+      c.playStart = api.now();
+      api.setTimer('play', cSecs(api) * 1000);
+      api.sfx('good');
+      return;
+    }
+    if (name === 'play' && g.step === 'cplay') {
+      if (c.picking) { c.timeUp = true; api.setTimer('grace', GRACE_MS); api.sfx('end'); return; }
+      return cReveal(api, { kind: 'timeout' });
+    }
+    if (name === 'grace' && g.step === 'cplay' && c.picking) return cResolve(api, null);
+    if (name === 'recap' && g.step === 'creveal') return cFinish(api);
+  }
+  // Public. NEVER the title before creveal.
+  function classicHostView(api) {
+    var g = api.g, c = g.c;
+    var v = { step: g.step, mode: 'classic', cat: c.cat, actor: api.leader.id, csecs: cSecs(api), wc: c.wc, seq: g.seq };
+    if (g.step === 'cready') { v.endAt = api.timerEnd('ready'); v.skipUsed = c.skipUsed; }
+    if (g.step === 'ccount') v.endAt = api.timerEnd('go');
+    if (g.step === 'cplay') { v.endAt = c.timeUp ? null : api.timerEnd('play'); v.timeUp = !!c.timeUp; v.picking = !!c.picking; }
+    if (g.step === 'creveal') { v.phrase = c.phrase; v.outcome = c.outcome; v.undone = !!c.undone; v.endAt = api.timerEnd('recap'); }
+    return v;
+  }
+  function classicPhoneView(api, pid) {
+    var g = api.g, c = g.c, isL = pid === api.leader.id;
+    var v = { step: g.step, mode: 'classic', leader: isL, leaderName: api.leader.name, cat: c.cat, csecs: cSecs(api), wc: c.wc, seq: g.seq };
+    if (g.step === 'cready') {
+      v.endAt = api.timerEnd('ready');
+      if (isL) v.buzz = 'cready' + (c.skipUsed ? '2' : '');
+      else if (api.isVip && api.isVip(pid)) v.vip = true;
+    }
+    if (g.step === 'ccount') v.endAt = api.timerEnd('go');
+    if (g.step === 'cplay') { v.endAt = c.timeUp ? null : api.timerEnd('play'); v.timeUp = !!c.timeUp; v.picking = !!c.picking; }
+    if (isL && g.step !== 'creveal') {
+      v.phrase = c.phrase;
+      v.nEn = countEn(c.phrase.en);
+      v.nZh = countZh(c.phrase.zh);
+      v.skipOpen = cSkipOpen(api);
+      if (g.step === 'cplay') {
+        v.skipEnd = c.playStart + C_SKIP_MS;
+        v.foulAsk = !!c.foulAsk;
+        if (c.picking) v.others = api.others.map(function (p) { return p.id; });
+      }
+    }
+    if (g.step === 'creveal') {
+      v.phrase = c.phrase; v.outcome = c.outcome; v.undone = !!c.undone; v.endAt = api.timerEnd('recap');
+      if (isL) v.canUndo = !!(c.outcome && c.outcome.kind === 'got' && !c.undone);
+    }
+    return v;
+  }
+  // ---- classic render pieces ----
+  function signs() {
+    var S = root.PD && root.PD.data && root.PD.data.charadesSigns;
+    return S || { cats: [], moves: [], dont: [] };
+  }
+  function cCatChip(cat, R) {
+    if (!cat) return '';
+    return '<span class="ch-cat" style="background:' + R.esc(cat.color || '#b8261b') + '">' + (cat.icon || '') + ' ' + R.esc(cat.name.en) + ' · <span lang="zh-Hans">' + R.esc(cat.name.zh) + '</span></span>';
+  }
+  function cSignLine(cat, R) {
+    if (!cat || !cat.sign) return '';
+    return '<div class="cc-sign">Category sign: ' + R.esc(cat.sign.en) + ' · <span lang="zh-Hans">类别手势：' + R.esc(cat.sign.zh) + '</span></div>';
+  }
+  function cSheet(R, cat, compact) {
+    var S = signs();
+    function cell(r, me) {
+      return '<div class="cc-cell' + (me ? ' me' : '') + '"><span class="ic">' + r.icon + '</span><span>' + (r.name ? '<b>' + R.esc(r.name.en) + ' · <span lang="zh-Hans">' + R.esc(r.name.zh) + '</span></b> ' : '') +
+        R.esc(r.en) + '<span class="zh" lang="zh-Hans">' + R.esc(r.zh) + '</span></span></div>';
+    }
+    return '<div class="cc-sheet' + (compact ? ' compact' : '') + '">' +
+      '<div class="cc-h">Category signals · 类别手势</div><div class="cc-grid cats">' + (S.cats || []).map(function (r) { return cell(r, !!(cat && cat.icon && r.icon === cat.icon)); }).join('') + '</div>' +
+      '<div class="cc-h">Hand signals · 手势</div><div class="cc-grid">' + (S.moves || []).map(function (r) { return cell(r); }).join('') + '</div>' +
+      '<div class="cc-h">Not allowed · 不允许</div><div class="cc-grid">' + (S.dont || []).map(function (r) { return cell(r); }).join('') + '</div></div>';
+  }
+  function cWc(n, R) {
+    if (!n) return '<span class="cc-wcn muted">? words · 几个词？</span>';
+    return '<span class="cc-wcn">' + (n >= 8 ? '8+ words · 8个以上' : n + (n === 1 ? ' word · 1个词' : ' words · ' + n + '个词')) + '</span>';
+  }
+  function cPhraseCard(p, R, size) {
+    if (!p) return '';
+    return '<div class="card ch-word">' + R.bi(p, size || 'xl') + (p.mean ? '<div class="cc-mean">Means: ' + R.esc(p.mean) + '</div>' : '') + '</div>';
+  }
+  function cOutcomeHead(v) {
+    var o = v.outcome || { kind: 'timeout' };
+    if (o.kind === 'got') return v.undone ? '↶ Undone · 已撤销' : '👃 On the nose! · 猜对了！';
+    if (o.kind === 'foul') return '🚫 Foul · 犯规';
+    return '⏰ Time\'s up! · 时间到';
+  }
+  function cOutcomeLine(v, R) {
+    var o = v.outcome || {};
+    if (o.kind === 'got' && !v.undone) return '<div class="ch-last">' + R.esc(R.name(o.by)) + ' got it! <small>+' + C_PTS + ' ' + R.esc(R.name(o.by)) + ' · +' + C_PTS + ' ' + R.esc(R.leaderName()) + '</small></div>';
+    return '<div class="hg-line muted">0 · <span lang="zh-Hans">没有分</span></div>';
+  }
+  function classicRenderHost(v, R) {
+    var h = '<div class="rg-charades host-game cc-host">';
+    var L = R.esc(R.leaderName());
+    if (v.step === 'cready') {
+      h += '<div class="cc-head">' + R.av(v.actor, 'm', { bob: true }) + cCatChip(v.cat, R) + '</div>' +
+        '<div class="hg-big"><span aria-hidden="true">🙈</span> Only ' + L + ' sees the title! · <span lang="zh-Hans">只有' + L + '能看到题目！</span></div>' +
+        (v.skipUsed ? '<div class="hg-line">🔄 New title · <span lang="zh-Hans">换了新题目</span></div>' : '') + cSignLine(v.cat, R) + cSheet(R, v.cat) +
+        '<div class="hg-line" aria-label="' + v.csecs + ' seconds, guessed in time: +' + C_PTS + ' to ' + L + ' and to whoever gets it">⏱️ ' + v.csecs + ' s · ✅ +' + C_PTS + ' / +' + C_PTS + '</div>' +
+        R.readyClock(v.endAt, { tick: true });
+    } else if (v.step === 'ccount') {
+      h += '<div class="hg-count-in">' + R.countIn(v.endAt) + '</div>' + R.cue('👀', 'Watch ' + L + '!', '看表演！', 'hg-big') + cCatChip(v.cat, R);
+    } else if (v.step === 'cplay') {
+      h += '<div class="cc-head">' + cCatChip(v.cat, R) + cSignLine(v.cat, R) + '</div>' +
+        '<div class="ch-host-mid"><div class="ch-actor">' + R.av(v.actor, 'l', { bob: true }) + '<div class="ch-act-n">' + L + '</div></div>' +
+        '<div class="ch-host-timer">' + (v.timeUp ? '<span class="rtimer big low">0</span>' : R.timer(v.endAt, { big: true, tick: true })) + '</div>' +
+        '<div class="cc-wcbig" data-seq="' + v.seq + '">' + cWc(v.wc, R) + '</div></div>' +
+        (v.picking ? '<div class="ch-status pop" data-seq="' + v.seq + '">🙋 ' + L + ' is picking who got it · <span lang="zh-Hans">谁猜对了？</span></div>' :
+          '<div class="ch-status">🙋 Shout your guesses! · <span lang="zh-Hans">大声猜！</span></div>') +
+        (v.timeUp ? '<div class="hg-line">⏰ Time\'s up! The pick still counts · <span lang="zh-Hans">仍然算分</span></div>' : '') + cSheet(R, v.cat, true);
+    } else {
+      h += '<div class="hg-big">' + cOutcomeHead(v) + '</div>' + cCatChip(v.cat, R) +
+        cPhraseCard(v.phrase, R, 'xl') + cOutcomeLine(v, R) +
+        '<div class="hg-line muted"><span aria-label="Points next in">🏆 ⏱️</span> ' + R.timer(v.endAt) + '</div>';
+    }
+    return h + '</div>';
+  }
+  function classicRenderPhone(v, R) {
+    var h = '<div class="rg-charades phone-game cc-phone' + (v.step === 'cplay' && v.leader ? ' ch-acting' : '') + '">';
+    var L = R.esc(v.leaderName);
+    if (v.step === 'cready') {
+      if (v.leader) {
+        h += R.mascot('shh', 'mascot xs') + R.cue('🙈', 'Only you! Act, no talking', '只有你能看到，不说话表演', 'ph-task') + cCatChip(v.cat, R) +
+          cPhraseCard(v.phrase, R, 'xl') +
+          '<div class="cc-counts">English: ' + v.nEn + (v.nEn === 1 ? ' word' : ' words') + ' · <span lang="zh-Hans">中文：' + v.nZh + '个字</span></div>' +
+          cSignLine(v.cat, R) + R.readyClock(v.endAt) + R.gbtn('▶ Start ' + v.csecs + 's · 开始', 'start', '', 'primary wide tall') +
+          (v.skipOpen ? R.gbtn('🔄 Skip, new one · 换一个', 'cskip', v.seq, 'ghost wide', ' aria-label="Don\'t know it? Skip, new one (1 free)"') : '') + cSheet(R, v.cat, true);
+      } else {
+        h += R.cue('👀', 'Watch ' + L + ' and shout your guess!', '看手势，大声猜！', 'ph-task') + cCatChip(v.cat, R) +
+          R.lookUp('🎭 ' + L + (v.endAt ? ' · ⏱️ ' + R.timer(v.endAt) : '')) +
+          (v.vip ? R.gbtn('▶ Start for ' + L + ' · 帮忙开始', 'start', '', 'ghost wide') : '');
+      }
+    } else if (v.step === 'ccount') {
+      h += '<div class="ph-count">' + R.countIn(v.endAt) + '</div><div class="ph-task center">' + (v.leader ? '✋ Category sign first! · <span lang="zh-Hans">先比划类别！</span>' : '👀 Watch ' + L + '! · <span lang="zh-Hans">看表演！</span>') + '</div>' +
+        (v.leader ? cPhraseCard(v.phrase, R, 'm') : '');
+    } else if (v.step === 'cplay') {
+      var top = '<div class="ch-top">' + (v.timeUp ? '<span class="rtimer low">0</span>' : R.timer(v.endAt, { tick: true })) + cWc(v.wc, R) + '</div>';
+      if (v.leader && v.picking) {
+        h += top + R.cue('🙋', 'Who got it?', '谁猜对了？', 'ph-task') + '<div class="muted">' + R.esc(v.phrase.en) + (v.timeUp ? ' · ⏰ still counts' : ' · ⏱️') + '</div>' +
+          R.choiceGrid(v.others, 'who', { none: 'Nobody · 没有人 (back to acting)' });
+      } else if (v.leader && v.foulAsk) {
+        h += top + R.cue('🚫', 'Foul? Turn ends, 0 points', '犯规？本轮结束，没有分', 'ph-task') +
+          R.gbtn('🚫 Yes, foul · 确定犯规', 'foulyes', '', 'primary wide') + R.gbtn('✕ Cancel · 取消', 'foulno', '', 'ghost wide');
+      } else if (v.leader) {
+        h += top + '<div class="ch-hint">Act it out! No sounds! · 表演出来，不出声！</div>' + cCatChip(v.cat, R) + cPhraseCard(v.phrase, R, 'l') +
+          '<div class="ch-main">' + R.gbtn('✓ On the nose! Got it · 猜对了', 'got', v.seq, 'jade ch-gotbtn') + '</div>' +
+          '<div class="muted center" aria-label="Tap the word count you showed; it goes on the big screen">🔢 Words? · <span lang="zh-Hans">几个词？</span></div>' +
+          '<div class="cc-wcrow">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return R.gbtn(n + (n === 8 ? '+' : ''), 'wc', n, v.wc === n ? 'jade' : 'ghost'); }).join('') + '</div>' +
+          '<div class="cc-row2">' +
+          (v.skipOpen ? R.gbtn('⏭ Skip, new one · 换一个 <small>' + R.timer(v.skipEnd) + '</small>', 'cskip', v.seq, 'ghost') : R.gbtn('⏭ Skip used or over · 不能换了', 'cskip', v.seq, 'ghost', ' disabled')) +
+          R.gbtn('🚫 Foul · 犯规', 'foul', v.seq, 'ghost') + '</div>' + cSheet(R, v.cat, true);
+      } else {
+        h += top + R.cue('👀', 'Watch ' + L + ' and shout your guess!', '大声猜！', 'ph-task center') + cCatChip(v.cat, R) +
+          (v.picking ? '<div class="muted center">🙋 ' + L + ' is picking who got it</div>' : '') + R.lookUp('');
+      }
+    } else {
+      h += '<div class="ph-task">' + cOutcomeHead(v) + '</div>' + cCatChip(v.cat, R) + cPhraseCard(v.phrase, R, 'l') + cOutcomeLine(v, R);
+      if (v.leader) {
+        h += R.gbtn('🏆 See points · 看分数', 'done', '', 'gold wide');
+        if (v.canUndo) h += R.gbtn('↶ Oops, undo · 撤销', 'undo', '', 'ghost wide', ' aria-label="Oops, wrong pick: undo"');
+      } else h += R.lookUp('🏆 ⏱️ ' + R.timer(v.endAt));
+    }
+    return h + '</div>';
+  }
+  var C_CSS = [
+    '.rg-charades .cc-head{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}',
+    '.rg-charades .cc-sign{font-weight:700;text-align:center}',
+    '.rg-charades.host-game .cc-sign{font-size:var(--host-body)}',
+    '.rg-charades .cc-sheet{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:10px 14px;display:flex;flex-direction:column;gap:6px;width:100%;text-align:left}',
+    '.rg-charades .cc-h{font-weight:800;color:var(--red-btn)}',
+    '.rg-charades .cc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 14px}',
+    '.rg-charades .cc-cell{display:flex;gap:8px;align-items:flex-start;line-height:1.25}',
+    '.rg-charades .cc-cell.me{background:var(--good-bg);border-radius:10px;padding:2px 6px}',
+    '.rg-charades .cc-cell .ic{flex:0 0 1.4em;font-size:1.2em;text-align:center}',
+    '.rg-charades .cc-cell .zh{display:block;color:var(--ink-soft);font-size:.85em}',
+    '.rg-charades.host-game .cc-sheet{max-width:1200px;font-size:19px}',
+    '.rg-charades.host-game .cc-sheet.compact{font-size:17px}',
+    '.rg-charades.phone-game .cc-sheet{font-size:15px}',
+    '.rg-charades.phone-game .cc-grid{grid-template-columns:1fr}',
+    '.rg-charades .cc-wcbig .cc-wcn{font:900 clamp(40px,8vh,90px) var(--font-head);color:var(--good-text);display:block;text-align:center;line-height:1.05}',
+    '.rg-charades .cc-wcbig .cc-wcn.muted{color:var(--ink-soft)}',
+    '.rg-charades.phone-game .cc-wcn{font:800 20px var(--font-head)}',
+    '.rg-charades .cc-mean{margin-top:8px;color:var(--ink-soft);font-weight:700}',
+    '.rg-charades .cc-counts{text-align:center;font-weight:700}',
+    '.rg-charades .cc-wcrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}',
+    '.rg-charades .cc-wcrow .btn{min-height:var(--tap);font-size:20px;padding:4px;touch-action:manipulation}',
+    '.rg-charades .cc-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}',
+    '.rg-charades .cc-row2 .btn{min-height:var(--tap);padding:6px 4px;font-size:15px;line-height:1.15;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center}',
+    '.rg-charades .cc-row2 .btn small{font-weight:600;font-size:12px}',
+    '.rg-charades .ch-modes{display:grid;grid-template-columns:1fr;gap:8px}',
+    '.rg-charades .ch-modes .btn{min-height:64px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center}',
+    '.rg-charades .ch-modes .btn small{font-weight:600;font-size:13px}'
+  ].join('\n');
+
   // ---------- render pieces ----------
   function recapList(lst, buzzer, R) {
     var rows = (lst || []).map(function (r) {
@@ -169,7 +526,7 @@
         (r.w && r.w.zh ? ' <span class="zh" lang="zh-Hans">' + R.esc(r.w.zh) + '</span>' : '') + '<small class="ch-by">' + note + '</small></li>';
     });
     if (buzzer) rows.push('<li class="no buzz"><span class="mk">✗</span>' + R.esc(buzzer.en) + (buzzer.zh ? ' <span class="zh" lang="zh-Hans">' + R.esc(buzzer.zh) + '</span>' : '') + '<small class="ch-by">at the buzzer · 时间到</small></li>');
-    return rows.length ? '<ul class="wlist ch-list">' + rows.join('') + '</ul>' : '<div class="muted center">No words this time.</div>';
+    return rows.length ? '<ul class="wlist ch-list">' + rows.join('') + '</ul>' : '<div class="muted center">🤷 No words · <span lang="zh-Hans">没有词</span></div>';
   }
   function lastLine(last, R, seq) {
     if (!last || !last.w) return '';
@@ -178,31 +535,38 @@
   }
   function rulesRows(R) {
     return '<ul class="ch-rules">' +
-      '<li><span class="ic">🤐</span><span>No talking, no sounds, no mouthing.<span class="zh" lang="zh-Hans">不说话、不出声、不做口型。</span></span></li>' +
-      '<li><span class="ic">🚫</span><span>No pointing at things in the room, no spelling in the air (too easy!).<span class="zh" lang="zh-Hans">不能指房间里的东西，不能在空中写字（太简单了！）。</span></span></li>' +
-      '<li><span class="ic">⏭️</span><span>Up to ' + MAX_SKIPS + ' skips. Talked? Foul: no points.<span class="zh" lang="zh-Hans">最多跳过' + MAX_SKIPS + '次。说话了？犯规：没有分。</span></span></li>' +
+      '<li><span class="ic" aria-hidden="true">🤐</span><span>No sounds<span class="zh" lang="zh-Hans">不出声</span></span></li>' +
+      '<li><span class="ic" aria-hidden="true">🚫</span><span>No pointing<span class="zh" lang="zh-Hans">不能指</span></span></li>' +
+      '<li><span class="ic" aria-hidden="true">⏭️</span><span>' + MAX_SKIPS + ' skips<span class="zh" lang="zh-Hans">跳过' + MAX_SKIPS + '次</span></span></li>' +
       '</ul>';
   }
 
   PDR.registerGame({
     id: ID,
     name: { en: 'Act it out', zh: '比划猜词', py: 'bǐhua cāi cí' },
-    blurb: { en: 'Act out as many words as you can. No talking! {t:90} seconds.', zh: '不说话，表演出来！{t:90}秒。' }, // ×1.5 on Extended, filled by the shell
+    blurb: { en: 'Speed round: act out as many words as you can in {t:90} seconds. Or classic charades: one title in {t:120} seconds. No talking!', zh: '快速比划：{t:90}秒内越多越好；或经典比划：{t:120}秒一个题目。不许说话！' }, // ×1.5 on Extended, filled by the shell
     color: '#e23b2e',
     minPlayers: 3,
 
     start: function (api) {
       api.g.step = 'category';
+      api.g.mode = 'speed'; // Speed round unless the leader picks Classic charades
       api.setTimer('pick', PICK_MS);
     },
 
     act: function (api, pid, a, v) {
       var g = api.g;
       if (g.finished) return;
+      if (CSTEPS[g.step]) return classicAct(api, pid, a, v);
       if (a === 'start' && g.step === 'ready' && (pid === api.leader.id || (api.isVip && api.isVip(pid)))) return beginCount(api); // the VIP can start for a stuck actor
       if (pid !== api.leader.id) return; // otherwise only the actor drives this game
       v = v == null ? '' : String(v);
-      if (a === 'cat') return chooseDeck(api, v);
+      if (g.step === 'category' && a === 'mode' && (v === 'speed' || v === 'classic')) {
+        if (g.mode !== v) { g.mode = v; api.setTimer('pick', PICK_MS); api.sfx('tap'); } // switching gives the leader the full time again
+        return;
+      }
+      if (a === 'pcat') return g.mode === 'classic' ? chooseClassic(api, v) : undefined;
+      if (a === 'cat') return g.mode === 'classic' ? undefined : chooseDeck(api, v);
       if (g.step === 'play') {
         if (a === 'got' && !g.picking && !g.timeUp) {
           if (bounce(api, v)) return;
@@ -249,7 +613,8 @@
 
     onTimer: function (api, name) {
       var g = api.g;
-      if (name === 'pick') return chooseDeck(api, '');
+      if (CSTEPS[g.step]) return classicTimer(api, name);
+      if (name === 'pick') return g.mode === 'classic' ? chooseClassic(api, '') : chooseDeck(api, '');
       if (name === 'ready') return beginCount(api);
       if (name === 'go' && g.step === 'count') {
         g.step = 'play';
@@ -273,8 +638,9 @@
     // Public. NEVER includes the live word or any upcoming word (the whole room sees this screen).
     hostView: function (api) {
       var g = api.g;
+      if (CSTEPS[g.step]) return classicHostView(api);
       var v = { step: g.step, deck: g.deck || null, secs: playSecs(api), actor: api.leader.id };
-      if (g.step === 'category') v.endAt = api.timerEnd('pick');
+      if (g.step === 'category') { v.endAt = api.timerEnd('pick'); v.mode = g.mode || 'speed'; }
       if (g.step === 'ready') v.endAt = api.timerEnd('ready');
       if (g.step === 'count') v.endAt = api.timerEnd('go');
       if (g.step === 'play') {
@@ -299,10 +665,19 @@
     // The word goes to the actor's phone only, and only during play.
     phoneView: function (api, pid) {
       var g = api.g, isL = pid === api.leader.id;
+      if (CSTEPS[g.step]) return classicPhoneView(api, pid);
       var v = { step: g.step, leader: isL, leaderName: api.leader.name, deck: g.deck || null, secs: playSecs(api) };
       if (g.step === 'category') {
         v.endAt = api.timerEnd('pick');
-        if (isL) { v.decks = (api.decks || []).map(function (d) { return { id: d.id, name: d.name, color: d.color, n: d.words.length }; }); v.buzz = 'cat'; }
+        v.mode = g.mode || 'speed';
+        if (isL) {
+          v.csecs = cSecs(api);
+          v.buzz = 'cat';
+          if (v.mode === 'classic') {
+            v.pcats = pcats(api).map(function (c) { return { id: c.id, name: { en: (c.icon ? c.icon + ' ' : '') + c.name.en, zh: c.name.zh, py: c.name.py }, color: c.color }; })
+              .concat([{ id: 'any', name: { en: '🎲 Surprise me', zh: '随便来', py: 'suíbiàn lái' }, color: '#2a1410' }]);
+          } else v.decks = (api.decks || []).map(function (d) { return { id: d.id, name: d.name, color: d.color, n: d.words.length }; });
+        }
       }
       if (g.step === 'ready') {
         v.endAt = api.timerEnd('ready');
@@ -337,54 +712,62 @@
     },
 
     renderHost: function (v, R) {
+      if (v.mode === 'classic' && CSTEPS[v.step]) return classicRenderHost(v, R);
       var h = '<div class="rg-charades host-game">';
       var L = R.esc(R.leaderName());
       var cat = v.deck ? '<span class="ch-cat">' + R.esc(v.deck.name.en) + (v.deck.name.zh ? ' · <span lang="zh-Hans">' + R.esc(v.deck.name.zh) + '</span>' : '') + '</span>' : '';
       if (v.step === 'category') {
         h += '<div class="ch-actor">' + R.av(v.actor, 'l', { bob: true }) + '</div>' +
-          '<div class="hg-big">' + L + ' is picking a category · 选类别</div><div class="hg-line muted">' + R.timer(v.endAt) + '</div>';
+          R.cue('🗂️', L + ' is picking a category', '选类别', 'hg-big') +
+          '<div class="hg-line">' + (v.mode === 'classic' ? '🎭 Classic charades · <span lang="zh-Hans">经典比划</span>' : '⚡ Speed round · <span lang="zh-Hans">快速比划</span>') + '</div>' +
+          '<div class="hg-line muted">' + R.timer(v.endAt) + '</div>';
       } else if (v.step === 'ready') {
         h += '<div class="ch-actor">' + R.av(v.actor, 'l', { bob: true }) + '</div>' + cat +
-          '<div class="hg-big">Only ' + L + ' sees the word!</div>' +
-          '<div class="hg-line" lang="zh-Hans">只有' + L + '能看到词！大家看表演，大声猜！</div>' + rulesRows(R) +
-          '<div class="hg-line">' + v.secs + ' seconds · +1 for ' + L + ' and +1 for whoever guesses</div>' +
+          '<div class="hg-big"><span aria-hidden="true">🙈</span> Only ' + L + ' sees the word! · <span lang="zh-Hans">只有' + L + '能看到</span></div>' + rulesRows(R) +
+          '<div class="hg-line" aria-label="' + v.secs + ' seconds, +1 for ' + L + ' and +1 for whoever guesses">⏱️ ' + v.secs + ' s · ✅ +1 / +1</div>' +
           R.readyClock(v.endAt, { tick: true, big: true });
       } else if (v.step === 'count') {
-        h += '<div class="hg-count-in">' + R.countIn(v.endAt) + '</div><div class="hg-big">Watch ' + L + '! 看表演！</div>';
+        h += '<div class="hg-count-in">' + R.countIn(v.endAt) + '</div>' + R.cue('👀', 'Watch ' + L + '!', '看表演！', 'hg-big');
       } else if (v.step === 'play') {
         h += '<div class="ch-host-play">' +
-          '<div class="ch-host-top">' + cat + '<span class="ch-left">Skips left ' + v.skipsLeft + ' · Fouls left ' + v.foulsLeft + '</span></div>' +
+          '<div class="ch-host-top">' + cat + '<span class="ch-left">⏭ Skips left ' + v.skipsLeft + ' · 🚫 ' + v.foulsLeft + '</span></div>' +
           '<div class="ch-host-mid"><div class="ch-actor">' + R.av(v.actor, 'xl', { bob: true }) + '<div class="ch-act-n">' + L + '</div></div>' +
           '<div class="ch-host-timer">' + (v.timeUp ? '<span class="rtimer big low">0</span>' : R.timer(v.endAt, { big: true, tick: true })) + '</div>' +
-          '<div class="ch-got">✓ ' + v.got + '<small>words · 个词</small></div></div>' +
-          (v.picking ? '<div class="ch-status pop" data-seq="' + v.seq + '">' + L + ' is picking who guessed it… · 谁猜对了？</div>' :
-            v.last ? lastLine(v.last, R, v.seq) : '<div class="ch-status">Watch ' + L + ' and shout your guesses! · 大声猜！</div>') +
-          (v.timeUp ? '<div class="hg-line">Time\'s up! The pick still counts. 时间到！</div>' : '<div class="hg-line muted">No talking, no sounds! · 不许出声！</div>') +
+          '<div class="ch-got" aria-label="' + v.got + ' words">✓ ' + v.got + '</div></div>' +
+          (v.picking ? '<div class="ch-status pop" data-seq="' + v.seq + '">🙋 ' + L + ' is picking who guessed it · <span lang="zh-Hans">谁猜对了？</span></div>' :
+            v.last ? lastLine(v.last, R, v.seq) : '<div class="ch-status">🙋 Shout your guesses! · <span lang="zh-Hans">大声猜！</span></div>') +
+          (v.timeUp ? '<div class="hg-line">⏰ Time\'s up! The pick still counts · <span lang="zh-Hans">仍然算分</span></div>' : '<div class="hg-line muted">🤐 No sounds · <span lang="zh-Hans">不许出声</span></div>') +
           '</div>';
       } else {
-        h += '<div class="hg-big">Time\'s up! ' + v.got + ' acted out · 时间到</div>' + recapList(v.list, v.buzzer, R) +
-          '<div class="hg-line muted">' + L + ' checks the list (Oops fixes a wrong pick), then shows the points.</div>';
+        h += '<div class="hg-big" aria-label="Time\'s up! ' + v.got + ' acted out">⏰ Time\'s up! ✅ ' + v.got + ' · <span lang="zh-Hans">时间到</span></div>' + recapList(v.list, v.buzzer, R) +
+          R.cue('📋', L + ' checks the list', '检查清单', 'hg-line muted');
       }
       return h + '</div>';
     },
 
     renderPhone: function (v, R) {
+      if (v.mode === 'classic' && CSTEPS[v.step]) return classicRenderPhone(v, R);
       var h = '<div class="rg-charades phone-game' + (v.step === 'play' && v.leader ? ' ch-acting' : '') + '">';
       var L = R.esc(v.leaderName);
       if (v.step === 'category') {
-        if (v.leader) h += '<div class="ph-task">Pick a category · 选一个类别<br><small>You act it out. No talking!</small></div>' + R.deckGrid(v.decks, 'cat');
-        else h += R.lookUp(L + ' is picking a category');
+        if (v.leader) {
+          var cl = v.mode === 'classic';
+          h += R.cue('🎲', 'How do you want to play?', '选玩法', 'ph-task') + '<div class="ch-modes">' +
+            R.gbtn((cl ? '' : '✓ ') + '⚡ Speed round · 快速比划 <small>⏱️ ' + v.secs + ' s · +1</small>', 'mode', 'speed', cl ? 'ghost' : 'gold', ' aria-label="Speed round: ' + v.secs + ' seconds, as many words as you can, +1 each"') +
+            R.gbtn((cl ? '✓ ' : '') + '🎭 Classic charades · 经典比划 <small>1 title · ⏱️ ' + v.csecs + ' s · +2</small>', 'mode', 'classic', cl ? 'gold' : 'ghost', ' aria-label="Classic charades: one title, ' + v.csecs + ' seconds, hand signals, +2 each"') + '</div>' +
+            R.cue('🗂️', 'Pick a category', '选一个类别', 'ph-task') + (cl ? R.deckGrid(v.pcats, 'pcat') : R.deckGrid(v.decks, 'cat'));
+        }
+        else h += R.lookUp('🗂️ ' + L + ' is picking a category');
       } else if (v.step === 'ready') {
         if (v.leader) {
-          h += '<div class="ph-task">You act! Only you see the word. 只有你能看到词</div>' + rulesRows(R) +
-            '<div class="muted center">' + v.secs + ' seconds · +1 for you and +1 for whoever guesses</div>' + R.readyClock(v.endAt) + R.gbtn('Start · 开始', 'start', '', 'primary wide tall');
+          h += R.mascot('shh', 'mascot xs') + R.cue('🎭', 'You act!', '你来表演', 'ph-task') + R.cue('🙈', 'Only you see it', '只有你能看到', 'muted') + rulesRows(R) +
+            '<div class="muted center" aria-label="' + v.secs + ' seconds, +1 for you and +1 for whoever guesses">⏱️ ' + v.secs + ' s · ✅ +1 / +1</div>' + R.readyClock(v.endAt) + R.gbtn('▶ Start · 开始', 'start', '', 'primary wide tall');
         } else {
-          h += '<div class="ph-task">Watch ' + L + ' and shout your guess!</div><div class="card">English or Chinese, guess fast and often. ' +
-            '<span lang="zh-Hans">看表演，用中文或英文大声猜！</span></div>' + R.lookUp(L + ' is getting ready' + (v.endAt ? ' · starts in ' + R.timer(v.endAt) : '')) +
-            (v.vip ? R.gbtn('Start for ' + L + ' · 帮忙开始', 'start', '', 'ghost wide') : '');
+          h += R.cue('👀', 'Watch ' + L + ' and shout your guess!', '看表演，大声猜！', 'ph-task') + R.lookUp('🎭 ' + L + (v.endAt ? ' · ⏱️ ' + R.timer(v.endAt) : '')) +
+            (v.vip ? R.gbtn('▶ Start for ' + L + ' · 帮忙开始', 'start', '', 'ghost wide') : '');
         }
       } else if (v.step === 'count') {
-        h += '<div class="ph-count">' + R.countIn(v.endAt) + '</div><div class="ph-task center">' + (v.leader ? 'Get ready to act! No sounds! 准备表演！' : 'Watch ' + L + '! 看表演！') + '</div>';
+        h += '<div class="ph-count">' + R.countIn(v.endAt) + '</div><div class="ph-task center">' + (v.leader ? '🎭 Get ready! 🤐 · <span lang="zh-Hans">准备表演！</span>' : '👀 Watch ' + L + '! · <span lang="zh-Hans">看表演！</span>') + '</div>';
       } else if (v.step === 'play') {
         var top = '<div class="ch-top">' + (v.timeUp ? '<span class="rtimer low">0</span>' : R.timer(v.endAt, { tick: true })) + '<span class="ch-n">✓ ' + v.got + '</span></div>';
         if (v.leader && v.picking) {
@@ -399,22 +782,22 @@
             R.gbtn('🚫 Foul · 犯规 <small>' + v.foulsLeft + ' left</small>', 'foul', v.seq, 'ghost', v.foulsLeft > 0 ? '' : ' disabled') +
             R.gbtn('↶ Oops · 撤销', 'undo', v.seq, 'ghost', v.canUndo ? '' : ' disabled') + '</div>';
         } else {
-          h += top + '<div class="ph-task center">Watch ' + L + ' and shout your guess!<br><span lang="zh-Hans">看' + L + '表演，大声猜！</span></div>' +
-            '<div class="card ch-count-card"><div class="ch-big">✓ ' + v.got + '</div><div class="muted">words guessed · 猜对了</div></div>' +
-            (v.picking ? '<div class="muted center">' + L + ' is picking who guessed it…</div>' : (v.last ? lastLine(v.last, R, v.seq) : '')) + R.lookUp('');
+          h += top + R.cue('👀', 'Watch ' + L + ' and shout your guess!', '大声猜！', 'ph-task center') +
+            '<div class="card ch-count-card" aria-label="' + v.got + ' words guessed"><div class="ch-big">✓ ' + v.got + '</div></div>' +
+            (v.picking ? '<div class="muted center">🙋 ' + L + ' is picking who guessed it</div>' : (v.last ? lastLine(v.last, R, v.seq) : '')) + R.lookUp('');
         }
       } else {
-        h += '<div class="ph-task">Time\'s up! ' + v.got + ' acted out · 时间到</div>';
+        h += '<div class="ph-task" aria-label="Time\'s up! ' + v.got + ' acted out">⏰ Time\'s up! ✅ ' + v.got + ' · <span lang="zh-Hans">时间到</span></div>';
         if (v.leader) { // buttons first, the list (often long) after
-          h += R.gbtn('See points · 看分数', 'done', '', 'gold wide');
-          if (v.canUndo) h += R.gbtn('↶ Oops, undo the last Got it · 撤销', 'undo', '', 'ghost wide');
-        } else h += R.lookUp(L + ' checks the list, then shows the points. ' + R.timer(v.endAt));
+          h += R.gbtn('🏆 See points · 看分数', 'done', '', 'gold wide');
+          if (v.canUndo) h += R.gbtn('↶ Oops, undo · 撤销', 'undo', '', 'ghost wide', ' aria-label="Oops, undo the last Got it"');
+        } else h += R.lookUp('📋 ' + L + ' · ⏱️ ' + R.timer(v.endAt));
         h += recapList(v.list, v.buzzer, R);
       }
       return h + '</div>';
     },
 
-    css: [
+    css: C_CSS + '\n' + [
       '.rg-charades .ch-cat{display:inline-block;padding:6px 16px;border-radius:var(--radius-pill);background:var(--red-btn);color:var(--on-strong);font-weight:800}',
       '.rg-charades .ch-actor{display:flex;flex-direction:column;align-items:center;gap:6px}',
       '.rg-charades .ch-act-n{font:700 var(--host-name) var(--font-head)}',

@@ -95,11 +95,24 @@
       box.style.zoom = String(z);
     }
   }
+  // If a reveal list still runs past the panel after the fit, bring the item just revealed (the game marks it
+  // .pop, or .new for a guess card) into view, inside its own scroll box or the main area. Display only.
+  function showNewest() {
+    var m = regions && regions.main;
+    if (!m || !m.querySelectorAll) return;
+    try {
+      var all = m.querySelectorAll('.pop, .new');
+      var el = all.length ? all[all.length - 1] : null;
+      if (!el || !el.scrollIntoView) return;
+      var calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: calm ? 'auto' : 'smooth' }); // no-op when it already shows
+    } catch (e) { /* old browser or fake DOM: the panel still scrolls by hand */ }
+  }
   var fitQueued = false;
   function fitSoon() {
     if (fitQueued) return;
     fitQueued = true;
-    setTimeout(function () { fitQueued = false; fitMain(); }, 60);
+    setTimeout(function () { fitQueued = false; fitMain(); showNewest(); }, 60);
   }
 
   // ---------- full screen (needs a click; some browsers refuse it, which is fine) ----------
@@ -121,11 +134,12 @@
     var v = engine.hostView();
     PD.sound = v.settings.sound !== false;
     var R = PDR.makeR(v, { ui: ui, side: 'host', join: join });
+    if (PD.theme) PD.theme.show(v.phase, v.phase === 'rules' && v.rules && v.rules.game ? v.rules.game.id : v.phase === 'game' && v.game && v.game.meta ? v.game.meta.id : '');
     var out = PDR.hostScreen(v, R);
     var changed = setRegion('header', out.header);
     if (setRegion('main', out.main) || changed) fitSoon();
-    var banner = statusMsg || (soundHint && PD.sound ? 'Tap anywhere on this screen to turn the sound on 🔊' : '');
-    setRegion('over', out.over + (banner ? '<div class="status-banner" role="status">' + PD.esc(banner) + '</div>' : ''));
+    var banner = statusMsg || (soundHint && PD.sound ? 'Tap the screen for sound 🔊 · 点一下屏幕开声音' : '');
+    setRegion('over', out.over + (banner ? '<div class="status-banner' + (statusMsg ? '' : ' sound-hint') + '" role="status">' + PD.esc(banner) + '</div>' : ''));
     if (lastSfx >= 0 && v.sfx.seq !== lastSfx && v.sfx.name) PD.sfx(v.sfx.name);
     lastSfx = v.sfx.seq;
     if (v.phase !== lastPhase) {
@@ -168,7 +182,7 @@
     var box = document.createElement('div');
     box.className = 'confetti';
     box.setAttribute('aria-hidden', 'true');
-    var colors = ['#f5b301', '#12a47a', '#ff7a5c', '#ffd75e', '#ff8fbf'], h = '';
+    var colors = ['#E2A93B', '#C8102E', '#2A9C7D', '#F7E3B5', '#FFE1E9'], h = ''; // lucky gold + red, jade, blush
     for (var i = 0; i < 90; i++) {
       h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + colors[i % colors.length] + ';animation-duration:' + (2.6 + Math.random() * 2.4).toFixed(2) + 's;animation-delay:' + (Math.random() * 1.4).toFixed(2) + 's"></i>';
     }
@@ -222,6 +236,7 @@
       if (!opts.fromClick) {
         soundHint = true;
         document.addEventListener('pointerdown', function off() { soundHint = false; document.removeEventListener('pointerdown', off); schedule(); });
+        setTimeout(function () { if (soundHint) { soundHint = false; schedule(); } }, 8000); // the hint goes away by itself after 8 s
       }
       var saved = opts.fresh ? null : readSaved();
       boot(saved ? saved.code : PDR.newCode(), saved);

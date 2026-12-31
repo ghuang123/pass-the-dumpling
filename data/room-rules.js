@@ -183,74 +183,102 @@
   // ---------------------------------------------------------------- Guess my answer
   PD.roomRules.guess = {
     steps: [
-      { en: '3 questions about the leader. Everyone answers at the same time on their own phone: {t:60} seconds for all 3.', zh: '3个关于主持人的问题。大家同时用自己的手机回答：3题一共{t:60}秒。' },
-      { en: 'The leader secretly taps their TRUE answer. Everyone else guesses what the leader picked.', zh: '主持人秘密选出自己真正的答案。其他人猜主持人选了什么。' },
-      { en: 'None of the 4 answers fit? The leader picks Something else: nobody can match that one.', zh: '4个答案都不对？主持人选“其他”：这一题谁都猜不中。' },
-      { en: 'Reveal, one question at a time: how many picked each answer, then the true answer and who matched.', zh: '一题一题揭晓：先看每个答案几个人选，再看真答案和谁猜中了。' },
+      { en: 'The leader picks how to play on their phone: All multiple choice, One typed (the usual), or All typed.', zh: '主持人在手机上选玩法：全部选择题、一题写答案（默认），或全部写答案。' },
+      { en: '3 questions about the leader. Everyone answers at the same time on their own phone: {t:60} seconds for all 3, plus {t:20} for each typed question.', zh: '3个关于主持人的问题。大家同时用自己的手机回答：3题一共{t:60}秒，每道写答案的题再加{t:20}秒。' },
+      { en: 'Multiple choice: the leader secretly taps their TRUE answer, everyone else guesses which one. None fit? Something else: nobody can match that one.', zh: '选择题：主持人秘密选出自己真正的答案，其他人猜是哪一个。都不对？选“其他”：这一题谁都猜不中。' },
+      { en: 'Typed ✍️: the leader types their real answer, everyone else types what they think the leader wrote.', zh: '写答案题 ✍️：主持人写下自己真正的答案，其他人写出觉得主持人会写的答案。' },
+      { en: 'Reveal, one question at a time. Multiple choice: counts first, then the true answer and who matched. Typed: the leader\'s answer, then each guess, and the leader marks it ✓ close enough 差不多 or ✗ on their phone.', zh: '一题一题揭晓。选择题：先看每个答案几个人选，再看真答案和谁猜中了。写答案题：先看主持人的答案，再一个个看猜测，主持人在手机上判“差不多”✓ 或 ✗。' },
       { en: 'The leader tells the story behind each answer.', zh: '主持人讲讲每个答案背后的故事。' }
     ],
     leader: [
-      { en: 'On your phone, tap YOUR true answer for each question. Be honest!', zh: '在手机上为每题选出你真正的答案。要诚实！' },
-      { en: 'None fit? Tap Something else 其他 and tell us at the reveal. After each reveal, tell the story.', zh: '都不对？点“其他”，揭晓时告诉大家。每题揭晓后讲讲故事。' }
+      { en: 'On your phone, pick how to play, then answer each question about YOU. Be honest!', zh: '在手机上选玩法，然后回答每个关于你的问题。要诚实！' },
+      { en: 'Typed: keep it short (1 to 3 words). At the reveal you mark each guess ✓ close enough or ✗. Same idea in English or Chinese? Your call.', zh: '写答案题：简短就好（1到3个词）。揭晓时你来判每个猜测：差不多 ✓ 或 ✗。中英文意思一样？你说了算。' },
+      { en: 'None of the 4 choices fit? Tap Something else 其他 and tell us at the reveal. After each reveal, tell the story.', zh: '4个选项都不对？点“其他”，揭晓时告诉大家。每题揭晓后讲讲故事。' }
     ],
     others: [
-      { en: 'On your phone, tap what you think the leader picked, for all 3 questions.', zh: '在手机上选出你觉得主持人会选的答案，3题都要选。' },
-      { en: 'Think about the leader, not yourself. What would THEY say?', zh: '想想主持人，而不是你自己。主持人会怎么回答？' }
+      { en: 'On your phone, guess what the leader would say, for all 3 questions: tap a choice, or type it.', zh: '在手机上猜主持人会怎么答，3题都要答：点选项，或写答案。' },
+      { en: 'Think about the leader, not yourself. Typed: English or 中文 is fine. No idea? Tap I don\'t know 不知道.', zh: '想想主持人，而不是你自己。写答案题：中文英文都可以。完全不知道？点“不知道”。' }
     ],
     dont: [
-      { en: 'No talking about your picks until the reveal.', zh: '揭晓之前不要说自己选了什么。' },
+      { en: 'No talking about your answers until the reveal.', zh: '揭晓之前不要说自己的答案。' },
       { en: 'Don\'t peek at anyone else\'s phone.', zh: '不要偷看别人的手机。' },
-      { en: 'Leader: no hints or faces to give it away!', zh: '主持人：不能给提示，也不能用表情暗示！' }
+      { en: 'Leader: no hints or faces to give it away! And judge fairly: close enough means the same idea, not the same spelling.', zh: '主持人：不能给提示，也不能用表情暗示！公平判分：“差不多”是意思一样，不是拼写一样。' }
+    ],
+    points: [
+      { en: 'Multiple choice: +1 to each person who matches the leader\'s answer.', zh: '选择题：猜中主持人答案的人，每人 +1 分。' },
+      { en: 'Typed: +2 to each guess the leader marks ✓ close enough (typing it is harder).', zh: '写答案题：主持人判“差不多”✓ 的，每人 +2 分（写比选难）。' },
+      { en: 'Leader: +1 for each person who got it, up to +3 per question.', zh: '主持人：每有一个人猜中 +1 分，每题最多 +3 分。' },
+      { en: 'Something else, or a blank guess: no points for it.', zh: '选“其他”或没写答案：没有分。' }
     ],
     edge: [
       { en: 'Nobody matches? No points that question, for anyone.', zh: '没人猜中？这一题大家都没有分。' },
-      { en: 'Tapped the wrong answer? Answers are final once saved, so check before you tap.', zh: '点错了？答案保存后不能改，点之前看清楚。' },
-      { en: 'Ran out of time or your phone dropped? Questions you didn\'t answer just don\'t count for you.', zh: '时间到了或手机断了？没回答的题就不算你的。' },
+      { en: 'Same typed guess from two people? It shows once with both names, and both get the points.', zh: '两个人写的一样？只显示一次，两个人都得分。' },
+      { en: 'Exact same words as the leader start as ✓. English vs Chinese, a typo, close but not quite? The leader decides, and can change any mark before Done.', zh: '和主持人一字不差的答案自动打 ✓。中英文不同、打错字、差一点？主持人说了算，按“打完分”之前都可以改。' },
+      { en: '6 or more typed guesses? They all show at once, and the leader taps the close-enough ones. Guesses the leader never marks count as ✗.', zh: '6个以上的猜测？一次全部显示，主持人点“差不多”的那些。主持人没判的算 ✗。' },
+      { en: 'Ran out of time or your phone dropped? Questions you didn\'t answer just don\'t count for you. Half-typed words are sent for you just before time is up.', zh: '时间到了或手机断了？没回答的题就不算你的。打了一半的字会在时间到之前自动提交。' },
+      { en: 'The leader ran out of time on a question? That question has no points.', zh: '主持人没来得及回答某一题？这一题没有分。' },
       { en: 'Disagree with the leader\'s answer? The leader\'s answer is final. It\'s their life!', zh: '不同意主持人的答案？以主持人为准，毕竟是主持人自己的事！' }
     ],
     short: [
-      { en: 'Tap your TRUE answer to all 3 questions on your phone ({t:60} s). None fit? Something else.', zh: '在手机上为3题选出你真正的答案（{t:60}秒）。都不对？选“其他”。' },
-      { en: 'Everyone else guesses. +1 to you per match (up to +3 a question). Then tell the story!', zh: '其他人来猜。每有一人猜中你 +1（每题最多 +3）。然后讲故事！' }
+      { en: 'Pick how to play, then answer all 3 about YOU on your phone ({t:60} s, +{t:20} per typed one). None fit? Something else.', zh: '选好玩法，在手机上回答3个关于你的问题（{t:60}秒，每道写答案题加{t:20}秒）。选项都不对？选“其他”。' },
+      { en: 'Typed: you mark each guess ✓ close enough or ✗. +1 to you per person who gets it (up to +3 a question). Then tell the story!', zh: '写答案题：你来判每个猜测 ✓ 或 ✗。每有一人猜中你 +1（每题最多 +3）。然后讲故事！' }
     ],
     role: {
-      leader: { en: 'You answer about yourself, in secret, on your phone.', zh: '你在手机上秘密回答关于自己的问题。' },
-      others: { en: 'You guess what the leader will answer, on your phone.', zh: '你在手机上猜主持人会怎么回答。' }
+      leader: { en: 'You pick how to play, then answer about yourself, in secret, on your phone.', zh: '你先选玩法，然后在手机上秘密回答关于自己的问题。' },
+      others: { en: 'You guess what the leader will answer, on your phone: tap or type.', zh: '你在手机上猜主持人会怎么回答：点选或写。' }
     }
   };
 
   // ---------------------------------------------------------------- Funniest answer
   PD.roomRules.funny = {
     intro: [
-      { en: 'Like Quiplash: pairs of players write funny answers to the same prompt on their phones. Everyone else votes, without knowing who wrote what.', zh: '就像“妙语连珠”：每两个人在手机上给同一个题目写搞笑答案，其他人不知道是谁写的，投票选更好笑的。' }
+      { en: 'Like Quiplash: everyone writes funny answers on their phones. Two people answer each prompt and the rest vote, then everyone writes for the Last laugh final. Nobody knows who wrote what until the reveal.', zh: '就像“妙语连珠”：每个人都在手机上写搞笑答案。每题两个人写、其他人投票，最后大家一起写“最后一笑”决赛。揭晓之前，没人知道是谁写的。' }
     ],
     steps: [
-      { en: 'Pairs of writers get the same funny prompt: up to 3 pairs, and the leader always writes.', zh: '每两位作者拿到同一个搞笑题目：最多3组，主持人一定要写。' },
-      { en: 'Writers type an answer on their own phone at the same time. {t:60} seconds.', zh: '作者同时在自己的手机上写答案。{t:60}秒。' },
-      { en: 'One prompt at a time, the big screen shows the two answers as A and B, with no names.', zh: '一题一题来，大屏幕显示两个答案A和B，不显示名字。' },
-      { en: 'Everyone who didn\'t write that prompt votes A or B on their phone. {t:25} seconds.', zh: '没写这一题的人在手机上投A或B。{t:25}秒。' },
-      { en: 'Reveal: the votes, then who wrote what.', zh: '揭晓：先看票数，再看是谁写的。' }
+      { en: 'The leader picks how to play: Everyone writes (2 rounds), or Quick head to head (up to 3 pairs and the leader always writes, one round, {t:60} seconds to write, {t:25} seconds to vote). No pick? Everyone writes starts by itself.', zh: '主持人选玩法：人人都写（两轮），或快速对决（最多3组，主持人一定要写，只有一轮，写{t:60}秒，投票{t:25}秒）。没选的话，自动开始“人人都写”。' },
+      { en: 'Round 1: up to 4 prompts, two writers on each. With 3 or 4 players everyone answers 2 prompts. With 9 or more, 8 writers take turns across the night.', zh: '第一轮：最多4题，每题两个人写。3到4人时每人写2题。9人以上时，每次轮流8个人写。' },
+      { en: 'Write on your own phone: {t:60} seconds for all your prompts. Stuck? Tap Give me a joke 给我一个笑话.', zh: '在自己的手机上写：所有题目一共{t:60}秒。想不出来？点“给我一个笑话”。' },
+      { en: 'One prompt at a time, the big screen shows the two answers as A and B, with no names. Everyone who didn\'t write it votes on their phone. {t:20} seconds.', zh: '一题一题来，大屏幕显示两个答案A和B，不显示名字。没写这题的人在手机上投票。{t:20}秒。' },
+      { en: 'Reveal: the votes, who voted for which, and who wrote what.', zh: '揭晓：票数、谁投了哪个，还有是谁写的。' },
+      { en: 'Last laugh 最后一笑: everyone answers the same prompt ({t:45} seconds). All the answers show with no names. Everyone picks 3 favorites, never their own ({t:30} seconds). Every vote counts double.', zh: '最后一笑：每个人回答同一个题目（{t:45}秒）。所有答案不显示名字。每人选3个最好笑的，不能投自己（{t:30}秒）。每票双倍分。' }
     ],
     leader: [
-      { en: 'You always write. Type the funniest short answer you can, in English or Chinese.', zh: '你一定要写。写一个最搞笑的简短答案，中文英文都可以。' },
-      { en: 'Short is funnier! Read both answers out loud when they show.', zh: '越短越好笑！答案出来时大声读一遍。' }
+      { en: 'Pick Everyone writes or Quick on your phone. Then you write too, like everyone.', zh: '在手机上选“人人都写”或“快速对决”。然后你也和大家一样写。' },
+      { en: 'Short is funnier! Read the answers out loud when they show.', zh: '越短越好笑！答案出来时大声读一遍。' }
     ],
     others: [
-      { en: 'Writing this turn? Your phone shows your prompt. Not writing? You vote on every prompt.', zh: '这次轮到你写？手机会显示你的题目。没轮到？每一题你都要投票。' },
-      { en: 'You never vote on your own prompt, and nobody knows who wrote which answer until the reveal.', zh: '自己写的题目不能投票。揭晓之前，没人知道哪个答案是谁写的。' }
+      { en: 'Writing? Your phone shows your prompts one at a time. Not writing in round 1? You vote on every prompt, and you write in the final.', zh: '轮到你写？手机会一题一题显示你的题目。第一轮没轮到写？每题你都投票，决赛你也要写。' },
+      { en: 'You never vote on your own answer, and nobody knows who wrote which until the reveal.', zh: '不能投自己的答案。揭晓之前，没人知道哪个答案是谁写的。' }
+    ],
+    dont: [
+      { en: 'No mean jokes about people in the room. Keep it family friendly.', zh: '不能拿在场的人开刻薄的玩笑。内容要适合全家。' },
+      { en: 'Vote for the funniest answer, not your favorite person.', zh: '投最好笑的答案，不是投你最喜欢的人。' },
+      { en: 'Writers: don\'t say which answer is yours.', zh: '写的人：不要说哪个答案是你写的。' }
+    ],
+    points: [
+      { en: 'Round 1: +1 for every vote your answer gets.', zh: '第一轮：答案每得一票 +1 分。' },
+      { en: 'Sweep: every vote, with 3 or more votes: +1 bonus.', zh: '全票：拿到全部的票，且至少3票：额外 +1 分。' },
+      { en: 'Last laugh: +2 for every vote.', zh: '最后一笑：每得一票 +2 分。' },
+      { en: 'Give me a joke 给我一个笑话 left unchanged: it shows as the game\'s joke and earns half, rounded down.', zh: '用了“给我一个笑话”而且没改：显示为游戏的笑话，分数减半，向下取整。' },
+      { en: 'Quick head to head: +1 per vote, +2 for a sweep with 2 or more voters. Need an idea? left unchanged: half.', zh: '快速对决：每票 +1，至少2人投票且全票再 +2。用了“没灵感？”不改：减半。' }
+    ],
+    win: [
+      { en: 'Make the most people laugh. The Last laugh counts double, so save a good one!', zh: '逗笑最多的人。最后一笑双倍分，留一个好笑的！' }
     ],
     edge: [
-      { en: 'Both writers wrote the same thing? Jinx! Nobody scores and there\'s no vote.', zh: '两人写的一模一样？撞答案！都没有分，也不用投票。' },
-      { en: 'A writer didn\'t answer in time? The other answer gets every voter\'s vote, but no sweep bonus.', zh: '有一位作者没写完？另一个答案拿到所有人的票，但没有全票奖励。' },
-      { en: 'Votes tied? Both writers keep their votes. No bonus.', zh: '平票？两人各得自己的票数，没有奖励。' },
-      { en: 'Only one voter? No sweep bonus. It needs 2 or more voters.', zh: '只有一个人投票？没有全票奖励，至少要2人投票。' }
+      { en: 'Same answer as your opponent? Jinx! No vote, no points. In the Last laugh, same answers share one card nobody can vote for.', zh: '和对手写得一样？撞答案！不投票，都没有分。最后一笑里，一样的答案合成一张卡，谁都不能投。' },
+      { en: 'No answer when time runs out, or you left? Round 1: the game writes a joke for you. It gets voted like any answer, but nobody gets its points. Last laugh: no answer, no card. (Quick: the other answer gets every vote, no sweep.)', zh: '时间到还没写，或者离开了？第一轮：游戏帮你写一个笑话，照样投票，但谁都不得分。最后一笑：没写就没有卡。（快速对决：另一个答案拿到所有票，没有全票奖励。）' },
+      { en: 'Votes tied? Both keep their votes. No bonus. Nobody votes? No points for that prompt.', zh: '平票？各得自己的票数，没有奖励。没人投票？这题都没有分。' },
+      { en: 'Unkind answer? The VIP can hide one answer per turn while people vote. It scores 0. In round 1 the other answer then gets every vote; in the Last laugh, votes on it go back to their voters.', zh: '答案不合适？投票时，VIP每轮可以隐藏一个答案，它得0分。第一轮另一个答案拿到所有票；最后一笑里，投给它的票退回去重投。' },
+      { en: 'English, Chinese or both are fine, up to 60 characters.', zh: '中文、英文或混着写都可以，最多60个字。' }
     ],
     short: [
-      { en: 'You always write: type a funny answer on your phone ({t:60} s).', zh: '你一定要写：在手机上写一个搞笑答案（{t:60}秒）。' },
-      { en: 'Others vote A or B (+1 per vote, +2 for a sweep). Need an idea? = half points.', zh: '其他人投A或B（每票 +1，全票再 +2）。用“没灵感？”只得一半分。' }
+      { en: 'Pick a way to play, then write funny answers on your phone ({t:60} s).', zh: '先选玩法，然后在手机上写搞笑答案（{t:60}秒）。' },
+      { en: 'Vote A or B: +1 per vote, sweep +1. Last laugh: pick 3 favorites, votes x2.', zh: '投A或B：每票 +1，全票再 +1。最后一笑：选3个最好笑的，每票双倍。' }
     ],
     role: {
-      leader: { en: 'You write! Your prompt will show on your phone.', zh: '你来写！题目会显示在你的手机上。' },
-      others: { en: 'Get ready: your phone will show a prompt to write, or answers to vote on.', zh: '准备好：手机会显示要写的题目，或者要投票的答案。' }
+      leader: { en: 'You pick how to play, then you write too!', zh: '你来选玩法，然后你也要写！' },
+      others: { en: 'Get ready: your phone will show prompts to write, or answers to vote on.', zh: '准备好：手机会显示要写的题目，或者要投票的答案。' }
     }
   };
 
@@ -292,6 +320,92 @@
     role: {
       leader: { en: 'You read the fact out loud, then write a fake like everyone.', zh: '你读冷知识，然后和大家一样写假答案。' },
       others: { en: 'Get ready to write a fake answer on your phone.', zh: '准备好用手机写一个假答案。' }
+    }
+  };
+  // ---------------------------------------------------------------- Picture cards (word diet, Dec 31)
+  // The short, icon-first rules card: at most 3 picture steps (icon + 2-5 words + short Chinese), one points line,
+  // and a game-picker tagline. The full rules above stay one tap away behind "More · 详细".
+  PD.ruleCards = {
+    overview: {
+      icon: '🥟',
+      pics: [
+        { i: '🎲', en: 'Lead one game', zh: '轮流主持' },
+        { i: '📱', en: 'Play on your phone', zh: '用手机玩' },
+        { i: '🏮', en: 'Wishes at the end', zh: '最后许愿' }
+      ],
+      pts: { en: '🏆 Most points = Dumpling King', zh: '得分最多是饺子王' }
+    },
+    forehead: {
+      icon: '📱', tag: { en: 'Guess the word on your head', zh: '头顶猜词' },
+      pics: [
+        { i: '📱', en: 'Phone on forehead', zh: '手机放额头' },
+        { i: '🗣️', en: 'Everyone shouts clues', zh: '大家给提示' },
+        { i: '✅', en: 'Right side = got it', zh: '右边＝猜对' }
+      ],
+      pts: { en: '✅ +1 per word · 🌟 +1 best clue', zh: '猜对 +1 · 最佳提示 +1' }
+    },
+    charades: {
+      icon: '🎭', tag: { en: 'Act it out, no talking', zh: '不说话表演' },
+      pics: [
+        { i: '🎭', en: 'Act it out', zh: '表演' },
+        { i: '🤐', en: 'No talking', zh: '不说话' },
+        { i: '🙋', en: 'Shout the answer', zh: '大声猜' }
+      ],
+      pts: { en: '⚡ +1 per word · 🎬 classic +2', zh: '每词 +1 · 经典 +2' }
+    },
+    threeways: {
+      icon: '🥣', tag: { en: 'One bowl, three rounds', zh: '一碗词，三轮' },
+      pics: [
+        { i: '✍️', en: 'Write a secret word', zh: '写秘密词' },
+        { i: '🗣️', en: 'Describe, one word, act', zh: '描述·一词·表演' },
+        { i: '🙋', en: 'Shout guesses', zh: '大声猜' }
+      ],
+      pts: { en: '✅ +1 each (round 3: +2) · 🥣 +2 empty bowl', zh: '每猜对 +1（第3轮 +2）· 全猜对 +2' }
+    },
+    hum: {
+      icon: '🎤', tag: { en: 'Hum it, guess the song', zh: '哼歌猜歌名' },
+      pics: [
+        { i: '🎤', en: 'Hum, no words', zh: '只哼不唱' },
+        { i: '🔔', en: 'Buzz on your phone', zh: '手机抢答' },
+        { i: '🎵', en: 'Say the title', zh: '说出歌名' }
+      ],
+      pts: { en: '🎯 +2 guesser · 🎤 +1 hummer', zh: '猜对 +2 · 哼歌 +1' }
+    },
+    mostlikely: {
+      icon: '🗳️', tag: { en: 'Who\'s most likely? Vote!', zh: '谁最可能？投票！' },
+      pics: [
+        { i: '📢', en: 'Read it out', zh: '读问题' },
+        { i: '🗳️', en: 'Vote in secret', zh: '秘密投票' },
+        { i: '📊', en: 'See the counts', zh: '看票数' }
+      ],
+      pts: { en: '🎯 +1 vote the top pick · 🔮 +2 leader guess', zh: '投中最多票 +1 · 主持人猜中 +2' }
+    },
+    guess: {
+      icon: '🤔', tag: { en: 'How well do we know you?', zh: '你有多懂我？' },
+      pics: [
+        { i: '🤫', en: 'Leader answers secretly', zh: '主持人秘密回答' },
+        { i: '🤔', en: 'Guess their answer', zh: '猜答案' },
+        { i: '✅', en: 'Match to score', zh: '猜中得分' }
+      ],
+      pts: { en: '✅ +1 match · ✍️ +2 typed', zh: '选中 +1 · 写中 +2' }
+    },
+    funny: {
+      icon: '😂', tag: { en: 'Write the funniest answer', zh: '写最搞笑的答案' },
+      pics: [
+        { i: '✍️', en: 'Write something funny', zh: '写搞笑答案' },
+        { i: '🗳️', en: 'Vote the funniest', zh: '投最好笑的' },
+        { i: '😂', en: 'Last laugh final', zh: '最后一笑' }
+      ],
+      pts: { en: '😂 +1 per vote · 🏁 final +2 per vote', zh: '每票 +1 · 决赛每票 +2' }
+    },
+    fakefacts: {
+      icon: '🕵️', tag: { en: 'Spot the real answer', zh: '找出真答案' },
+      pics: [
+        { i: '✍️', en: 'Write a fake 🤫', zh: '写假答案' },
+        { i: '🔍', en: 'Find the real one', zh: '找真答案' },
+        { i: '😈', en: 'Fool your family', zh: '骗过家人' }
+      ],
+      pts: { en: '🎯 +2 real · 😈 +1 per fool', zh: '找到真的 +2 · 骗到一人 +1' }
     }
   };
 })();

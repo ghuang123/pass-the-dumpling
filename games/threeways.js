@@ -12,6 +12,8 @@
   var ID = 'threeways';
   var WRITE_SECS = 30, MAX_CHARS = 30, BOWL_MIN = 5, BOWL_MAX = 7, ROUND_SECS = 40, BONUS = 2; // rounds scale with Extended (×1.5)
   var INTRO1_MS = 8000, INTRO_MS = 5000, COUNT_MS = 3000, GRACE_MS = 12000, SUM_MS = 20000, DEBOUNCE = 350;
+  var RICON = ['🗣️', '☝️', '🎭']; // word diet: one icon per round (describe, one word, act)
+  function noPy(b) { return { en: b.en, zh: b.zh }; }
   var ROUNDS = [
     { n: 1, pts: 1, name: { en: 'Describe it', zh: '描述', py: 'miáoshù' },
       rule: { en: 'Say anything except the word itself.', zh: '什么都可以说，就是不能说这个词。', py: 'shénme dōu kěyǐ shuō, jiùshì bù néng shuō zhège cí.' },
@@ -481,53 +483,53 @@
       var lid = R.view.leader ? R.view.leader.id : null;
       if (v.step === 'write') {
         h += '<div class="tw-bowl" aria-hidden="true">🥣</div>' +
-          '<div class="hg-big">Write 1 secret word for the bowl! · <span lang="zh-Hans">写一个秘密词放进碗里！</span></div>' +
-          '<div class="hg-line">A word, a name, an inside joke. English or 中文. Only you see it until we play.</div>' +
+          '<div class="hg-big"><span aria-hidden="true">✍️</span> Write 1 secret word for the bowl! · <span lang="zh-Hans">写一个秘密词放进碗里！</span></div>' +
+          R.cue('🤫', 'Only you see it', '只有你能看', 'hg-line') +
           '<div class="hg-row">' + R.timer(v.endAt, { big: true, tick: true }) +
-          '<div class="hg-count">Words in: <b>' + v.done.length + '</b> / ' + v.writers.filter(function (id) { return v.active.indexOf(id) >= 0; }).length + '</div></div>' +
+          '<div class="hg-count"><span aria-hidden="true">🥣</span> Words in: <b>' + v.done.length + '</b> / ' + v.writers.filter(function (id) { return v.active.indexOf(id) >= 0; }).length + '</div></div>' +
           '<div class="av-row">' + v.writers.map(function (id) {
             var done = v.done.indexOf(id) >= 0;
             return '<div class="av-tick' + (done ? ' done' : '') + (v.active.indexOf(id) < 0 ? ' off' : '') + '">' + R.av(id, 'm') +
               '<span class="av-n">' + R.esc(R.name(id)) + '</span><span class="tick">' + (done ? '✓' : '…') + '</span></div>';
           }).join('') + '</div>' +
-          '<div class="hg-line muted">' + (v.deck ? L + ' picked <b>' + R.esc(v.deck.name.en) + '</b>' + (v.deck.name.zh ? ' <span lang="zh-Hans">' + R.esc(v.deck.name.zh) + '</span>' : '') + ' to fill the bowl'
-            : L + ' is picking a category · 选类别') + '</div>';
+          '<div class="hg-line muted">' + (v.deck ? '🗂️ <b>' + R.esc(v.deck.name.en) + '</b>' + (v.deck.name.zh ? ' <span lang="zh-Hans">' + R.esc(v.deck.name.zh) + '</span>' : '')
+            : '🗂️ ' + L + ' picks a category · <span lang="zh-Hans">选类别</span>') + '</div>';
       } else if (v.step === 'intro' || v.step === 'count') {
         var RD = ROUNDS[v.r];
         if (v.step === 'intro' && v.prev) {
           var P = ROUNDS[v.prev.r];
-          h += '<div class="tw-prev' + (v.prev.cleared ? ' clear' : '') + '">Round ' + P.n + ': ' + v.prev.got + ' / ' + v.prev.n + ' guessed' +
-            (v.prev.cleared ? ' · 🎉 All clear! +' + BONUS + ' ' + L : '') + (v.prev.fouls ? ' · ' + v.prev.fouls + ' foul 犯规' : '') + '</div>';
+          h += '<div class="tw-prev' + (v.prev.cleared ? ' clear' : '') + '">Round ' + P.n + ': ' + v.prev.got + ' / ' + v.prev.n + ' ✅' +
+            (v.prev.cleared ? ' · 🎉 All clear! +' + BONUS + ' ' + L : '') + (v.prev.fouls ? ' · 🚫 ' + v.prev.fouls : '') + '</div>';
         } else if (v.step === 'intro' && v.bowl) {
-          h += '<div class="tw-prev">🥣 The bowl has ' + v.n + ' words: ' + v.bowl.mine + ' from the family, ' + v.bowl.deck + ' from ' + (v.deck ? R.esc(v.deck.name.en) : 'the deck') +
-            (v.bowl.dupes ? ' · ' + v.bowl.dupes + ' twin' + (v.bowl.dupes === 1 ? '' : 's') + ' merged' : '') + '</div>';
+          h += '<div class="tw-prev" aria-label="The bowl has ' + v.n + ' words: ' + v.bowl.mine + ' from the family, ' + v.bowl.deck + ' from the deck">🥣 ' + v.n + ' · ✍️ ' + v.bowl.mine + ' from the family · 🎴 ' + v.bowl.deck +
+            (v.bowl.dupes ? ' · 👯 ' + v.bowl.dupes : '') + '</div>';
         }
-        h += '<div class="tw-roundlbl">Round 第' + RD.n + '轮 · dì ' + RD.n + ' lún</div>';
+        h += '<div class="tw-roundlbl">Round · <span lang="zh-Hans">第' + RD.n + '轮</span></div>';
         if (v.step === 'count') h += '<div class="hg-count-in">' + R.countIn(v.endAt) + '</div>';
         else h += '<div class="tw-roundnum">' + RD.n + '</div>';
-        h += '<div class="tw-name">' + R.esc(RD.name.en.toUpperCase()) + ' · <span lang="zh-Hans">' + R.esc(RD.name.zh) + '</span><div class="tw-py">' + R.esc(RD.name.py) + '</div></div>' +
-          '<div class="card tw-rule">' + R.bi(RD.rule, 'l') + '</div>';
+        h += '<div class="tw-name"><span aria-hidden="true">' + RICON[v.r] + '</span> ' + R.esc(RD.name.en.toUpperCase()) + ' · <span lang="zh-Hans">' + R.esc(RD.name.zh) + '</span></div>' +
+          '<div class="card tw-rule">' + R.bi(noPy(RD.rule), 'l') + '</div>';
         if (v.step === 'intro') {
-          h += '<div class="tw-actor">' + (lid ? R.av(lid, 'm') : '') + '<span>' + L + ' gives the clues</span></div>' +
-            '<div class="hg-line">' + v.n + ' words · ' + (v.secs || 40) + ' seconds · each guess +' + RD.pts + ' ' + L + ', +' + RD.pts + ' guesser · all ' + v.n + ': +' + BONUS + ' bonus</div>' +
-            '<div class="hg-line muted">Starting in ' + R.timer(v.endAt) + ' · ' + L + ' can tap Start</div>';
+          h += '<div class="tw-actor" aria-label="' + L + ' gives the clues">' + (lid ? R.av(lid, 'm') : '') + '<span>🗣️ ' + L + '</span></div>' +
+            '<div class="hg-line" aria-label="' + v.n + ' words, ' + (v.secs || 40) + ' seconds, each guess +' + RD.pts + ' to the leader and the guesser, all ' + v.n + ': +' + BONUS + ' bonus">🥣 ' + v.n + ' · ⏱️ ' + (v.secs || 40) + ' s · ✅ +' + RD.pts + ' / +' + RD.pts + ' · 🎉 +' + BONUS + '</div>' +
+            '<div class="hg-line muted"><span aria-label="Starting in">⏱️</span> ' + R.timer(v.endAt) + '</div>';
         }
       } else if (v.step === 'play') {
         var RP = ROUNDS[v.r];
         h += '<div class="tw-play">' +
-          '<div class="tw-head"><span class="tw-tag">R' + RP.n + '</span><span class="tw-hname">' + R.esc(RP.name.en) + ' · <span lang="zh-Hans">' + R.esc(RP.name.zh) + '</span></span></div>' +
+          '<div class="tw-head"><span class="tw-tag">R' + RP.n + '</span><span class="tw-hname"><span aria-hidden="true">' + RICON[v.r] + '</span> ' + R.esc(RP.name.en) + ' · <span lang="zh-Hans">' + R.esc(RP.name.zh) + '</span></span></div>' +
           '<div class="hg-line">' + R.esc(RP.rule.en) + ' <span lang="zh-Hans">' + R.esc(RP.rule.zh) + '</span></div>' +
           '<div class="tw-mid"><div class="tw-actor big">' + (lid ? R.av(lid, 'l', { bob: true }) : '') + '<span>' + L + '</span></div>' +
           '<div class="tw-host-timer">' + R.timer(v.endAt, { big: true, tick: true }) + '</div></div>' +
           '<div class="tw-dots">' + v.dots.map(function (d) { return '<span class="tw-dot' + (d === 'y' ? ' on' : d === 'f' ? ' foul' : '') + '"></span>'; }).join('') + '</div>' +
           '<div class="tw-gotn">✓ ' + v.got + ' / ' + v.n + '</div>';
-        if (v.picking) h += '<div class="tw-last pick">' + (v.timeUp ? 'Time\'s up! ' : '') + L + ' is picking who guessed… 谁猜对了？</div>';
+        if (v.picking) h += '<div class="tw-last pick">🙋 ' + (v.timeUp ? '⏰ ' : '') + L + ' is picking who guessed · <span lang="zh-Hans">谁猜对了？</span></div>';
         else if (v.lastGot) h += '<div class="tw-last got pop" data-seq="' + v.seq + '">✓ ' + R.esc(v.lastGot.w.en) + (v.lastGot.w.zh ? ' <span lang="zh-Hans">' + R.esc(v.lastGot.w.zh) + '</span>' : '') + ' · ' + R.av(v.lastGot.who, 's', { bob: false }) + R.esc(R.name(v.lastGot.who)) + '</div>';
-        else h += '<div class="tw-last">Shout your guesses! 大声猜！</div>';
+        else h += '<div class="tw-last">🙋 Shout! · <span lang="zh-Hans">大声猜！</span></div>';
         h += '</div>';
       } else if (v.step === 'summary') {
-        h += '<div class="hg-big">Three ways · <span lang="zh-Hans">三种猜法</span></div>' + tableHtml(v.table, R, true) +
-          '<div class="hg-line muted">' + (v.deck ? R.esc(v.deck.name.en) + ' · ' : '') + 'Scores in ' + R.timer(v.endAt) + '</div>';
+        h += '<div class="hg-big"><span aria-hidden="true">🥣</span> Three ways · <span lang="zh-Hans">三种猜法</span></div>' + tableHtml(v.table, R, true) +
+          '<div class="hg-line muted"><span aria-label="Scores in">🏆 ⏱️</span> ' + R.timer(v.endAt) + '</div>';
       }
       return h + '</div>';
     },
@@ -537,68 +539,68 @@
       var Ln = R.esc(v.leaderName);
       if (v.step === 'write') {
         if (v.leader) {
-          if (v.decks) h += '<div class="ph-task">Pick a category · 选一个类别<br><small>Everyone is writing words for the bowl. Deck words fill it up to 5.</small></div>' + R.deckGrid(v.decks, 'cat');
-          else h += R.locked('Category: ' + R.esc(v.deck.name.en) + ' ✓', (v.deck.name.zh ? '<span lang="zh-Hans">' + R.esc(v.deck.name.zh) + '</span> · ' : '') + (v.left ? 'Waiting on ' + v.left + ' word' + (v.left === 1 ? '' : 's') + '…' : 'All in!')) +
-            '<div class="muted center">You give the clues. Don\'t peek at anyone\'s phone!</div>';
+          if (v.decks) h += R.cue('🗂️', 'Pick a category', '选一个类别', 'ph-task') + R.deckGrid(v.decks, 'cat');
+          else h += R.locked('🗂️ ' + R.esc(v.deck.name.en) + ' ✓', (v.deck.name.zh ? '<span lang="zh-Hans">' + R.esc(v.deck.name.zh) + '</span> · ' : '') + (v.left ? '⏳ ' + v.left : '✅ All in!')) +
+            '<div class="muted center" aria-label="You give the clues. Don\'t peek at anyone\'s phone!">🗣️ You give clues · 🙈 · <span lang="zh-Hans">你给提示</span></div>';
         } else if (v.mine) {
-          h += R.locked('Locked in ✓ · 已放进碗里', 'Your word: <b>' + R.esc(v.mine.en || v.mine.zh) + '</b>' + (v.mine.en && v.mine.zh ? ' <span lang="zh-Hans">' + R.esc(v.mine.zh) + '</span>' : '')) +
-            '<div class="muted center">' + (v.left ? 'Waiting on ' + v.left + ' more…' : 'All in!') + ' Keep it secret 🤫</div>';
+          h += R.locked('Locked in ✓ · 已放进碗里', '🥣 <b>' + R.esc(v.mine.en || v.mine.zh) + '</b>' + (v.mine.en && v.mine.zh ? ' <span lang="zh-Hans">' + R.esc(v.mine.zh) + '</span>' : '')) +
+            '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ All in!') + ' · 🤫</div>';
         } else {
           var key = 'tw' + (v.sugg ? v.sugg.n : 0);
           var msg = R.ui.msg || (v.rejected ? 'Try another word 🙂' : '');
-          h += '<div class="ph-task">Write 1 secret word for the bowl 🥣<br><small>A word, a name, an inside joke. English or 中文. Max ' + MAX_CHARS + '.</small></div>' +
+          h += R.mascot('shh', 'mascot xs') + R.cue('✍️', 'Write 1 secret word', '写一个秘密词', 'ph-task') +
             '<form class="tw-form" data-form="g:write"><input name="v" class="name-in" data-keep="' + key + '" maxlength="' + MAX_CHARS + '" autocomplete="off" enterkeyhint="done" placeholder="Grandma\'s dumplings" aria-label="Your secret word"' +
             (v.sugg ? ' value="' + R.esc(v.sugg.text) + '"' : '') + '>' +
             (v.sugg && v.sugg.zh ? '<div class="muted"><span lang="zh-Hans">' + R.esc(v.sugg.zh) + '</span></div>' : '') +
             '<div class="count-small"><span data-count-for="' + key + '">0</span> / ' + MAX_CHARS + '</div><div class="form-msg" role="status">' + R.esc(msg) + '</div>' +
-            '<button type="submit" class="btn gold wide">Lock it in · 放进碗里</button></form>' +
+            '<button type="submit" class="btn gold wide">🥣 Lock it in · 放进碗里</button></form>' +
             R.gbtn('🎲 ' + (v.sugg ? 'Pick another' : 'Pick one for me') + ' · 帮我选一个', 'suggest', '', 'ghost wide') +
             '<div class="center">' + R.timer(v.endAt) + '</div>';
         }
       } else if (v.step === 'intro') {
         var RD = ROUNDS[v.r];
-        var prev = v.prev ? '<div class="tw-prev sm' + (v.prev.cleared ? ' clear' : '') + '">Round ' + (v.prev.r + 1) + ': ' + v.prev.got + ' / ' + v.prev.n + (v.prev.cleared ? ' · All clear! 🎉' : '') + '</div>' : '';
+        var prev = v.prev ? '<div class="tw-prev sm' + (v.prev.cleared ? ' clear' : '') + '">Round ' + (v.prev.r + 1) + ': ' + v.prev.got + ' / ' + v.prev.n + ' ✅' + (v.prev.cleared ? ' · All clear! 🎉' : '') + '</div>' : '';
         if (v.leader) {
-          h += prev + '<div class="ph-task">Round ' + RD.n + ': ' + R.esc(RD.name.en) + ' · <span lang="zh-Hans">' + R.esc(RD.name.zh) + '</span></div>' +
-            '<div class="card">' + R.bi(RD.rule, 'm') + '</div>' +
-            '<div class="muted center">' + v.n + ' words · ' + (v.secs || 40) + ' s · +' + RD.pts + ' you, +' + RD.pts + ' guesser</div>' +
-            R.gbtn('Start · 开始', 'start', '', 'primary wide tall') +
-            (v.canUndo ? R.gbtn('↶ Oops, undo the last Got it (round ' + (v.prev.r + 1) + ')', 'undo', '', 'ghost wide') : '') +
+          h += prev + '<div class="ph-task"><span class="cue-i" aria-hidden="true">' + RICON[v.r] + '</span> Round ' + RD.n + ': ' + R.esc(RD.name.en) + ' · <span lang="zh-Hans">' + R.esc(RD.name.zh) + '</span></div>' +
+            '<div class="card">' + R.bi(noPy(RD.rule), 'm') + '</div>' +
+            '<div class="muted center" aria-label="' + v.n + ' words, ' + (v.secs || 40) + ' seconds, +' + RD.pts + ' to you and the guesser">🥣 ' + v.n + ' · ⏱️ ' + (v.secs || 40) + ' s · ✅ +' + RD.pts + '</div>' +
+            R.gbtn('▶ Start · 开始', 'start', '', 'primary wide tall') +
+            (v.canUndo ? R.gbtn('↶ Oops, undo · 撤销', 'undo', '', 'ghost wide', ' aria-label="Oops, undo the last Got it (round ' + (v.prev.r + 1) + ')"') : '') +
             '<div class="center">' + R.timer(v.endAt) + '</div>';
         } else {
-          h += prev + '<div class="ph-task">Round ' + RD.n + ': ' + R.esc(RD.name.en) + ' · <span lang="zh-Hans">' + R.esc(RD.name.zh) + '</span><br><small>' + R.esc(RD.others.en) + ' <span lang="zh-Hans">' + R.esc(RD.others.zh) + '</span></small></div>' +
-            (v.myWords ? '<div class="card tw-note">Your word is in the bowl 🥣 You can still guess it!</div>' : '') + R.lookUp(Ln + ' starts round ' + RD.n);
+          h += prev + '<div class="ph-task"><span class="cue-i" aria-hidden="true">' + RICON[v.r] + '</span> Round ' + RD.n + ': ' + R.esc(RD.name.en) + ' · <span lang="zh-Hans">' + R.esc(RD.name.zh) + '</span></div>' +
+            (v.myWords ? '<div class="card tw-note" aria-label="Your word is in the bowl. You can still guess it!">🥣 Your word is in the bowl · <span lang="zh-Hans">你也能猜</span></div>' : '') + R.lookUp('▶ ' + Ln);
         }
       } else if (v.step === 'count') {
-        h += '<div class="ph-count">' + R.countIn(v.endAt) + '</div><div class="ph-task center">' + (v.leader ? 'Get ready to give clues!' : 'Get ready to guess!') + '</div>';
+        h += '<div class="ph-count">' + R.countIn(v.endAt) + '</div><div class="ph-task center">' + (v.leader ? '🗣️ Get ready! · <span lang="zh-Hans">准备给提示</span>' : '🙋 Get ready! · <span lang="zh-Hans">准备猜</span>') + '</div>';
       } else if (v.step === 'play') {
         var RP = ROUNDS[v.r];
         var dotsH = '<div class="tw-dots sm">' + v.dots.map(function (d) { return '<span class="tw-dot' + (d === 'y' ? ' on' : d === 'f' ? ' foul' : '') + '"></span>'; }).join('') + '</div>';
         var head = '<div class="tw-ph-head"><span class="tw-tag">R' + RP.n + '</span><span class="tw-ph-rule"><b>' + R.esc(RP.name.en) + '</b> <span lang="zh-Hans">' + R.esc(RP.name.zh) + '</span></span>' + R.timer(v.endAt, { tick: true }) + '</div>';
         if (v.leader) {
           if (v.picking) {
-            h += head + '<div class="ph-task">Who guessed it? · 谁猜对了？' + (v.timeUp ? '<br><small>Time\'s up! This guess still counts.</small>' : '') + '</div>' +
+            h += head + R.cue('🙋', 'Who guessed it?', '谁猜对了？', 'ph-task') + (v.timeUp ? '<div class="muted" aria-label="Time\'s up! This guess still counts.">⏰ Still counts · <span lang="zh-Hans">仍然算分</span></div>' : '') +
               '<div class="card tw-word-sm">' + R.bi(v.word, 'm') + '</div>' +
               R.choiceGrid(v.others, 'pick', { none: 'Nobody · 没有人 (oops)' });
           } else {
             h += head + '<div class="muted tw-ph-sub">' + R.esc(RP.rule.en) + '</div>' + dotsH +
               '<div class="card tw-word" aria-live="polite">' + R.bi(v.word, 'xl') + '</div>' +
-              '<div class="tw-btns">' + R.gbtn('Skip · 跳过', 'skip', '', 'ghost') + R.gbtn('Got it! · 猜对了', 'got', '', 'jade tw-got') + '</div>' +
+              '<div class="tw-btns">' + R.gbtn('⏭ Skip · 跳过', 'skip', '', 'ghost') + R.gbtn('✅ Got it! · 猜对了', 'got', '', 'jade tw-got') + '</div>' +
               '<div class="tw-fix">' + R.gbtn('↶ Oops, undo · 撤销', 'undo', '', 'ghost small', v.canUndo ? '' : ' disabled') + R.gbtn('🚫 Foul · 犯规', 'foul', '', 'ghost small') + '</div>';
           }
         } else {
-          h += head + '<div class="ph-task center">' + R.esc(RP.others.en) + '<br><small lang="zh-Hans">' + R.esc(RP.others.zh) + '</small></div>' + dotsH +
+          h += head + R.cue('🙋', 'Shout your guesses!', '大声猜！', 'ph-task center') + dotsH +
             '<div class="tw-ph-got">✓ ' + v.got + ' / ' + v.n + '</div>' +
-            (v.picking ? '<div class="muted center">' + Ln + ' is picking who guessed…</div>' :
+            (v.picking ? '<div class="muted center">🙋 ' + Ln + ' is picking who guessed</div>' :
               v.lastGot ? '<div class="card tw-last-ph" data-seq="' + v.seq + '">✓ ' + R.esc(v.lastGot.w.en || v.lastGot.w.zh) + (v.lastGot.w.en && v.lastGot.w.zh ? ' <span lang="zh-Hans">' + R.esc(v.lastGot.w.zh) + '</span>' : '') + ' · ' + R.esc(R.name(v.lastGot.who)) + '</div>' : '') +
-            (v.myWords ? '<div class="muted center">Your word is in the bowl. You can still guess it!</div>' : '');
+            (v.myWords ? '<div class="muted center">🥣 Your word is in the bowl · <span lang="zh-Hans">你也能猜</span></div>' : '');
         }
       } else if (v.step === 'summary') {
-        h += '<div class="ph-task">Three ways done! · <span lang="zh-Hans">三种猜法结束</span></div>' +
-          '<div class="ph-big center">' + (v.myPts ? '+' + v.myPts + ' for you!' : 'No points this time') + '</div>' + tableHtml(v.table, R, false);
+        h += R.cue('🥣', 'Three ways done!', '三种猜法结束', 'ph-task') +
+          R.ptsBig(v.myPts, 'center') + tableHtml(v.table, R, false);
         if (v.leader) {
-          if (v.canUndo) h += R.gbtn('↶ Oops, undo the last Got it (round 3)', 'undo', '', 'ghost wide');
-          h += R.gbtn('Scores · 看分数', 'end', '', 'gold wide');
+          if (v.canUndo) h += R.gbtn('↶ Oops, undo · 撤销', 'undo', '', 'ghost wide', ' aria-label="Oops, undo the last Got it (round 3)"');
+          h += R.gbtn('🏆 Scores · 看分数', 'end', '', 'gold wide');
         } else h += R.lookUp('');
       }
       return h + '</div>';

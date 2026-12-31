@@ -1,4 +1,5 @@
-/* Pass the Dumpling — game room components. Uses only variables from theme.css. */
+/* Pass the Dumpling — game room components. Uses only variables from theme.css (Jade Garden tokens).
+   The "Jade Garden" section at the end restyles the shared components (glass, buttons, timers, bars). */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; min-height: 100%; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--paper); }
@@ -35,7 +36,7 @@ button { cursor: pointer; touch-action: manipulation; }
   background: var(--surface); color: var(--ink); box-shadow: var(--btn-shadow), inset 0 0 0 2.5px var(--ink);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center;
 }
-.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(42, 20, 16, .22), inset 0 0 0 2.5px var(--ink); }
+.btn:active { transform: translateY(2px); box-shadow: var(--shadow-btn-press); }
 .btn[disabled] { opacity: .45; cursor: default; transform: none; }
 .btn.primary { background: var(--red-btn); color: var(--on-strong); box-shadow: var(--btn-shadow); }
 .btn.gold { background: var(--gold); color: var(--ink); box-shadow: var(--btn-shadow); }
@@ -216,14 +217,14 @@ body.no-fs .fs-btn { display: none; }
 .rs-h { font: 700 var(--host-name) var(--font-head); margin-bottom: 6px; }
 .host .rs.card { padding: 12px 16px; }
 .rs.win { border-left: 10px solid var(--jade); }
-.rs.edge { border-left: 10px solid #7a4cc2; }
-.rs.steps { border-left: 10px solid #f08a24; }
+.rs.edge { border-left: 10px solid var(--jade-600); }
+.rs.steps { border-left: 10px solid var(--jade-500); }
 .rs.points { border-left: 10px solid var(--gold); }
-.rs.dont { border-left: 10px solid var(--red); }
+.rs.dont { border-left: 10px solid var(--tag-text); }
 .rh-foot { font-size: var(--host-body); font-weight: 700; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 /* turn + spin */
-.turn .av, .winner-host .win-avs .av { filter: drop-shadow(0 10px 18px rgba(42, 20, 16, .25)); }
+.turn .av, .winner-host .win-avs .av { filter: drop-shadow(0 10px 18px rgba(29, 47, 42, .22)); }
 .game-dots { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .game-dots span { border: 3px solid; border-radius: var(--radius-pill); padding: 6px 14px; font-weight: 800; font-size: var(--host-body); }
 .reel { position: relative; width: min(80vw, 760px); height: 190px; overflow: hidden; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
@@ -322,9 +323,9 @@ body.no-fs .fs-btn { display: none; }
 .wall-host { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; text-align: center; }
 .sky { position: relative; flex: 1 1 auto; min-height: 50vh; border-radius: var(--radius-lg); background: var(--sky-bg); overflow: hidden; }
 .lantern-w { position: absolute; bottom: -200px; width: 160px; display: flex; flex-direction: column; align-items: center; animation: rise linear infinite; }
-.lantern-w .cap { width: 70px; height: 12px; border-radius: 6px; background: var(--gold); }
-.lantern-w .lbody { width: 160px; min-height: 120px; border-radius: 50% / 40%; background: radial-gradient(circle at 50% 40%, #ffd75e, var(--red) 75%); color: var(--ink); font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; box-shadow: 0 0 40px rgba(255, 190, 60, .7); }
-.lantern-w .tassel { width: 4px; height: 26px; background: var(--gold); }
+.lantern-w .cap { width: 70px; height: 12px; border-radius: 6px; background: var(--lucky-gold); }
+.lantern-w .lbody { width: 160px; min-height: 120px; border-radius: 50% / 40%; background: radial-gradient(circle at 50% 40%, var(--lucky-gold-soft) 0%, var(--lucky-gold) 42%, var(--lucky-red) 86%); color: var(--ink); font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; box-shadow: 0 0 40px rgba(226, 169, 59, .7); }
+.lantern-w .tassel { width: 4px; height: 26px; background: var(--lucky-gold); }
 @keyframes rise { from { transform: translateY(0); } to { transform: translateY(calc(-50vh - 420px)); } }
 
 /* overlays */
@@ -448,3 +449,400 @@ body.phone.fh-full #app { padding: 0; }
   .lantern-w { position: static; display: inline-flex; margin: 10px; }
   .sky { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 12px; }
 }
+
+/* =====================================================================================
+   JADE GARDEN — Lucky Dumpling components. Tokens: css/theme.css. Scenery: js/theme.js.
+   Jade + ivory glass for normal play; lucky red + gold only on celebration screens
+   (body[data-celebrate], set by the shell) and on the final reveal / Play again buttons.
+   ===================================================================================== */
+html { background: var(--ivory); }
+body { font-weight: var(--fw-body); background: transparent; }
+:focus-visible { outline: 4px solid var(--jade-500); outline-offset: 3px; border-radius: 14px; }
+.btn:focus-visible, .choice:focus-visible, .game-item:focus-visible { outline: none; box-shadow: var(--ring-focus), var(--shadow-btn); }
+/* Chinese in headings and big prompts: ZCOOL KuaiLe (one weight, so no fake bold) */
+.title [lang="zh-Hans"], .h-title [lang="zh-Hans"], .h-kicker [lang="zh-Hans"], .winner-title [lang="zh-Hans"], .land-title [lang="zh-Hans"],
+.lookup-t [lang="zh-Hans"], .ph-big [lang="zh-Hans"], .hg-big [lang="zh-Hans"], .hh-title [lang="zh-Hans"], .gh-name [lang="zh-Hans"],
+.bi-xl .zh, .bi-l .zh, .gi-name [lang="zh-Hans"] { font-family: var(--zh-head); font-weight: 400; }
+
+/* ---------- scenery (js/theme.js builds #jg-scene; decoration only, behind everything) ---------- */
+#jg-scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: var(--ivory); }
+#jg-scene .jg-art { position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 0; transition: opacity var(--dur-bg) ease; }
+#jg-scene .jg-art.on { opacity: 1; }
+/* light ivory veil, a little stronger in the open middle where the main glass panel sits */
+#jg-scene .jg-veil { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 56% at 50% 54%, var(--veil-mid), rgba(255, 251, 242, 0) 74%), var(--veil); }
+#jg-scene .jg-floats, #jg-scene .jg-cele { position: absolute; inset: 0; }
+.jg-float { position: absolute; top: 100%; height: auto; opacity: .5; user-select: none; -webkit-user-select: none;
+  animation-name: jg-rise, jg-sway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; }
+.jg-float.f-blossom-branch { top: auto; bottom: 100%; opacity: .55; animation-name: jg-fall, jg-sway; }
+.jg-float.f-bamboo-cloud { opacity: .42; }
+@keyframes jg-rise { from { translate: 0 0; } to { translate: 0 calc(-100vh - 260px); } }
+@keyframes jg-fall { from { translate: 0 0; } to { translate: 0 calc(100vh + 260px); } }
+@keyframes jg-sway { from { rotate: -5deg; } to { rotate: 5deg; } }
+.jg-charms { position: absolute; top: 9vh; width: clamp(96px, 12vw, 190px); height: auto; transform-origin: 50% 0; animation: jg-swing 3.6s ease-in-out infinite alternate; }
+.jg-charms.l { left: 1vw; }
+.jg-charms.r { right: 1vw; scale: -1 1; animation-delay: -1.8s; }
+@keyframes jg-swing { from { rotate: -4deg; } to { rotate: 4deg; } }
+.jg-spark { position: absolute; aspect-ratio: 1; background: var(--lucky-gold); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: .85; animation: jg-twinkle 2.4s ease-in-out infinite; }
+@keyframes jg-twinkle { 50% { transform: scale(.55) rotate(18deg); opacity: .35; } }
+
+/* ---------- mascot: hand-painted PNG poses (PD.mascot) ---------- */
+img.mascot { width: var(--mascot-l); max-width: 40vw; height: auto; display: block; margin: 0 auto; object-fit: contain; aspect-ratio: 1; user-select: none; -webkit-user-select: none; }
+img.mascot.sm { width: var(--mascot-m); }
+img.mascot.xs { width: var(--mascot-s); }
+.hh-brand img.mascot.xs { width: clamp(44px, 6.4vh, 60px); margin: 0; }
+.join-head img.mascot { margin: 0; }
+img.mascot.m-happy, img.mascot.m-excited, img.mascot.m-cheering { animation: jg-bob 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+img.mascot.m-sleepy { animation: jg-breathe 3.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes jg-bob { 50% { transform: translateY(-5px) rotate(-2deg); } }
+@keyframes jg-breathe { 50% { transform: scale(1.03, .98); } }
+.ph-task img.mascot, .ph-center img.mascot.xs { margin: 0 auto 4px; }
+.pause-banner img.mascot, .lost-banner img.mascot { flex: 0 0 auto; }
+.lost-banner img.mascot { width: 48px; margin: 0; }
+.pause-banner img.mascot.xs { margin: 0 auto 4px; }
+/* old SVG decorations, recoloured to the palette (lanterns + crown are celebration pieces) */
+.r-crown [fill="#f5b301"] { fill: var(--lucky-gold); } .r-crown [fill="#e23b2e"] { fill: var(--lucky-red); } .r-crown [stroke="#2a1410"] { stroke: var(--ink); }
+.r-lantern [fill="#e23b2e"] { fill: var(--lucky-red); } .r-lantern [fill="#f5b301"] { fill: var(--lucky-gold); }
+.r-lantern [stroke="#2a1410"] { stroke: var(--ink); } .r-lantern [stroke="#ffd75e"] { stroke: var(--lucky-gold-soft); } .r-lantern [stroke="#f5b301"] { stroke: var(--lucky-gold); }
+.reflect-host .r-lantern [fill="#e23b2e"], .prompt-card .r-lantern [fill="#e23b2e"] { fill: var(--jade-500); }
+.reflect-host .r-lantern [fill="#f5b301"], .prompt-card .r-lantern [fill="#f5b301"] { fill: var(--jade-200); }
+.reflect-host .r-lantern [stroke="#ffd75e"], .prompt-card .r-lantern [stroke="#ffd75e"] { stroke: var(--mint-100); }
+
+/* ---------- glass surfaces ---------- */
+.card { background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius-card); box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); }
+/* host: every screen sits on one soft glass panel over the open middle of the art (text never straight on art) */
+.host #hm > :first-child:not(.lobby) {
+  background: var(--glass-soft); border: 1px solid var(--glass-line); border-radius: var(--radius-card); box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  padding: clamp(12px, 2.2vh, 26px) clamp(16px, 2.2vw, 36px);
+}
+.host .lobby-side { background: var(--glass-soft); border: 1px solid var(--glass-line); border-radius: var(--radius-card); box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); padding: clamp(12px, 2vh, 24px) clamp(16px, 2vw, 32px); }
+.host .center-col { max-width: min(1200px, 100%); }
+/* phone: the screen body is one glass panel (not while the forehead card fills the screen) */
+body.phone:not(.fh-full) #pb { background: var(--glass-soft); border: 1px solid var(--glass-line); border-radius: var(--radius-card); box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); padding: 14px; }
+.ph-top { background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius-pill); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); }
+.land-hero, .land-foot { background: var(--glass-soft); border: 1px solid var(--glass-line); border-radius: var(--radius-card); box-shadow: var(--shadow-glass-sm);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); padding: 14px 16px; }
+.land-title { color: var(--jade-text); }
+
+/* ---------- host top bar ---------- */
+.hh-brand { background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius-pill); padding: 3px 16px 3px 4px; box-shadow: var(--shadow-glass-sm);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); }
+.hh-title { color: var(--jade-text); }
+.hh-p, .hh-join, .gear, .fs-btn { border: 1px solid var(--glass-line); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); }
+.hh-p { background: var(--glass); }
+.hh-p.lead { box-shadow: 0 0 0 3px var(--jade-500), var(--shadow-glass-sm); }
+.hh-ps { background: var(--mint-100); color: var(--jade-text); }
+.hh-join { background: var(--glass-strong); }
+.hh-join .qr { background: #fff; }
+.gear, .fs-btn { background: var(--glass-strong); color: var(--jade-text); }
+.hh-code { color: var(--jade-text); }
+
+/* ---------- buttons ---------- */
+.btn { background: rgba(255, 255, 255, .8); color: #1C5A49; border: 1px solid var(--glass-line); box-shadow: var(--shadow-glass-sm);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.btn:active { transform: translateY(2px); box-shadow: var(--shadow-btn-press); }
+.btn.primary, .btn.jade { background: var(--grad-jade); color: #fff; border-color: transparent; box-shadow: var(--shadow-btn); }
+.btn.gold { background: var(--mint-100); color: var(--jade-text); border: 2px solid var(--jade-200); box-shadow: var(--shadow-glass-sm); }
+.btn.ghost { background: rgba(255, 255, 255, .55); color: #1C5A49; border: 2px solid var(--jade-200); box-shadow: none; }
+.btn.danger, .btn.ghost.danger { background: rgba(255, 225, 233, .82); color: var(--ink); border: 2px solid var(--blush-100); box-shadow: none; }
+.btn.mini.danger { color: var(--tag-text); }
+.btn.chip { background: rgba(255, 255, 255, .8); color: #1C5A49; border: 2px solid var(--jade-200); box-shadow: none; }
+.btn.chip.on { background: var(--jade-700); color: #fff; border-color: var(--jade-700); }
+/* celebration buttons: the final reveal and Play again (lucky red, gold edge) */
+body[data-phase="reveal"] .btn.gold:not([disabled]), body[data-phase="winner"] .btn.gold:not([disabled]), body[data-phase="wall"] .btn.gold:not([disabled]), .btn.celebrate:not([disabled]) {
+  background: var(--grad-lucky); color: #fff; border: 3px solid var(--lucky-gold); box-shadow: var(--shadow-lucky); }
+.badge.vip { background: var(--tag-bg); color: var(--tag-text); }
+.badge.off { background: var(--jade-50); color: var(--ink-muted); }
+.seat { background: var(--jade-700); color: #fff; }
+
+/* ---------- inputs ---------- */
+.code-in, .name-in, .wish-form textarea, .rename-form input { border: 2px solid var(--jade-200); background: var(--glass-strong); color: var(--ink); }
+.code-in { color: var(--jade-text); }
+.code-in:focus, .name-in:focus, .wish-form textarea:focus, .rename-form input:focus, form[data-form] input:focus, form[data-form] textarea:focus { border-color: var(--jade-500); box-shadow: var(--ring-focus); }
+.form-msg { color: var(--tag-text); }
+::placeholder { color: #5E6F69; opacity: 1; }
+
+/* ---------- timers: jade ring ---------- */
+.rtimer { background: var(--glass-strong); color: var(--jade-text); box-shadow: inset 0 0 0 4px var(--jade-500), var(--shadow-glass-sm); }
+.rtimer.low { background: var(--blush-100); color: var(--tag-text); box-shadow: inset 0 0 0 4px var(--tag-text); }
+.rcount { color: var(--jade-text); }
+.ready-cd { background: var(--jade-50); border: 1px solid var(--glass-line); }
+.ready-cd.warn { background: var(--blush-100); color: var(--tag-text); animation: jg-warnflash 1s ease-in-out infinite; }
+.ready-cd .rc-warn { color: var(--tag-text); }
+.ready-cd.warn .rtimer { background: #fff; color: var(--tag-text); box-shadow: inset 0 0 0 4px var(--tag-text); }
+@keyframes jg-warnflash { 50% { background: var(--tag-bg); transform: scale(1.03); } }
+
+/* ---------- lobby + QR card ---------- */
+.lobby-join { background: var(--glass); }
+.lj-qr .qr { background: #fff; padding: 10px; box-shadow: var(--shadow-glass-sm); }
+.lj-code { background: var(--jade-50); border: 2px solid var(--jade-200); }
+.lj-code span { color: var(--jade-text); }
+.lobby-av { background: var(--glass); border: 1px solid var(--glass-line); }
+.need.ok { color: var(--jade-text); }
+
+/* ---------- rules card ---------- */
+.rs.win { border-left-color: var(--jade-500); }
+.rs.points { border-left-color: var(--jade-200); }
+.rs.dont { background: rgba(251, 240, 243, .86); }
+.rs.dont .rs-h { color: var(--tag-text); }
+.rh-lead { background: var(--mint-100); color: var(--jade-text); }
+.rules-host .rh-pages .d1, .rules-host.flip .rh-pages .d2 { background: var(--jade-600); }
+.rh-swatch { box-shadow: 0 0 0 3px #fff; }
+
+/* ---------- game screens ---------- */
+.gh-name { background: var(--glass); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; padding: 2px 16px 2px 10px; }
+.host .hg-prompt .bi-l .en, .host .prompt-card .bi-l .en { font-size: max(var(--host-title), var(--host-prompt, 56px)); }
+.hg-drum { color: var(--jade-text); }
+.av-tick .tick { background: var(--glass-strong); }
+.av-tick.done .tick { background: var(--jade-700); }
+.locked { background: var(--mint-100); border: 1px solid var(--glass-line); }
+.choice { background: rgba(255, 255, 255, .82); color: var(--ink); border: 2px solid var(--jade-200); box-shadow: var(--shadow-glass-sm); }
+.choice:active { background: var(--mint-100); }
+.choice.none { background: var(--jade-50); }
+.deck { box-shadow: var(--shadow-glass-sm); }
+.game-item { background: var(--glass-strong); box-shadow: var(--shadow-glass-sm); }
+.game-item.on { background: var(--mint-100); box-shadow: 0 0 0 4px var(--jade-600); }
+.wlist li { background: var(--glass); border: 1px solid var(--glass-line); }
+.wlist li.no .mk { color: var(--tag-text); }
+.sticky-foot { background: var(--glass-strong); border: 1px solid var(--glass-line); box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); }
+.vip-card { border: 2px solid var(--jade-200); }
+.vip-h { color: var(--jade-text); }
+.rejoin { border: 2px solid var(--jade-200); }
+.mp { background: var(--glass); border: 1px solid var(--glass-line); }
+.av-swatches .av-sw[aria-pressed="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--jade-600); }
+
+/* ---------- results + scoreboard (scoreboard top + results are celebration moments) ---------- */
+.list .pts { color: var(--jade-text); }
+.pts-chip { background: var(--mint-100); color: var(--jade-text); border: 1px solid var(--glass-line); }
+body[data-celebrate] .pts-chip:not(.anon) { background: var(--lucky-gold-soft); color: var(--ink); border-color: var(--lucky-gold); }
+.b-track { background: var(--glass-strong); box-shadow: inset 0 0 0 2px var(--mint-100); }
+.b-fill { background: var(--grad-jade-bar); }
+.bar-row.top1 .b-fill { background: var(--grad-gold-bar); }
+.bar-row.top1 .b-tot { color: var(--lucky-red); }
+.delta { background: var(--mint-100); color: var(--jade-text); }
+/* laptop 1280x720: results never run below the fold; a long list scrolls inside its own glass panel */
+.host .results.center-col { gap: clamp(6px, 1.4vh, 14px); }
+.host .results img.mascot.sm { width: clamp(56px, 10vh, 96px); }
+.host .results .list { max-height: 30vh; overflow-y: auto; background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius-tile); padding: 4px 14px; }
+.host .results .list li:last-child { border-bottom: 0; }
+.host .reveal-host .reveal-list { max-height: 58vh; overflow-y: auto; padding: 4px; }
+
+/* ---------- reveal + finale ---------- */
+.reveal-row { background: var(--glass); border: 1px solid var(--glass-line); }
+.reveal-row .rank { background: var(--mint-100); color: var(--jade-text); }
+body[data-celebrate] .reveal-row:not(.hidden-row) .rank { background: var(--lucky-gold-soft); color: var(--ink); box-shadow: 0 0 0 2px var(--lucky-gold); }
+.reveal-row.hidden-row { background: var(--glass-soft); border: 2px dashed var(--jade-200); }
+.winner-title { color: var(--lucky-red); }
+.winner-name { color: var(--ink); }
+.pblock { background: var(--glass); border: 1px solid var(--glass-line); }
+.p1 .pblock { background: var(--lucky-gold-soft); box-shadow: 0 0 0 3px var(--lucky-gold), var(--shadow-glass-sm); }
+.king .ph-big { color: var(--lucky-red); }
+.wl .r-lantern { filter: none; }
+
+/* ---------- overlays, sheets, toasts ---------- */
+.pause-banner { background: var(--glass-strong); border: 2px solid var(--jade-200); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); }
+.welcome-banner { background: var(--mint-100); color: var(--jade-text); border: 1px solid var(--glass-line); }
+.status-banner { background: var(--ink); color: var(--ivory); border-radius: var(--radius-pill); }
+/* host: status / "tap for sound" toast in the top-left corner, never over the results */
+.host .status-banner { top: calc(8px + var(--safe-t)); left: calc(10px + var(--safe-l)); bottom: auto; transform: none; width: auto; max-width: min(42vw, 560px);
+  padding: 10px 18px; font-size: 17px; text-align: left; }
+.lost-banner { background: var(--glass-strong); border: 2px solid var(--jade-200); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); }
+.menu-card { background: rgba(255, 251, 242, .94); border: 1px solid var(--glass-line); box-shadow: var(--shadow-glass); }
+.spinner { border-color: var(--mint-100); border-top-color: var(--jade-600); }
+.sky { box-shadow: inset 0 0 0 3px var(--lucky-gold); }
+
+@media (max-width: 900px), (orientation: portrait) and (max-width: 1100px) {
+  .host .status-banner { max-width: 70vw; font-size: 15px; }
+  .host .results .list { max-height: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #jg-scene .jg-floats, #jg-scene .jg-cele { display: none !important; }
+  #jg-scene .jg-art { transition: none !important; }
+  img.mascot { animation: none !important; }
+}
+.phone .pause-banner img.mascot.xs, body.phone .pause-banner img.mascot.xs { width: 40px; display: inline-block; vertical-align: middle; margin: 0 6px 0 0; }
+@media (max-width: 380px) {
+  body.phone #app { padding-left: 8px; padding-right: 8px; }
+  body.phone:not(.fh-full) #pb { padding: 10px; }
+}
+.winner-host .win-avs img.win-mascot { margin: 0 0 8px; }
+
+/* =====================================================================================
+   JADE FIXES 1 (browser review, laptop 1280x720 + phones 390 wide). Display only.
+   ===================================================================================== */
+
+/* ---------- laptop / TV: every host game screen fits 720 high ----------
+   Same test as the shell's fitMain (wide window, landscape). Prompts stay >= 56 px at 1280x720, but are capped
+   by the height so a long fact or question no longer pushes the rest below the panel. */
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+  .host #hm { padding-top: 4px; padding-bottom: 10px; }
+  .host #hm > :first-child:not(.lobby) { padding: clamp(10px, 1.8vh, 24px) clamp(14px, 2vw, 32px); }
+  .host .host-game { gap: clamp(6px, 1.4vh, 16px); }
+  .host .host-game .hg-prompt, .host .host-game .prompt-card { padding: clamp(8px, 1.6vh, 20px) clamp(16px, 2.2vw, 32px); }
+  /* sentence prompts on a card (a fact, "who is most likely to…", a question) */
+  .host .host-game .hg-prompt .bi-xl .en { font-size: clamp(48px, min(5.6vw, 7.8vh), 104px); line-height: 1.06; }
+  .host .host-game .hg-prompt .bi-xl .zh { font-size: clamp(32px, min(3.8vw, 5.4vh), 72px); line-height: 1.12; margin-top: 2px; }
+  .host .host-game .hg-prompt .bi-l .en { font-size: clamp(40px, min(4.6vw, 7.8vh), 88px); line-height: 1.08; }
+  .host .host-game .hg-prompt .bi-l .zh { font-size: clamp(28px, min(3.4vw, 5vh), 64px); line-height: 1.12; margin-top: 2px; }
+  .host .host-game .hg-prompt .py { font-size: clamp(16px, 2.5vh, 26px); margin-top: 0; }
+  .host .host-game .hg-big { font-size: clamp(32px, min(3.4vw, 6vh), 72px); line-height: 1.08; }
+  .host .host-game .hg-row { gap: 6px 18px; }
+  .host .host-game .hg-row .rtimer.big { font-size: clamp(30px, 5.2vh, 80px); }
+  .host .host-game .hg-count { font-size: clamp(22px, 4vh, 44px); line-height: 1.15; }
+  .host .host-game .hg-drum { line-height: 1.15; }
+  /* "Fakes in / Votes in" figurines: a little smaller on a short screen (72 px wide at 1080 high, 60 at 720) */
+  .host .host-game .av-row { gap: 4px 12px; }
+  .host .host-game .av-tick .av-m { font-size: clamp(5px, .84vh, 7.2px) !important; }
+  .host .host-game .av-tick .tick { width: 32px; height: 32px; font-size: 18px; }
+  .host .host-game .av-n { font-size: clamp(18px, 3.2vh, 32px); line-height: 1.15; }
+  /* play screens with a big word: tighter stacks */
+  .host .rg-charades .ch-host-play, .host .rg-forehead .fh-host-play, .host .rg-threeways .tw-play { gap: clamp(6px, 1.4vh, 18px); }
+
+  /* fake or fact: once the reveal starts the fact card is just context; the reveal cards sit in a grid
+     (2 columns, 3 from six cards on) so the real answer card shows without scrolling */
+  .host .rg-fakefacts:has(.ff-rows) .ff-fact .bi-l .en { font-size: clamp(28px, min(3vw, 5.2vh), 56px); }
+  .host .rg-fakefacts:has(.ff-rows) .ff-fact .bi-l .zh { font-size: clamp(22px, min(2.4vw, 4.2vh), 44px); }
+  .host .rg-fakefacts:has(.ff-rows) .ff-fact .py { font-size: clamp(14px, 2.2vh, 22px); }
+  .host .rg-fakefacts .ff-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(6px, 1.2vh, 12px) 14px; max-width: 1240px; }
+  .host .rg-fakefacts .ff-rows:has(> :nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .host .rg-fakefacts .ff-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 8px 14px; text-align: left; border-radius: var(--radius-tile); }
+  .host .rg-fakefacts .ff-row > * { flex: 1 1 100%; min-width: 0; }
+  .host .rg-fakefacts .ff-row.fake .ff-fooled, .host .rg-fakefacts .ff-row.fake .ff-pts { flex: 0 1 auto; }
+  .host .rg-fakefacts .ff-row.fake .ff-pts { margin-left: auto; }
+  .host .rg-fakefacts .ff-row.real, .host .rg-fakefacts .ff-row.none { grid-column: 1 / -1; }
+  .host .rg-fakefacts .ff-row.real { text-align: center; justify-content: center; }
+  .host .rg-fakefacts .ff-row.real .bi-l .en { font-size: clamp(36px, min(3.6vw, 6.4vh), 72px); }
+  .host .rg-fakefacts .ff-row.real .bi-l .zh { font-size: clamp(28px, min(2.9vw, 5vh), 58px); }
+  .host .rg-fakefacts .ff-row.real .py { font-size: clamp(14px, 2.2vh, 22px); }
+  .host .rg-fakefacts .ff-by { font-size: clamp(18px, 3vh, 28px); }
+  .host .rg-fakefacts .ff-by .av { font-size: clamp(2.8px, .44vh, 4px) !important; }
+  .host .rg-fakefacts .ff-fooled .av, .host .rg-fakefacts .ff-pts .av, .host .rg-fakefacts .ff-nob .av { font-size: clamp(2.4px, .36vh, 3.4px) !important; }
+  .host .rg-fakefacts .ff-fake { line-height: 1.12; }
+  .host .rg-fakefacts .ff-opts-host { gap: 10px; max-width: 1240px; }
+  .host .rg-fakefacts .ff-opt-host { padding: 8px 16px; border-radius: var(--radius-tile); }
+  .host .rg-fakefacts:has(.ff-opts-host) .av-tick .av { font-size: clamp(3.6px, .6vh, 5.4px) !important; }
+
+  /* most likely to: once the bars show, the prompt shrinks; 7+ bars go in 2 columns */
+  .host .rg-mostlikely:has(.hg-bars) .hg-prompt .bi-xl .en { font-size: clamp(30px, min(3.4vw, 5.6vh), 64px); }
+  .host .rg-mostlikely:has(.hg-bars) .hg-prompt .bi-xl .zh { font-size: clamp(24px, min(2.6vw, 4.4vh), 50px); }
+  .host .rg-mostlikely:has(.hg-bars) .hg-prompt .py { font-size: clamp(14px, 2.2vh, 22px); }
+  .host .rg-mostlikely .hg-bars { gap: clamp(4px, 1vh, 12px); }
+  .host .rg-mostlikely .hg-bars:has(> :nth-child(7)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; max-width: 1240px; }
+  .host .rg-mostlikely .hg-bars:has(> :nth-child(7)) .hg-bar { grid-template-columns: minmax(120px, 38%) 1fr 48px; gap: 10px; }
+  .host .rg-mostlikely .hg-track { height: clamp(22px, 4vh, 36px); }
+  .host .rg-mostlikely .hg-wname { font-size: clamp(44px, min(5vw, 9vh), 128px); }
+
+  /* guess my answer: the question list and a long list of marked guesses go in 2 columns */
+  .host .rg-guess .gs-qlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; max-width: 1240px; }
+  .host .rg-guess .gs-qlist:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+  .host .rg-guess .gs-qcard { padding: 8px 14px; }
+  .host .rg-guess .gs-cards:not(.grid):has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; max-width: 1240px; }
+  .host .rg-guess .gs-opts.host { gap: 10px; }
+  .host .rg-guess .gs-opts.host .gs-opt { padding: 10px 16px; }
+
+  /* hum: the "songs were…" list goes in 2 columns from five songs on */
+  .host .rg-hum .hm-list:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; max-width: 1240px; }
+  .host .rg-hum .hm-list li { padding: 6px 6px; }
+
+  /* final reveal: 6 to 8 rows go in 2 columns too (9+ already do) */
+  .host .reveal-host:has(.reveal-list > :nth-child(6)) { max-width: 1600px; }
+  .host .reveal-list:not(.many):has(> :nth-child(6)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 8px 24px; }
+}
+
+/* ---------- host: "tap for sound" / status toast: a small pill bottom-left, never over the brand or results ---------- */
+.host .status-banner { top: auto; bottom: calc(6px + var(--safe-b)); left: calc(8px + var(--safe-l)); right: auto; transform: none; width: auto;
+  max-width: min(34vw, 440px); padding: 5px 14px; font-size: 14px; font-weight: 700; line-height: 1.3; text-align: left; opacity: .94; pointer-events: none;
+  box-shadow: var(--shadow-glass-sm); }
+.host .status-banner.sound-hint { animation: jg-hint-out .4s ease-in 7.6s both; }
+@keyframes jg-hint-out { to { opacity: 0; visibility: hidden; } }
+@media (max-width: 900px), (orientation: portrait) and (max-width: 1100px) {
+  .host .status-banner { max-width: 70vw; font-size: 14px; }
+}
+
+/* ---------- host top bar: the leader's chip is a solid jade pill (no ring over the name) ---------- */
+.hh-strip { gap: 8px; padding: 3px 4px; align-content: center; }
+.hh-p { position: relative; line-height: 1.2; }
+.hh-p .av { flex: 0 0 auto; margin: 0 !important; }
+.hh-pn { white-space: nowrap; }
+.hh-p.lead { background: var(--jade-700); color: #fff; border-color: var(--jade-700); box-shadow: var(--shadow-glass-sm); }
+.hh-p.lead .hh-ps { background: #fff; color: var(--jade-text); }
+.hh-p.lead .av-head { border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+
+/* ---------- phones: a points result gets the cheering mascot and a small gold sparkle (celebration) ---------- */
+body.phone .ph-result.good { position: relative; overflow: hidden; background: linear-gradient(180deg, #FFF9EA 0%, var(--lucky-gold-soft) 100%);
+  box-shadow: inset 0 0 0 2px var(--lucky-gold), var(--shadow-glass-sm); padding-top: 8px; }
+body.phone .ph-result.good::before { content: ''; display: block; width: clamp(84px, 26vw, 116px); aspect-ratio: 1; margin: 0 auto -2px;
+  background: url("../art/mascot-cheering.png") center / contain no-repeat; animation: jg-bob 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+body.phone .ph-result.good::after { content: ''; position: absolute; top: 10px; right: 14px; width: 20px; aspect-ratio: 1; background: var(--lucky-gold);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  box-shadow: none; animation: jg-twinkle 2.4s ease-in-out infinite; }
+body.phone .ph-result.good .ph-big { color: var(--lucky-red-deep); }
+body.phone .ph-result.good b { color: var(--lucky-red-deep); }
+/* the results screen already has a "Look up" mascot: show only the cheering one */
+body.phone #pb:has(.ph-result.good) .lookup img.mascot { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  body.phone .ph-result.good::before, body.phone .ph-result.good::after { animation: none !important; }
+  .host .status-banner.sound-hint { animation: none; }
+}
+
+/* =====================================================================
+   WORD DIET (Dec 31): icon-first cues, picture rules cards, "More · 详细" toggles, game tiles.
+   Emoji are the main visual (40-64 px on phones); the words are the caption.
+   ===================================================================== */
+.cue { display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left; font-family: var(--font-head); font-weight: 700; line-height: 1.15; }
+.cue-i { font-size: 1.9em; line-height: 1; flex: 0 0 auto; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.cue-i.sm { font-size: 1.2em; }
+.cue-t [lang="zh-Hans"] { font-family: var(--zh-head); }
+.lookup-t { display: flex; align-items: center; gap: 10px; }
+body.phone .cue-i { font-size: clamp(40px, 12vw, 56px); }
+body.phone .lookup-t .cue-i { font-size: 44px; }
+body.phone .cue.ph-task { justify-content: flex-start; }
+.host .cue-i { font-size: calc(var(--host-body) * 1.9); }
+.host .cue.lj-step, .host .cue.lj-help { justify-content: center; }
+.b-ico { font-size: 1.5em; vertical-align: -0.15em; margin-right: 4px; }
+
+/* picture rules card: up to 3 steps (icon in a jade circle + short caption) and one points line */
+.pic-card { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.pic-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.pic { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; min-width: 0; }
+.pic-i { display: grid; place-items: center; width: clamp(64px, 20vw, 88px); aspect-ratio: 1; border-radius: 50%;
+  background: var(--mint-100); box-shadow: inset 0 0 0 3px var(--jade-500), var(--shadow-glass-sm); font-size: clamp(34px, 10vw, 48px); line-height: 1;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.pic-en { font: 700 17px var(--font-head); line-height: 1.15; color: var(--ink); overflow-wrap: anywhere; }
+.pic-zh { font: 600 15px var(--zh); color: var(--ink-muted); }
+.pts-line { font: 700 18px var(--font-head); color: var(--jade-text); background: var(--glass-strong); border-radius: var(--radius-pill); padding: 6px 16px; text-align: center; box-shadow: var(--shadow-glass-sm); }
+.pic-card.sm .pic-i { width: 56px; font-size: 30px; }
+.pic-card.sm .pic-en { font-size: 15px; }
+.host .pic-card.big .pic-row, .host .big-rules.pics .pic-row { gap: clamp(16px, 3vw, 48px); max-width: 1300px; margin: 0 auto; }
+.host .pic-card.big .pic-i, .host .big-rules.pics .pic-i { width: clamp(110px, 17vh, 170px); font-size: clamp(60px, 9vh, 96px); }
+.host .pic-card.big .pic-en, .host .big-rules.pics .pic-en { font-size: var(--host-name); }
+.host .pic-card.big .pic-zh, .host .big-rules.pics .pic-zh { font-size: var(--host-body); }
+.host .pic-card.big .pts-line, .host .big-rules.pics .pts-line { font-size: var(--host-name); padding: 8px 28px; }
+.host .big-rules.pics { text-align: center; }
+.rules-host[data-pics] { gap: clamp(10px, 2vh, 22px); }
+
+/* "More · 详细": the full rules, collapsed by default */
+details.more { width: 100%; }
+details.more > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 6px 16px; margin: 4px auto 0;
+  border-radius: var(--radius-pill); background: var(--glass-strong); color: var(--jade-text); font: 700 16px var(--font-head); box-shadow: var(--shadow-glass-sm); }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: '▸'; transition: transform var(--dur-fast); }
+details.more[open] > summary::before { transform: rotate(90deg); }
+details.more > summary:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+details.more { display: block; text-align: center; }
+details.more .more-in { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.host details.more > summary { font-size: calc(var(--host-body) * .8); }
+/* inside More the two rules pages still flip by themselves, as before */
+
+/* game picker tiles: icon + name + one short tagline (the long description is in title / aria-label) */
+.game-item.tile { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 2px; align-items: center; }
+.game-item.tile .gi-ico { grid-row: 1 / span 2; font-size: 44px; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.game-item.tile .gi-name { grid-column: 2; }
+.game-item.tile .gi-blurb { grid-column: 2; }
+.game-dots span [aria-hidden] { font-size: 1.2em; }
+@media (max-width: 380px) { .pic-en { font-size: 15px; } .pic-zh { font-size: 14px; } .pic-row { gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { details.more > summary::before { transition: none; } }

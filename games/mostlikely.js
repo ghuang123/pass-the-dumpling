@@ -58,12 +58,16 @@
     api.setTimer('rev', 1200);
     api.sfx('drum');
   }
+  function crowdMin() { return (root.PDR && PDR.C && PDR.C.ML_CROWD_MIN) || 6; }
   function toPoints(api) {
     var g = api.g;
     g.step = 'points';
     g.right = [];
+    // Owner's call (Dec 31): with fewer than 6 players the scoreboard would give away who voted for whom,
+    // so the +1 for voting with the crowd is only given at 6+ players. The leader's prediction still scores.
+    g.crowdPts = api.activeIds().length >= crowdMin();
     Object.keys(g.votes || {}).forEach(function (voter) {
-      if (g.winners.indexOf(g.votes[voter]) >= 0) { g.right.push(voter); api.award(voter, 1); }
+      if (g.winners.indexOf(g.votes[voter]) >= 0) { g.right.push(voter); if (g.crowdPts) api.award(voter, 1); }
     });
     g.predRight = !!g.prediction && g.winners.indexOf(g.prediction) >= 0;
     if (g.predRight) api.award(api.leader.id, 2);
@@ -79,7 +83,8 @@
     if (g.winners && g.winners.length) {
       lines.push({ text: t.en + ': ' + g.winners.map(api.name).join(' & ') + ' (' + g.top + ' vote' + (g.top === 1 ? '' : 's') + ')' });
       // Counts only, never names: the card promises nobody sees who voted for whom. Each phone shows its own +1.
-      lines.push({ text: g.right.length ? g.right.length + (g.right.length === 1 ? ' person' : ' people') + ' voted with the crowd' : 'Nobody voted with the crowd', pts: g.right.length ? '+1 each' : '' });
+      if (g.crowdPts) lines.push({ text: g.right.length ? g.right.length + (g.right.length === 1 ? ' person' : ' people') + ' voted with the crowd' : 'Nobody voted with the crowd', pts: g.right.length ? '+1 each' : '' });
+      else lines.push({ text: 'Under 6 players, votes stay fully secret: no crowd points' });
     } else lines.push({ text: 'No votes came in this time.' });
     lines.push({ text: api.leader.name + (g.prediction ? ' predicted ' + api.name(g.prediction) + (g.predRight ? ': right!' : ': not this time') : ' made no prediction'), pts: g.predRight ? '+2 ' + api.leader.name : '' });
     api.finish({ title: g.winners && g.winners.length === 1 ? api.name(g.winners[0]) + ' is most likely!' : (g.winners && g.winners.length ? 'It\'s a tie!' : 'Who\'s most likely'), lines: lines });
@@ -155,6 +160,7 @@
       }
       if (g.step === 'points') {
         v.nRight = g.right.length; // a count, not names
+        v.crowdPts = !!g.crowdPts;
         v.prediction = g.prediction;
         v.predRight = g.predRight;
         v.endAt = api.timerEnd('done');
@@ -179,9 +185,10 @@
       if (g.step === 'points') {
         v.myVote = (g.votes && g.votes[pid]) || null;
         v.gotIt = g.right.indexOf(pid) >= 0;
+        v.crowdPts = !!g.crowdPts;
         v.winners = g.winners;
         if (isL) { v.myPrediction = g.prediction || null; v.predRight = g.predRight; }
-        v.pts = (v.gotIt ? 1 : 0) + (isL && g.predRight ? 2 : 0);
+        v.pts = (v.gotIt && v.crowdPts ? 1 : 0) + (isL && g.predRight ? 2 : 0);
       }
       return v;
     },
@@ -190,10 +197,10 @@
       var h = '<div class="rg-mostlikely host-game">';
       h += '<div class="hg-prompt card">' + R.bi(v.prompt, 'xl') + '</div>';
       if (v.step === 'prompt') {
-        h += '<div class="hg-line">' + R.esc(R.leaderName()) + ' reads it out loud · 大声读出来</div>' +
-          '<div class="hg-line muted">Voting opens on every phone in ' + R.timer(v.endAt) + '</div>';
+        h += R.cue('📢', R.esc(R.leaderName()) + ' reads it', '大声读出来', 'hg-line') +
+          '<div class="hg-line muted"><span aria-label="Voting opens on every phone in">🗳️ ⏱️</span> ' + R.timer(v.endAt) + '</div>';
       } else if (v.step === 'vote') {
-        h += '<div class="hg-row"><div class="hg-big">Vote on your phone! · 用手机投票</div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
+        h += '<div class="hg-row"><div class="hg-big"><span aria-hidden="true">🗳️</span> Vote! · <span lang="zh-Hans">用手机投票</span></div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
           '<div class="hg-count">Votes in: <b>' + v.voted.length + '</b> / ' + v.active.length + '</div>' +
           '<div class="av-row">' + v.expected.map(function (id) {
             var done = v.voted.indexOf(id) >= 0;
@@ -210,17 +217,17 @@
             '<div class="hg-track"><div class="hg-fill" style="width:' + Math.round(100 * b.n / max) + '%"></div></div>' +
             '<div class="hg-n">' + b.n + '</div></div>';
         }).join('') + '</div>';
-        if (v.step === 'reveal') h += '<div class="hg-drum">Drumroll… ' + (v.total - v.bars.length) + ' to go</div>';
+        if (v.step === 'reveal') h += '<div class="hg-drum" aria-label="Drumroll: ' + (v.total - v.bars.length) + ' to go">🥁 ' + (v.total - v.bars.length) + '</div>';
         if (v.winners && v.winners.length) {
           h += '<div class="hg-winner pop">' + R.crown() + '<div class="hg-wname">' + v.winners.map(function (id) { return R.esc(R.name(id)); }).join(' & ') + '</div>' +
             '<div class="hg-wtitle">' + R.esc(v.title.en) + (v.title.zh ? ' · <span lang="zh-Hans">' + R.esc(v.title.zh) + '</span>' : '') + '</div>' +
-            (v.winners.length > 1 ? '<div class="hg-line">It\'s a tie! Votes for any of them count.</div>' : '') + '</div>';
+            (v.winners.length > 1 ? '<div class="hg-line" aria-label="It\'s a tie! Votes for any of them count.">🤝 Tie! · <span lang="zh-Hans">平手</span></div>' : '') + '</div>';
         }
         if (v.step === 'points') {
           h += '<ul class="list hg-pts">' +
-            '<li><span class="pts">' + (v.nRight ? '+1 each' : '') + '</span>' + (v.nRight ? v.nRight + (v.nRight === 1 ? ' person' : ' people') + ' voted with the crowd. Your phone shows if it was you.' : 'Nobody voted with the crowd') + '</li>' +
-            '<li><span class="pts">' + (v.predRight ? '+2' : '') + '</span>' + R.esc(R.leaderName()) + ' predicted ' + (v.prediction ? R.esc(R.name(v.prediction)) + (v.predRight ? ': right!' : ': not this time') : 'nobody') + '</li>' +
-            '</ul><div class="hg-line muted">Counts only. Nobody sees who voted for whom.</div>';
+            (v.crowdPts ? '<li><span class="pts">' + (v.nRight ? '+1 each' : '') + '</span>' + (v.nRight ? '🎯 ' + v.nRight + (v.nRight === 1 ? ' person' : ' people') + ' · 📱 <span lang="zh-Hans">看手机</span>' : '🎯 Nobody · <span lang="zh-Hans">没有人</span>') + '</li>' : '<li aria-label="Under 6 players, votes stay fully secret: no crowd points.">🤫 Under 6: no crowd points · <span lang="zh-Hans">6人以下不加分</span></li>') +
+            '<li><span class="pts">' + (v.predRight ? '+2' : '') + '</span>🔮 ' + R.esc(R.leaderName()) + ' → ' + (v.prediction ? R.esc(R.name(v.prediction)) + (v.predRight ? ' ✓' : ' ✗') : '—') + '</li>' +
+            '</ul><div class="hg-line muted" aria-label="Counts only. Nobody sees who voted for whom.">🤫 Counts only · <span lang="zh-Hans">只显示票数</span></div>';
         }
       }
       return h + '</div>';
@@ -231,29 +238,29 @@
       var small = '<div class="card ph-prompt">' + R.bi(v.prompt, 'm') + '</div>';
       if (v.step === 'prompt') {
         h += small;
-        if (v.leader) h += '<div class="ph-task">Read it out loud, then open the voting.</div>' + R.gbtn('Open voting · 开始投票', 'begin', '', 'primary wide');
-        else h += R.lookUp(R.esc(v.leaderName) + ' is reading it out loud');
+        if (v.leader) h += R.cue('📢', 'Read it out', '大声读', 'ph-task') + R.gbtn('🗳️ Open voting · 开始投票', 'begin', '', 'primary wide');
+        else h += R.lookUp('📢 ' + R.esc(v.leaderName));
       } else if (v.step === 'vote') {
         h += small;
         if (v.need === 'predict') {
-          h += '<div class="ph-task">Secret prediction 🤫<br><small>Who will get the <b>most votes</b>? Then you vote.</small></div>' +
+          h += R.mascot('shh', 'mascot xs') + R.cue('🔮', 'Secret prediction: most votes?', '谁得票最多？', 'ph-task') +
             R.choiceGrid(v.choices, 'predict', { self: false });
         } else if (v.need === 'vote') {
-          h += '<div class="ph-task">Tap one name · 选一个人<br><small>You can pick anyone, even yourself.</small></div>' +
+          h += R.mascot('shh', 'mascot xs') + R.cue('🗳️', 'Tap one name', '选一个人', 'ph-task') +
             R.choiceGrid(v.choices, 'vote', { self: true });
         } else {
-          h += R.locked('Vote locked ✓ · 已投票', 'You picked ' + R.esc(R.name(v.myVote)) + (v.myPrediction ? ' · prediction: ' + R.esc(R.name(v.myPrediction)) : '')) +
-            '<div class="muted center">' + (v.waiting ? 'Waiting on ' + v.waiting + ' more…' : 'All in!') + '</div>';
+          h += R.locked('Vote locked ✓ · 已投票', '🗳️ ' + R.esc(R.name(v.myVote)) + (v.myPrediction ? ' · 🔮 ' + R.esc(R.name(v.myPrediction)) : '')) +
+            '<div class="muted center">' + (v.waiting ? '⏳ ' + v.waiting : '✅ All in!') + '</div>';
         }
         h += '<div class="center">' + R.timer(v.endAt) + '</div>';
       } else if (v.step === 'reveal' || v.step === 'crown') {
-        h += R.lookUp('The votes are coming in!');
+        h += R.lookUp('📊');
       } else if (v.step === 'points') {
         h += '<div class="ph-result ' + (v.pts ? 'good' : '') + '">' +
-          (v.myVote ? '<div>You voted for <b>' + R.esc(R.name(v.myVote)) + '</b>: ' + (v.gotIt ? '+1 ✓' : 'not the top pick') + '</div>' : '<div>No vote from you this time.</div>') +
-          (v.leader ? '<div>Your prediction: <b>' + (v.myPrediction ? R.esc(R.name(v.myPrediction)) : 'none') + '</b>' + (v.predRight ? ': right! +2' : '') + '</div>' : '') +
-          '<div class="ph-big">' + (v.pts ? '+' + v.pts + ' for you!' : 'No points this time') + '</div></div>';
-        if (v.leader) h += R.gbtn('Next · 下一步', 'next', '', 'gold wide');
+          R.ptsBig(v.pts) +
+          (v.myVote ? '<div>🗳️ <b>' + R.esc(R.name(v.myVote)) + '</b> ' + (v.gotIt ? (v.crowdPts ? '+1 ✓' : '✓') : '✗') + '</div>' : '<div>🗳️ —</div>') +
+          (v.leader ? '<div>🔮 <b>' + (v.myPrediction ? R.esc(R.name(v.myPrediction)) : '—') + '</b>' + (v.predRight ? ' ✓ +2' : '') + '</div>' : '') + '</div>';
+        if (v.leader) h += R.gbtn('⏭ Next · 下一步', 'next', '', 'gold wide');
       }
       return h + '</div>';
     },

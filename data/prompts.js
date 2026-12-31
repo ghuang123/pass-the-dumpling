@@ -370,6 +370,53 @@ window.PD = window.PD || {decks:{},games:[],data:{}}; PD.data = PD.data || {};
   ];
 
   // ---------------------------------------------------------------
+  // 2b. "Guess my answer" TYPED questions (40). Open-ended, short answers (1–3 words).
+  //     The leader types their own answer; everyone types a guess; the leader marks ✓ close enough.
+  // ---------------------------------------------------------------
+  PD.data.guessTyped = [
+    T("What's my go-to snack?", "我最常吃的零食是什么？", "Wǒ zuì cháng chī de língshí shì shénme?"),
+    T("Where did I want to live as a kid?", "我小时候想住在哪里？", "Wǒ xiǎoshíhou xiǎng zhù zài nǎlǐ?"),
+    T("What did I want to be when I grew up?", "我小时候想长大当什么？", "Wǒ xiǎoshíhou xiǎng zhǎngdà dāng shénme?"),
+    T("What dish do I always order at a restaurant?", "我去饭馆总是点哪道菜？", "Wǒ qù fànguǎn zǒngshì diǎn nǎ dào cài?"),
+    T("What food will I never eat?", "我绝对不吃什么？", "Wǒ juéduì bù chī shénme?"),
+    T("What's my favorite fruit?", "我最喜欢吃什么水果？", "Wǒ zuì xǐhuan chī shénme shuǐguǒ?"),
+    T("What's my favorite drink?", "我最喜欢喝什么？", "Wǒ zuì xǐhuan hē shénme?"),
+    T("What do I do first when I wake up?", "我早上醒来第一件事做什么？", "Wǒ zǎoshang xǐnglái dì-yī jiàn shì zuò shénme?"),
+    T("What's my favorite color?", "我最喜欢什么颜色？", "Wǒ zuì xǐhuan shénme yánsè?"),
+    T("What's my favorite New Year food?", "过年我最爱吃什么？", "Guònián wǒ zuì ài chī shénme?"),
+    T("What's my Chinese zodiac animal?", "我属什么？", "Wǒ shǔ shénme?"),
+    T("What would I buy with my red envelope money?", "我会用红包钱买什么？", "Wǒ huì yòng hóngbāo qián mǎi shénme?"),
+    T("What's my favorite thing about New Year?", "过年我最喜欢什么？", "Guònián wǒ zuì xǐhuan shénme?"),
+    T("What was my favorite toy as a kid?", "我小时候最喜欢的玩具是什么？", "Wǒ xiǎoshíhou zuì xǐhuan de wánjù shì shénme?"),
+    T("What was my favorite cartoon as a kid?", "我小时候最喜欢看什么动画片？", "Wǒ xiǎoshíhou zuì xǐhuan kàn shénme dònghuàpiàn?"),
+    T("What was my nickname as a kid?", "我小时候的小名是什么？", "Wǒ xiǎoshíhou de xiǎomíng shì shénme?"),
+    T("What chore do I hate most?", "我最讨厌做什么家务？", "Wǒ zuì tǎoyàn zuò shénme jiāwù?"),
+    T("What's my secret talent?", "我有什么隐藏的才艺？", "Wǒ yǒu shénme yǐncáng de cáiyì?"),
+    T("What do I always lose?", "我总是丢什么东西？", "Wǒ zǒngshì diū shénme dōngxi?"),
+    T("Where do I like to go on the weekend?", "周末我最喜欢去哪里？", "Zhōumò wǒ zuì xǐhuan qù nǎlǐ?"),
+    T("Where do I want to travel next?", "我下次最想去哪里旅行？", "Wǒ xià cì zuì xiǎng qù nǎlǐ lǚxíng?"),
+    T("What's one word that describes me?", "用一个词形容我。", "Yòng yí gè cí xíngróng wǒ."),
+    T("What makes me laugh every time?", "什么每次都能把我逗笑？", "Shénme měi cì dōu néng bǎ wǒ dòuxiào?"),
+    T("What am I scared of?", "我害怕什么？", "Wǒ hàipà shénme?"),
+    T("What's my favorite animal?", "我最喜欢什么动物？", "Wǒ zuì xǐhuan shénme dòngwù?"),
+    T("What's my favorite sport or game?", "我最喜欢什么运动或游戏？", "Wǒ zuì xǐhuan shénme yùndòng huò yóuxì?"),
+    T("Which song do I sing the most?", "我最常唱哪首歌？", "Wǒ zuì cháng chàng nǎ shǒu gē?"),
+    T("What's my favorite dim sum?", "我最喜欢哪种点心？", "Wǒ zuì xǐhuan nǎ zhǒng diǎnxin?"),
+    T("What do I always say?", "我的口头禅是什么？", "Wǒ de kǒutóuchán shì shénme?"),
+    T("If I could eat only one food forever, what would it be?", "如果一辈子只能吃一种食物，我会选什么？", "Rúguǒ yíbèizi zhǐ néng chī yì zhǒng shíwù, wǒ huì xuǎn shénme?"),
+    T("What's my New Year's resolution?", "我的新年决心是什么？", "Wǒ de xīnnián juéxīn shì shénme?"),
+    T("What's my favorite dessert?", "我最喜欢什么甜点？", "Wǒ zuì xǐhuan shénme tiándiǎn?"),
+    T("Besides New Year, what's my favorite holiday?", "除了过年，我最喜欢哪个节日？", "Chúle guònián, wǒ zuì xǐhuan nǎ ge jiérì?"),
+    T("Which phone app do I use the most?", "我最常用哪个手机应用？", "Wǒ zuì cháng yòng nǎ ge shǒujī yìngyòng?"),
+    T("What's the dish I cook best?", "我最拿手的菜是什么？", "Wǒ zuì náshǒu de cài shì shénme?"),
+    T("What subject did I like best in school?", "上学时我最喜欢哪门课？", "Shàngxué shí wǒ zuì xǐhuan nǎ mén kè?"),
+    T("What's my favorite season?", "我最喜欢哪个季节？", "Wǒ zuì xǐhuan nǎ ge jìjié?"),
+    T("What do I do when I can't sleep?", "我睡不着的时候会做什么？", "Wǒ shuì bu zháo de shíhou huì zuò shénme?"),
+    T("What do I like to watch on TV?", "我喜欢看什么电视节目？", "Wǒ xǐhuan kàn shénme diànshì jiémù?"),
+    T("What smell reminds me of home?", "什么味道让我想起家？", "Shénme wèidào ràng wǒ xiǎngqǐ jiā?")
+  ];
+
+  // ---------------------------------------------------------------
   // 3. New Year reflection questions for the whole table  (30)
   // ---------------------------------------------------------------
   PD.data.reflect = [

@@ -76,7 +76,7 @@
       av: function (idOrP, size, o) {
         var p = typeof idOrP === 'string' ? (byId[idOrP] || { id: idOrP, name: '?' }) : idOrP;
         if (!p) return '';
-        if (PD.avatarHTML) return PD.avatarHTML({ id: p.id, name: p.name, outfit: p.outfit, acc: p.acc }, size || 's', o);
+        if (PD.avatarHTML) return PD.avatarHTML({ id: p.id, name: p.name, outfit: p.outfit, acc: p.acc, style: p.style, fig: p.fig }, size || 's', o);
         return '<span class="av-fallback">' + esc((p.name || '?').charAt(0)) + '</span>';
       },
       timer: function (endAt, o) {
@@ -95,8 +95,8 @@
         if (!endAt) return '';
         var w = o.warn || 10, s = secsLeft(endAt);
         return '<div class="ready-cd' + (o.big ? ' big' : '') + (s <= w && !view.frozenAt ? ' warn' : '') + '" data-warnbox="' + w + '">' +
-          '<div class="rc-line">' + (o.label || 'Starts by itself in') + ' ' + R.timer(endAt, { tick: !!o.tick }) + ' · <span lang="zh-Hans">自动开始</span></div>' +
-          '<div class="rc-warn" role="alert">Starting in a few seconds! Get ready! · <span lang="zh-Hans">马上开始，准备好！</span></div></div>';
+          '<div class="rc-line" aria-label="' + esc(o.label || 'Starts by itself') + '"><span class="cue-i sm" aria-hidden="true">⏱️</span> ' + R.timer(endAt, { tick: !!o.tick }) + ' · <span lang="zh-Hans">自动开始</span></div>' +
+          '<div class="rc-warn" role="alert" aria-label="Starting in a few seconds! Get ready!"><span aria-hidden="true">⚡</span> Get ready! · <span lang="zh-Hans">准备！</span></div></div>';
       },
       countIn: function (endAt) {
         var s = Math.min(3, secsLeft(endAt)); // a 3-2-1 never shows 4, even with a little clock drift
@@ -113,7 +113,7 @@
       crown: function () { return CROWN; },
       lantern: function () { return LANTERN; },
       lookUp: function (text) {
-        return '<div class="lookup">' + R.mascot('excited', 'mascot sm') + '<div class="lookup-t">Look up! 👀 <span lang="zh-Hans">看大屏幕</span></div>' +
+        return '<div class="lookup">' + R.mascot('thinking', 'mascot sm') + '<div class="lookup-t"><span class="cue-i" aria-hidden="true">👀</span> Look up · <span lang="zh-Hans">看大屏幕</span></div>' +
           (text ? '<div class="lookup-s">' + text + '</div>' : '') + '</div>';
       },
       locked: function (title, sub) {
@@ -141,22 +141,22 @@
           return '<li class="' + (r.ok ? 'ok' : 'no') + '"><span class="mk">' + (r.ok ? '✓' : '✗') + '</span>' + esc(r.w ? r.w.en : '') +
             (r.w && r.w.zh ? ' <span class="zh" lang="zh-Hans">' + esc(r.w.zh) + '</span>' : '') + '</li>';
         });
-        if (buzzer) rows.push('<li class="no buzz"><span class="mk">✗</span>' + esc(buzzer.en) + (buzzer.zh ? ' <span class="zh" lang="zh-Hans">' + esc(buzzer.zh) + '</span>' : '') + ' <small>(at the buzzer)</small></li>');
-        return rows.length ? '<ul class="wlist">' + rows.join('') + '</ul>' : '<div class="muted center">No words this time.</div>';
+        if (buzzer) rows.push('<li class="no buzz"><span class="mk">✗</span>' + esc(buzzer.en) + (buzzer.zh ? ' <span class="zh" lang="zh-Hans">' + esc(buzzer.zh) + '</span>' : '') + ' <small aria-label="at the buzzer">⏰</small></li>');
+        return rows.length ? '<ul class="wlist">' + rows.join('') + '</ul>' : '<div class="muted center">🤷 No words · <span lang="zh-Hans">没有词</span></div>';
       },
       // hidden = {people, total} for a game whose points must not name anyone (Most likely): one count chip, no names.
       ptsChips: function (points, hidden) {
         if (hidden) {
-          if (!hidden.people) return '<div class="muted">No points this turn.</div>';
+          if (!hidden.people) return '<div class="muted">🤷 No points · <span lang="zh-Hans">没有分</span></div>';
           var who = hidden.people + (hidden.people === 1 ? ' person' : ' people');
           return '<div class="pts-chips"><span class="pts-chip anon">' + (hidden.total === hidden.people ? '+1 each for ' + who + ' · ' + hidden.people + '人各+1'
             : '+' + hidden.total + ' for ' + who + ' · ' + hidden.people + '人共+' + hidden.total) + '</span></div>';
         }
         var ids = Object.keys(points || {}).filter(function (id) { return points[id]; });
-        if (!ids.length) return '<div class="muted">No points this turn.</div>';
+        if (!ids.length) return '<div class="muted">🤷 No points · <span lang="zh-Hans">没有分</span></div>';
         ids.sort(function (a, b) { return points[b] - points[a]; });
         return '<div class="pts-chips">' + ids.map(function (id) {
-          return '<span class="pts-chip">' + R.av(id, 's', { bob: false }) + (points[id] > 0 ? '+' : '') + points[id] + ' ' + esc(R.name(id)) + '</span>';
+          return '<span class="pts-chip">' + R.av(id, 's', { bob: false, mini: true }) + (points[id] > 0 ? '+' : '') + points[id] + ' ' + esc(R.name(id)) + '</span>';
         }).join('') + '</div>';
       },
       ruleList: function (lines, ordered) {
@@ -165,12 +165,41 @@
         return '<' + tag + ' class="rlist">' + lines.map(function (l) {
           return '<li>' + (l.en ? '<div class="r-en">' + esc(l.en) + '</div>' : '') + (l.zh ? '<div class="r-zh" lang="zh-Hans">' + esc(l.zh) + '</div>' : '') + '</li>';
         }).join('') + '</' + tag + '>';
+      },
+      // Icon-first cue: one big emoji (aria-hidden: the words next to it say the same) + 2-5 words + short Chinese.
+      // en / zh are HTML (escape names before passing them).
+      cue: function (icon, en, zh, cls) { return PDR.cue(icon, en, zh, cls); },
+      // The game's picture card (3 picture steps + points line) or '' when the data has none.
+      pics: function (id, cls) { return PDR.picCard(id, cls); },
+      // Small "More · 详细" toggle, collapsed by default: the full text stays one tap away.
+      more: function (inner, cls) { return PDR.more(inner, cls); },
+      // Big points result for a phone: "+2 🎉" (or "0 🤷"); the full sentence is the aria-label.
+      ptsBig: function (n, cls) {
+        return '<div class="ph-big' + (cls ? ' ' + cls : '') + '" aria-label="' + (n ? (n > 0 ? '+' : '') + n + ' for you!' : 'No points this time') + '">' + (n ? (n > 0 ? '+' : '') + n + ' 🎉' : '0 🤷') + '</div>';
       }
     };
     return R;
   };
 
   function gameName(meta) { return meta ? esc(meta.name.en) + (meta.name.zh ? ' <span lang="zh-Hans">' + esc(meta.name.zh) + '</span>' : '') : ''; }
+
+  // ---- word diet (Dec 31): icon-first helpers shared by the shell and the games ----
+  PDR.cue = function (icon, en, zh, cls) {
+    return '<div class="cue' + (cls ? ' ' + cls : '') + '">' + (icon ? '<span class="cue-i" aria-hidden="true">' + icon + '</span>' : '') +
+      '<span class="cue-t">' + (en || '') + (zh ? ' · <span lang="zh-Hans">' + zh + '</span>' : '') + '</span></div>';
+  };
+  PDR.more = function (inner, cls) {
+    if (!inner) return '';
+    return '<details class="more' + (cls ? ' ' + cls : '') + '"><summary>More · <span lang="zh-Hans">详细</span></summary><div class="more-in">' + inner + '</div></details>';
+  };
+  PDR.picCard = function (id, cls) {
+    var c = PD.ruleCards && PD.ruleCards[id];
+    if (!c || !c.pics) return '';
+    return '<div class="pic-card' + (cls ? ' ' + cls : '') + '"><ol class="pic-row">' + c.pics.slice(0, 3).map(function (p) {
+      return '<li class="pic"><span class="pic-i" aria-hidden="true">' + esc(p.i) + '</span><span class="pic-en">' + esc(p.en) + '</span><span class="pic-zh" lang="zh-Hans">' + esc(p.zh) + '</span></li>';
+    }).join('') + '</ol>' + (c.pts ? '<div class="pts-line">' + esc(c.pts.en) + ' · <span lang="zh-Hans">' + esc(c.pts.zh) + '</span></div>' : '') + '</div>';
+  };
+  PDR.gameIcon = function (id) { var c = PD.ruleCards && PD.ruleCards[id]; return c && c.icon ? c.icon : '🎲'; };
 
   // =================================================================
   // HOST SCREEN
@@ -182,10 +211,10 @@
     var act = v.players.filter(function (p) { return !p.watcher; });
     return '<div class="hh' + (act.length > 8 && v.phase !== 'lobby' ? ' many' : '') + '">' +
       '<div class="hh-brand">' + R.mascot('happy', 'mascot xs') + '<div><div class="hh-title">Pass the Dumpling <span lang="zh-Hans">传饺子</span></div>' +
-      (v.turns && ['lobby', 'ended'].indexOf(v.phase) < 0 ? '<div class="hh-sub">Turn ' + Math.max(1, v.turn) + ' of ' + v.turns + '</div>' : '<div class="hh-sub">Game room</div>') + '</div></div>' +
+      (v.turns && ['lobby', 'ended'].indexOf(v.phase) < 0 ? '<div class="hh-sub" aria-label="Turn ' + Math.max(1, v.turn) + ' of ' + v.turns + '"><span aria-hidden="true">🎲</span> ' + Math.max(1, v.turn) + ' / ' + v.turns + '</div>' : '<div class="hh-sub">Game room · <span lang="zh-Hans">游戏室</span></div>') + '</div></div>' +
       (v.phase !== 'lobby' ? '<div class="hh-strip' + (act.length > 8 ? ' many' : '') + '">' + act.map(function (p) {
         return '<span class="hh-p' + (p.connected ? '' : ' off') + (p.sitting ? ' sit' : '') + (v.leader && v.leader.id === p.id ? ' lead' : '') + '" title="' + esc(p.name) + '">' +
-          R.av(p, 's', { bob: false }) + '<span class="hh-pn">' + esc(p.name) + '</span>' + (v.turns ? '<span class="hh-ps">' + p.score + '</span>' : '') + '</span>';
+          R.av(p, 's', { bob: false, mini: true }) + '<span class="hh-pn">' + esc(p.name) + '</span>' + (v.turns ? '<span class="hh-ps">' + p.score + '</span>' : '') + '</span>';
       }).join('') + '</div>' : '<div class="spacer"></div>') +
       (v.phase !== 'lobby' && v.phase !== 'ended' ? '<div class="hh-join">' + (j.qr || '') + '<div><div class="hh-code-l">Join · 加入</div><div class="hh-code">' + esc(v.code) + '</div>' + (j.short ? '<div class="hh-url">' + esc(j.short) + '</div>' : '') + '</div></div>' : '') +
       '<button type="button" class="fs-btn' + (v.phase === 'lobby' ? '' : ' compact') + '" data-local="fullscreen" data-v="1" aria-label="Full screen" title="Full screen"><span class="fs-ico">⛶</span><span class="fs-off"> Full screen</span><span class="fs-on"> Exit full screen</span></button>' +
@@ -201,43 +230,44 @@
     var vip = R.player(v.vip);
     return '<div class="lobby">' +
       '<div class="lobby-join card">' +
-      '<div class="lj-step">Scan with your phone camera · 用手机相机扫一扫</div>' +
+      PDR.cue('📷', 'Scan', '扫一扫', 'lj-step') +
       '<div class="lj-qr">' + (j.qrBig || '') + '</div>' +
-      '<div class="lj-or">or open <b class="lj-url">' + esc(j.short || '') + '</b> and type the code</div>' +
+      '<div class="lj-or" aria-label="or open ' + esc(j.short || '') + ' and type the code">or · <span lang="zh-Hans">或</span> 🔗 <b class="lj-url">' + esc(j.short || '') + '</b> + 🔑</div>' +
       '<div class="lj-code" aria-label="Room code">' + esc(v.code).split('').map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>' +
-      '<div class="lj-help">Then type your name. No sign-in. · 然后输入名字，不用注册。 · <span class="py">ránhòu shūrù míngzi</span></div>' +
+      PDR.cue('✍️', 'Your name', '名字', 'lj-help') +
       '</div>' +
       '<div class="lobby-side">' +
-      '<div class="ls-head"><div class="title">Who\'s here · 谁来了</div><div class="ls-count">' + ps.length + ' of ' + v.maxP + '</div></div>' +
+      '<div class="ls-head"><div class="title"><span aria-hidden="true">👋</span> Who\'s here · <span lang="zh-Hans">谁来了</span></div><div class="ls-count" aria-label="' + ps.length + ' of ' + v.maxP + '">' + ps.length + ' / ' + v.maxP + '</div></div>' +
       (ps.length ? '<div class="lobby-avs' + (ps.length > 8 ? ' many' : '') + '">' + ps.map(function (p, i) {
         return '<div class="lobby-av pop' + (p.connected ? '' : ' off') + '">' + R.av(p, 'm') + '<div class="la-n"><span class="seat">' + (i + 1) + '</span>' + esc(p.name) + '</div>' +
-          (p.id === v.vip ? '<div class="badge vip">VIP</div>' : '') + (p.connected ? '' : '<div class="badge off">reconnecting…</div>') + '</div>';
-      }).join('') + '</div>' : '<div class="lobby-empty">' + R.mascot('excited', 'mascot') + '<div>Waiting for the first phone…</div></div>') +
-      (watchers ? '<div class="muted">+ ' + watchers + ' watching</div>' : '') +
+          (p.id === v.vip ? '<div class="badge vip">VIP</div>' : '') + (p.connected ? '' : '<div class="badge off" aria-label="reconnecting">📶…</div>') + '</div>';
+      }).join('') + '</div>' : '<div class="lobby-empty">' + R.mascot('happy', 'mascot') + PDR.cue('📱', 'Waiting…', '等人') + '</div>') +
+      (watchers ? '<div class="muted" aria-label="' + watchers + ' watching">+ ' + watchers + ' 👀</div>' : '') +
       '<div class="ls-foot">' +
-      (connected < v.minP ? '<div class="need">Need ' + v.minP + ' to start · 至少' + v.minP + '人</div>'
-        : '<div class="need ok">' + (vip ? esc(vip.name) + ' (VIP): tap <b>Everybody\'s in!</b> on your phone' : 'Ready!') + '</div>' + R.btn('Everybody\'s in! 开始', 'start', '', 'primary')) +
-      '<div class="muted">' + v.settings.laps + ' lap' + (v.settings.laps > 1 ? 's' : '') + ' · about ' + (Math.max(ps.length, v.minP) * v.settings.laps * 2 + 5) + ' min · timers ' + esc(v.settings.timers) + (v.settings.locked ? ' · room locked' : '') + '</div>' +
+      (connected < v.minP ? '<div class="need"><span aria-hidden="true">👥</span> Need ' + v.minP + ' · <span lang="zh-Hans">至少' + v.minP + '人</span></div>'
+        : '<div class="need ok">' + (vip ? '⭐ ' + esc(vip.name) + ' starts · <span lang="zh-Hans">房主开始</span>' : '✅ Ready! · <span lang="zh-Hans">好了</span>') + '</div>' + R.btn('▶ Everybody\'s in! · 开始', 'start', '', 'primary')) +
+      '<div class="muted" aria-label="' + v.settings.laps + ' lap' + (v.settings.laps > 1 ? 's' : '') + ', about ' + (Math.max(ps.length, v.minP) * v.settings.laps * 2 + 5) + ' minutes, timers ' + esc(v.settings.timers) + (v.settings.locked ? ', room locked' : '') + '">🔁 ' + v.settings.laps + ' · ⏱️ ~' + (Math.max(ps.length, v.minP) * v.settings.laps * 2 + 5) + ' min' + (v.settings.timers === 'extended' ? ' · ⏳ +50%' : '') + (v.settings.locked ? ' · 🔒' : '') + '</div>' +
       '</div></div></div>';
   };
 
   H.intro = function (v, R) {
     var ov = (PD.roomRules && PD.roomRules.overview) || {};
-    return '<div class="intro center-col">' + R.mascot('excited', 'mascot') +
-      '<div class="h-title">Here\'s how tonight works · 今晚怎么玩</div>' +
-      '<div class="card big-rules">' + R.ruleList(ruleLines(ov.steps), true) + '</div>' +
-      '<div class="h-line">Starting in ' + R.timer(v.timers.intro) + ' ' + R.btn('Skip · 跳过', 'skipintro', '', 'ghost small') + '</div></div>';
+    return '<div class="intro center-col">' + R.mascot('happy', 'mascot') +
+      '<div class="h-title" aria-label="Here\'s how tonight works"><span aria-hidden="true">🥟</span> Tonight · <span lang="zh-Hans">今晚怎么玩</span></div>' +
+      (PDR.picCard('overview') ? '<div class="card big-rules pics">' + PDR.picCard('overview', 'big') + PDR.more(R.ruleList(ruleLines(ov.steps), true)) + '</div>'
+        : '<div class="card big-rules">' + R.ruleList(ruleLines(ov.steps), true) + '</div>') +
+      '<div class="h-line"><span aria-hidden="true">⏱️</span> ' + R.timer(v.timers.intro) + ' ' + R.btn('⏭ Skip · 跳过', 'skipintro', '', 'ghost small') + '</div></div>';
   };
 
   H.turn = function (v, R) {
     var L = v.leader;
     return '<div class="turn center-col">' + (L ? R.av(L.id, 'l') : '') +
-      '<div class="h-kicker">Turn ' + v.turn + ' of ' + v.turns + '</div>' +
+      '<div class="h-kicker" aria-label="Turn ' + v.turn + ' of ' + v.turns + '"><span aria-hidden="true">🎲</span> ' + v.turn + ' / ' + v.turns + '</div>' +
       '<div class="h-title">' + esc(L ? L.name : '') + '\'s turn! <span lang="zh-Hans">轮到' + esc(L ? L.name : '') + '了</span></div>' +
-      '<div class="h-line">' + esc(L ? L.name : '') + ': spin for a surprise or choose a game on your phone.</div>' +
-      (v.timers.turn ? '<div class="h-line muted">No choice yet? The wheel spins by itself in ' + R.timer(v.timers.turn) + ' ' + R.btn('Spin now · 转', 'spin', '', 'ghost small') + '</div>' : '') +
+      PDR.cue('📱', 'Spin or choose', '转或选', 'h-line') +
+      '<div class="h-line muted">' + R.btn('🎲 Spin · 转', 'spin', '', 'ghost small', ' aria-label="Spin for them"') + '</div>' +
       '<div class="game-dots">' + v.games.filter(function (g) { return v.eligible.indexOf(g.id) >= 0; }).map(function (g) {
-        return '<span style="' + esc(PD.tileStyle ? PD.tileStyle(g.color) : '') + '">' + esc(g.name.en) + '</span>';
+        return '<span style="' + esc(PD.tileStyle ? PD.tileStyle(g.color) : '') + '"><span aria-hidden="true">' + PDR.gameIcon(g.id) + '</span> ' + esc(g.name.en) + '</span>';
       }).join('') + '</div></div>';
   };
 
@@ -251,7 +281,7 @@
     for (var r = 0; r < reps; r++) for (var i = 0; i < games.length; i++) seq.push(games[(i + r + v.spin.seq) % games.length]);
     seq.push(target);
     var n = seq.length;
-    return '<div class="spin center-col"><div class="h-title">Spinning… 转一转</div>' +
+    return '<div class="spin center-col"><div class="h-title"><span aria-hidden="true">🎲</span> Spinning… · <span lang="zh-Hans">转一转</span></div>' +
       '<div class="reel"><div class="reel-strip" style="--n:' + n + ';--dur:' + 2800 + 'ms">' + seq.map(function (g, k) {
         return '<div class="reel-tile' + (k === n - 1 ? ' win' : '') + '" style="' + esc(PD.tileStyle ? PD.tileStyle(g.color) : '') + '">' + bi(g.name, 'l') + '</div>';
       }).join('') + '</div><div class="reel-pointer"></div></div></div>';
@@ -277,13 +307,14 @@
       '</div>' +
       (rr.edge ? '<section class="card rs edge"><div class="rs-h">What if… · 如果……怎么办</div>' + R.ruleList(ruleLines(rr.edge).slice(0, 4)) + '</section>' : '') +
       '</div>';
-    return '<div class="rules-host' + (short ? ' short' : ' paged') + (flipped ? ' flip' : '') + '"' + (flipAt ? ' data-flip-at="' + flipAt + '"' : '') + '>' +
+    var pics = PDR.picCard(meta.id, 'big');
+    var full = (rr.intro && !short ? '<div class="rh-intro">' + R.ruleList(ruleLines(rr.intro).slice(0, 1)) + '</div>' : '') + page1 + page2;
+    return '<div class="rules-host' + (short ? ' short' : ' paged') + (flipped ? ' flip' : '') + '"' + (pics ? ' data-pics="1"' : '') + (flipAt ? ' data-flip-at="' + flipAt + '"' : '') + '>' +
       '<div class="rh-top"><div class="rh-swatch" style="background:' + esc(meta.color) + '"></div><div class="rh-name">' + bi(meta.name, 'xl') + '</div>' +
-      (short ? '' : '<div class="rh-pages" aria-hidden="true"><b class="d1"></b><b class="d2"></b></div>') +
-      '<div class="rh-lead">Leader: ' + esc(R.leaderName()) + ' · 主持人</div></div>' +
-      (rr.intro && !short ? '<div class="rh-intro">' + R.ruleList(ruleLines(rr.intro).slice(0, 1)) + '</div>' : '') +
-      page1 + page2 +
-      '<div class="rh-foot">Starting in ' + R.timer(v.timers.rules, { tick: true }) + ' · ' + esc(R.leaderName()) + ' taps <b>I\'m ready</b> to start now ' + R.btn('Start now · 开始', 'startnow', '', 'primary small') + '</div>' +
+      (short || pics ? '' : '<div class="rh-pages" aria-hidden="true"><b class="d1"></b><b class="d2"></b></div>') +
+      '<div class="rh-lead" aria-label="Leader: ' + esc(R.leaderName()) + '"><span aria-hidden="true">👑</span> ' + esc(R.leaderName()) + '</div></div>' +
+      (pics ? pics + PDR.more(full, 'rh-more') : full) +
+      '<div class="rh-foot" aria-label="Starting soon, or the leader taps I\'m ready"><span aria-hidden="true">⏱️</span> ' + R.timer(v.timers.rules, { tick: true }) + ' ' + R.btn('▶ Start · 开始', 'startnow', '', 'primary small') + '</div>' +
       '</div>';
   };
 
@@ -291,8 +322,8 @@
     var meta = v.game.meta, def = PDR.getGame(meta.id), body = '';
     if (v.game.view && v.game.view.error) body = '<div class="card">This game had a problem drawing. Points are safe.</div>';
     else { try { body = def.renderHost(v.game.view, R); } catch (e) { body = '<div class="card">This game had a problem drawing. Points are safe.</div>'; } }
-    return '<div class="game-host"><div class="gh-top"><span class="gh-name" style="border-color:' + esc(meta.color) + '">' + gameName(meta) + '</span>' +
-      '<span class="gh-lead">' + R.av(v.leader ? v.leader.id : '', 's', { bob: false }) + esc(R.leaderName()) + ' leads</span>' +
+    return '<div class="game-host"><div class="gh-top"><span class="gh-name" style="border-color:' + esc(meta.color) + '"><span aria-hidden="true">' + PDR.gameIcon(meta.id) + '</span> ' + gameName(meta) + '</span>' +
+      '<span class="gh-lead" aria-label="' + esc(R.leaderName()) + ' leads">' + R.av(v.leader ? v.leader.id : '', 's', { bob: false, mini: true }) + '<span aria-hidden="true">👑</span> ' + esc(R.leaderName()) + '</span>' +
       '<span class="spacer"></span>' + R.ptsChips(v.game.points, v.game.hidden) + '</div>' + body + '</div>';
   };
 
@@ -302,18 +333,24 @@
     v.games.forEach(function (g) { if (g.id === r.game) meta = g; });
     return '<div class="results center-col">' + R.mascot(r.skipped ? 'happy' : 'celebrate', 'mascot sm') +
       '<div class="h-title">' + esc(r.title) + '</div>' + (meta ? '<div class="h-line muted">' + gameName(meta) + '</div>' : '') +
-      (r.skipped ? '<div class="h-line">Skipped. Points already earned are kept.</div>' : '') +
+      (r.skipped ? '<div class="h-line" aria-label="Skipped. Points already earned are kept.">⏭ Skipped · <span lang="zh-Hans">跳过</span></div>' : '') +
       (r.lines.length ? '<ul class="list big">' + r.lines.map(function (l) { return '<li>' + (l.pts ? '<span class="pts">' + esc(l.pts) + '</span>' : '') + esc(l.text) + '</li>'; }).join('') + '</ul>' : '') +
-      '<div class="h-sub">Points this turn · 本轮得分</div>' + R.ptsChips(r.points, r.hidden) +
-      (r.hidden && r.hidden.people ? '<div class="h-line muted">Your phone shows if one was yours. · 看自己的手机</div>' : '') +
-      '<div class="h-line muted">Scores in ' + R.timer(v.timers.auto) + ' ' + R.btn('Next · 下一步', 'next', '', 'ghost small') + '</div></div>';
+      '<div class="h-sub"><span aria-hidden="true">🏆</span> Points · <span lang="zh-Hans">得分</span></div>' + R.ptsChips(r.points, r.hidden) +
+      (r.hidden && r.hidden.people ? PDR.cue('📱', 'Check your phone', '看手机', 'h-line muted') : '') +
+      '<div class="h-line muted"><span aria-hidden="true">⏱️</span> ' + R.timer(v.timers.auto) + ' ' + R.btn('⏭ Next · 下一步', 'next', '', 'ghost small') + '</div></div>';
   };
 
-  function nextLabel(n) {
+  // The board's "next" only carries a name: show that player's figurine when exactly one player has it.
+  function nextAv(n, v) {
+    if (!n || !n.name || !v || !v.players || !PD.avatarHTML) return '';
+    var m = v.players.filter(function (p) { return p.name === n.name; });
+    return m.length === 1 ? '<span class="av-inline">' + PD.avatarHTML(m[0], 28, { bob: false }) + '</span> ' : '';
+  }
+  function nextLabel(n, v) {
     if (!n) return '';
-    if (n.kind === 'reflect') return 'Next: New Year reflection · 新年回顾';
-    if (n.kind === 'wish') return 'Next: lantern wishes · 许愿灯';
-    return 'Next: ' + esc(n.name) + '\'s turn';
+    if (n.kind === 'reflect') return '<span aria-label="Next">➡️</span> 🏮 New Year · <span lang="zh-Hans">新年回顾</span>';
+    if (n.kind === 'wish') return '<span aria-label="Next">➡️</span> 🏮 Wishes · <span lang="zh-Hans">许愿灯</span>';
+    return '<span aria-label="Next">➡️</span> ' + nextAv(n, v) + esc(n.name);
   }
 
   H.board = function (v, R) {
@@ -321,48 +358,48 @@
     var top = ps.length ? ps[0].score : 0, max = Math.max(1, top);
     var last = (v.lastResult && v.lastResult.points) || {};
     var hid = v.lastResult && v.lastResult.hidden;
-    return '<div class="board-host"><div class="h-title">Scoreboard · 积分榜</div>' +
-      (hid && hid.people ? '<div class="h-line muted">Last turn\'s points are secret: ' + hid.people + (hid.people === 1 ? ' person' : ' people') + ' scored. · 上一轮谁得分保密</div>' : '') +
+    return '<div class="board-host"><div class="h-title"><span aria-hidden="true">🏆</span> Scoreboard · <span lang="zh-Hans">积分榜</span></div>' +
+      (hid && hid.people ? '<div class="h-line muted" aria-label="Last turn\'s points are secret: ' + hid.people + (hid.people === 1 ? ' person' : ' people') + ' scored."><span aria-hidden="true">🤫</span> ' + hid.people + ' scored · <span lang="zh-Hans">' + hid.people + '人得分</span></div>' : '') +
       '<div class="board' + (ps.length > 8 ? ' many' : '') + '">' + ps.map(function (p) {
       var d = +last[p.id] || 0, lead = top > 0 && p.score === top;
       return '<div class="bar-row' + (lead ? ' top1' : '') + '"><div class="b-who">' + R.av(p, 's', { crown: lead, bob: false }) + '<span>' + esc(p.name) + '</span>' +
         (d ? '<span class="delta">+' + d + '</span>' : '') + '</div><div class="b-track"><div class="b-fill" style="width:' + Math.round(100 * p.score / max) + '%"></div></div>' +
         '<div class="b-tot">' + p.score + '</div></div>';
-    }).join('') + '</div><div class="h-line">' + nextLabel(v.next) + ' · in ' + R.timer(v.timers.auto) + ' ' + R.btn('Go · 继续', 'next', '', 'ghost small') + '</div></div>';
+    }).join('') + '</div><div class="h-line">' + nextLabel(v.next, v) + ' · ⏱️ ' + R.timer(v.timers.auto) + ' ' + R.btn('▶ Go · 继续', 'next', '', 'ghost small') + '</div></div>';
   };
 
   H.reflect = function (v, R) {
     var ps = v.players.filter(function (p) { return !p.watcher && !p.pending; });
-    return '<div class="reflect-host center-col">' + R.lantern() + '<div class="h-kicker">New Year reflection · 新年回顾</div>' +
+    return '<div class="reflect-host center-col">' + R.lantern() + '<div class="h-kicker">New Year reflection · <span lang="zh-Hans">新年回顾</span></div>' +
       '<div class="card prompt-card">' + bi(v.reflect.prompt, 'xl') + '</div>' +
-      '<div class="h-line">Go around the room and share. Tap <b>I shared</b> on your phone: +1 each.</div>' +
+      PDR.cue('🗣️', 'Share out loud · ✋ +1', '轮流分享', 'h-line') +
       '<div class="av-row">' + ps.map(function (p) {
         var on = v.reflect.shared.indexOf(p.id) >= 0;
         return '<div class="av-tick' + (on ? ' done' : '') + '">' + R.av(p, 'm') + '<span class="av-n">' + esc(p.name) + '</span><span class="tick">' + (on ? '✓' : '') + '</span></div>';
-      }).join('') + '</div>' + R.btn('Done · +1 each who shared', 'reflectdone', '', 'jade') +
-      (v.timers.reflect ? '<div class="h-line muted">Moves on by itself in ' + R.timer(v.timers.reflect) + '</div>' : '') + '</div>';
+      }).join('') + '</div>' + R.btn('✅ Done · 完成', 'reflectdone', '', 'jade', ' aria-label="Done: +1 each who shared"') +
+      (v.timers.reflect ? '<div class="h-line muted"><span aria-label="Moves on by itself in">⏱️</span> ' + R.timer(v.timers.reflect) + '</div>' : '') + '</div>';
   };
 
   H.wish = function (v, R) {
     var lit = v.wish.lit, total = Math.max(v.wish.total, v.wish.done);
     var ls = '';
     for (var i = 0; i < total; i++) ls += '<div class="wl' + (i < lit ? ' lit pop' : '') + '">' + LANTERN + '</div>';
-    return '<div class="wish-host center-col"><div class="h-title">Lantern wishes · 许愿灯</div>' +
-      '<div class="h-line">Everyone: write one secret wish for 2027 on your phone. No names are shown.</div>' +
+    return '<div class="wish-host center-col"><div class="h-title"><span aria-hidden="true">🏮</span> Lantern wishes · <span lang="zh-Hans">许愿灯</span></div>' +
+      PDR.cue('✍️', 'Write a secret wish', '写个心愿', 'h-line') +
       '<div class="lantern-row">' + ls + '</div>' +
-      '<div class="h-big">' + lit + ' of ' + total + ' lanterns lit</div>' +
-      '<div class="h-line muted">Floating up in ' + R.timer(v.timers.wish) + ' ' + R.btn('Float them now', 'floatnow', '', 'ghost small') + '</div></div>';
+      '<div class="h-big" aria-label="' + lit + ' of ' + total + ' lanterns lit">' + lit + ' / ' + total + ' 🏮</div>' +
+      '<div class="h-line muted"><span aria-hidden="true">⏱️</span> ' + R.timer(v.timers.wish) + ' ' + R.btn('🎈 Float now · 放飞', 'floatnow', '', 'ghost small') + '</div></div>';
   };
 
   H.reveal = function (v, R) {
     var N = v.final.length, shown = Math.min(v.revealIdx, N - 1);
-    return '<div class="reveal-host"><div class="h-title">Final scores · 最后得分</div><div class="h-line muted">From last place up. Drumroll, please!</div>' +
+    return '<div class="reveal-host"><div class="h-title"><span aria-hidden="true">🏆</span> Final scores · <span lang="zh-Hans">最后得分</span></div>' +
       '<div class="reveal-list' + (N > 7 ? ' many' : '') + '">' + v.final.map(function (x, i) {
         var on = i >= N - shown;
         if (!on) return '<div class="reveal-row hidden-row"><span class="rank">' + (i + 1) + '</span><span class="rname">? ? ?</span></div>';
         return '<div class="reveal-row' + (i === N - shown ? ' pop' : '') + '"><span class="rank">' + x.rank + '</span>' + R.av(x, 's', { bob: false }) +
           '<span class="rname">' + esc(x.name) + '</span><span class="rpts">' + x.score + '</span></div>';
-      }).join('') + '</div><div class="h-line">' + (shown >= N - 1 ? 'And the Dumpling King is…' : 'Drumroll…') + ' ' + R.btn(shown >= N - 1 ? 'Reveal the Dumpling King!' : 'Reveal next', 'next', '', 'gold small') + '</div></div>';
+      }).join('') + '</div><div class="h-line"><span aria-hidden="true">🥁</span> ' + R.btn(shown >= N - 1 ? '👑 Reveal! · 揭晓' : '⏭ Next · 下一个', 'next', '', 'gold small', shown >= N - 1 ? ' aria-label="Reveal the Dumpling King"' : ' aria-label="Reveal next"') + '</div></div>';
   };
 
   H.winner = function (v, R) {
@@ -372,13 +409,13 @@
       if (!x) return '<div class="pod ' + cls + '"></div>';
       return '<div class="pod ' + cls + '">' + R.av(x, 'm', { crown: x.rank === 1 }) + '<div class="pname">' + esc(x.name) + '</div><div class="pblock"><span class="place">' + x.rank + '</span><span class="ppts">' + x.score + ' pts</span></div></div>';
     }
-    return '<div class="winner-host center-col" data-confetti="1"><div class="win-avs">' + kings.map(function (x) { return R.av(x, kings.length === 1 ? 'xl' : 'l', { crown: true, label: true }); }).join('') + '</div>' +
-      (kings.length > 1 ? '<div class="h-kicker">It\'s a tie!</div>' : '') +
+    return '<div class="winner-host center-col" data-confetti="1"><div class="win-avs">' + kings.map(function (x) { return R.av(x, kings.length === 1 ? 'xl' : 'l', { crown: true, label: true }); }).join('') + R.mascot('crowned', 'mascot sm win-mascot') + '</div>' +
+      (kings.length > 1 ? '<div class="h-kicker">🤝 Tie! · <span lang="zh-Hans">平手</span></div>' : '') +
       '<div class="winner-name">' + kings.map(function (x) { return esc(x.name); }).join(' & ') + '</div>' +
       '<div class="winner-title">Dumpling King <span lang="zh-Hans">饺子王</span> <span class="py">jiǎozi wáng</span></div>' +
-      '<div class="h-big">' + top + ' points</div>' +
+      '<div class="h-big" aria-label="' + top + ' points"><span aria-hidden="true">🏆</span> ' + top + '</div>' +
       '<div class="podium">' + pod(f[1], 'p2') + pod(f[0], 'p1') + pod(f[2], 'p3') + '</div>' +
-      R.btn('Lantern wall · 许愿灯', 'next', '', 'gold small') + '</div>';
+      R.btn('🏮 Lantern wall · 许愿灯', 'next', '', 'gold small') + '</div>';
   };
 
   H.wall = function (v, R) {
@@ -388,24 +425,24 @@
       return '<div class="lantern-w float" style="left:calc((100% - 160px) * ' + f.toFixed(3) + ');animation-duration:' + (16 + (i % 3) * 3) + 's;animation-delay:' + (i * 16 / Math.max(1, list.length)).toFixed(2) + 's">' +
         '<div class="cap"></div><div class="lbody">' + esc(w) + '</div><div class="tassel"></div></div>';
     }).join('');
-    return '<div class="wall-host"><div class="h-title">Lantern wall · 许愿灯</div><div class="h-line muted">' + (v.wishes && v.wishes.length ? v.wishes.length + ' wishes for 2027. No names.' : 'No wishes this time, here\'s one from the dumpling.') + '</div>' +
-      '<div class="sky">' + floats + '</div><div class="row center">' + R.btn('Play again · 再来一局', 'again', '', 'gold') + R.btn('New lobby', 'lobby', '', '') + R.btn('End', 'end', '', 'ghost') + '</div></div>';
+    return '<div class="wall-host"><div class="h-title"><span aria-hidden="true">🏮</span> Lantern wall · <span lang="zh-Hans">许愿灯</span></div>' + (v.wishes && v.wishes.length ? '<div class="h-line muted" aria-label="' + v.wishes.length + ' wishes for 2027">🏮 × ' + v.wishes.length + '</div>' : '') +
+      '<div class="sky">' + floats + '</div><div class="row center">' + R.btn('🔁 Play again · 再来一局', 'again', '', 'gold') + R.btn('🏠 New lobby · 新房间', 'lobby', '', '') + R.btn('⏹ End · 结束', 'end', '', 'ghost') + '</div></div>';
   };
 
   H.ended = function () {
     return '<div class="center-col ended">' + (PD.mascot ? PD.mascot('celebrate', 'mascot') : '') + '<div class="h-title">Thanks for playing! 新年快乐！</div>' +
-      '<div class="h-line">The room is closed. Names and photos were only on your phones for tonight.</div>' +
-      '<button type="button" class="btn primary" data-local="newroom" data-v="1">Open a new room</button></div>';
+      PDR.cue('🔒', 'Room closed', '房间已关', 'h-line') +
+      '<button type="button" class="btn primary" data-local="newroom" data-v="1">🏠 New room · 新房间</button></div>';
   };
 
   H.pause = function (v, R) {
     var p = v.pause;
     if (!p) return '';
     var body = p.reason === 'leader'
-      ? '<div class="pz-t">Waiting for ' + esc(p.name) + '\'s phone… <span lang="zh-Hans">等' + esc(p.name) + '的手机</span></div><div class="pz-s">Timers are paused. ' + esc(p.name) + ': open the game page again.</div>' +
-        (p.choices ? '<div class="row center">' + R.btn('Wait', 'lwait', '', 'ghost') + R.btn('Skip this turn', 'lskip', '', 'gold') + R.btn('Lead later', 'llater', '', '') + '</div>' : '')
-      : '<div class="pz-t">Need ' + v.minP + ' players · 需要' + v.minP + '个人</div><div class="pz-s">Paused until enough phones are back.</div><div class="row center">' + R.btn('End the night', 'endnight', '', 'ghost') + '</div>';
-    return '<div class="pause-banner" role="status">' + body + '</div>';
+      ? (v.leader ? '<div class="pz-av">' + R.av(v.leader.id, 'm', { bob: false }) + '</div>' : '') + '<div class="pz-t"><span aria-hidden="true">⏳</span> Waiting for ' + esc(p.name) + ' · <span lang="zh-Hans">等' + esc(p.name) + '的手机</span></div><div class="pz-s" aria-label="Timers are paused">⏸ Paused · <span lang="zh-Hans">暂停</span></div>' +
+        (p.choices ? '<div class="row center">' + R.btn('⏳ Wait · 等', 'lwait', '', 'ghost') + R.btn('⏭ Skip turn · 跳过', 'lskip', '', 'gold') + R.btn('🔁 Lead later · 稍后', 'llater', '', '') + '</div>' : '')
+      : '<div class="pz-t"><span aria-hidden="true">👥</span> Need ' + v.minP + ' players · <span lang="zh-Hans">需要' + v.minP + '个人</span></div><div class="pz-s">⏸ Paused · <span lang="zh-Hans">暂停</span></div><div class="row center">' + R.btn('⏹ End the night · 结束', 'endnight', '', 'ghost') + '</div>';
+    return '<div class="pause-banner" role="status">' + R.mascot('sleepy', 'mascot xs') + body + '</div>';
   };
 
   H.menu = function (v, R) {
@@ -450,7 +487,7 @@
       case 'ended': main = H.ended(v, R); break;
       default: main = '';
     }
-    var over = H.pause(v, R) + (v.welcome ? '<div class="welcome-banner pop">Welcome, ' + v.welcome.map(esc).join(' & ') + '! 欢迎！</div>' : '') +
+    var over = H.pause(v, R) + (v.welcome ? '<div class="welcome-banner pop">👋 ' + v.welcome.map(esc).join(' & ') + ' · <span lang="zh-Hans">欢迎！</span></div>' : '') +
       (R.ui.menu ? H.menu(v, R) : '');
     return { header: v.phase === 'ended' ? '' : H.header(v, R), main: main, over: over };
   };
@@ -462,9 +499,9 @@
 
   P.top = function (v, R) {
     var me = v.me;
-    return '<div class="ph-top">' + R.av({ id: me.id, name: me.name, outfit: me.outfit, acc: me.acc }, 's', { bob: false }) +
+    return '<div class="ph-top">' + R.av({ id: me.id, name: me.name, outfit: me.outfit, acc: me.acc, style: me.style, fig: me.fig }, 's', { bob: false }) +
       '<div class="ph-me"><div class="ph-name">' + esc(me.name) + (me.vip ? ' <span class="badge vip">VIP</span>' : '') + '</div>' +
-      '<div class="ph-sub">' + (v.turns && !me.watcher && !me.pending ? me.score + ' pts' + (me.rank ? ' · #' + me.rank : '') + ' · ' : '') + 'Room ' + esc(v.code) + '</div></div>' +
+      '<div class="ph-sub">' + (v.turns && !me.watcher && !me.pending ? '<span aria-label="' + me.score + ' points">🏆 ' + me.score + '</span>' + (me.rank ? ' · #' + me.rank : '') + ' · ' : '') + '<span aria-label="Room ' + esc(v.code) + '">🔑 ' + esc(v.code) + '</span></div></div>' +
       (me.vip ? '<button type="button" class="btn small ghost ph-menu-btn" data-local="menu" data-v="1">VIP ⚙</button>' : '') + '</div>';
   };
 
@@ -472,29 +509,29 @@
     var me = v.me;
     var ps = v.players.filter(function (p) { return !p.watcher; });
     var connected = ps.filter(function (p) { return p.connected; }).length;
-    var h = '<div class="ph-center">' + R.av({ id: me.id, name: me.name, outfit: me.outfit, acc: me.acc }, 'l') +
-      '<div class="ph-big">You\'re in! 👋</div><div class="ph-task">Look at the big screen. · 看大屏幕</div></div>' +
-      '<div class="row">' + R.local('Change my look · 换造型', 'edit', '1', 'ghost') + R.local('Change my name · 改名字', 'rename', R.ui.rename ? '' : '1', 'ghost') + '</div>';
+    var h = '<div class="ph-center">' + R.av({ id: me.id, name: me.name, outfit: me.outfit, acc: me.acc, style: me.style, fig: me.fig }, 'l') +
+      '<div class="ph-big">You\'re in! 👋</div>' + PDR.cue('👀', 'Look up', '看大屏幕', 'ph-task') + '</div>' +
+      '<div class="row">' + R.local('👗 My look · 造型', 'edit', '1', 'ghost', ' aria-label="Change my look"') + R.local('✏️ Name · 名字', 'rename', R.ui.rename ? '' : '1', 'ghost', ' aria-label="Change my name"') + '</div>';
     if (R.ui.rename) {
-      h += '<form class="card rename-form" data-rename="1"><label class="lbl" for="rename-in">Your name · 你的名字</label>' +
+      h += '<form class="card rename-form" data-rename="1"><label class="lbl" for="rename-in">✍️ Your name · 名字</label>' +
         '<input id="rename-in" name="v" data-keep="rename" maxlength="12" value="' + esc(me.name) + '" autocomplete="off" aria-label="Your name">' +
         '<div class="form-msg" role="status">' + esc(R.ui.msg || '') + '</div>' +
-        '<div class="row">' + R.local('Cancel', 'rename', '', 'ghost') + '<button type="submit" class="btn gold">Save · 保存</button></div></form>';
+        '<div class="row">' + R.local('✕ Cancel · 取消', 'rename', '', 'ghost') + '<button type="submit" class="btn gold">✓ Save · 保存</button></div></form>';
     } else if (R.ui.msg) h += '<div class="form-msg err" role="alert">' + esc(R.ui.msg) + '</div>';
     if (me.vip) {
-      h += '<div class="card vip-card"><div class="vip-h">You\'re the VIP · 房主</div>' +
-        '<div class="muted">You start the game when everyone is in. ' + connected + ' here.</div>' +
-        R.btn('Everybody\'s in! 开始', 'start', '', 'primary wide', connected < v.minP ? ' disabled' : '') +
-        (connected < v.minP ? '<div class="muted center">Need ' + v.minP + ' players to start.</div>' : '') +
-        '<div class="menu-sec">Turn order · 顺序</div><div class="menu-players">' + ps.map(function (p, i) {
+      h += '<div class="card vip-card"><div class="vip-h">⭐ You\'re the VIP · <span lang="zh-Hans">房主</span></div>' +
+        '<div class="muted" aria-label="' + connected + ' here">👥 ' + connected + '</div>' +
+        R.btn('▶ Everybody\'s in! · 开始', 'start', '', 'primary wide', connected < v.minP ? ' disabled' : '') +
+        (connected < v.minP ? '<div class="muted center">👥 Need ' + v.minP + ' · <span lang="zh-Hans">至少' + v.minP + '人</span></div>' : '') +
+        '<div class="menu-sec">🔢 Order · 顺序</div><div class="menu-players">' + ps.map(function (p, i) {
           return '<div class="mp">' + R.av(p, 's', { bob: false }) + '<span class="mp-n">' + esc(p.name) + '</span>' +
             R.btn('↑', 'move', p.id + ':up', 'mini', i === 0 ? ' disabled' : '') + R.btn('↓', 'move', p.id + ':down', 'mini', i === ps.length - 1 ? ' disabled' : '') +
             (p.id !== me.id ? R.btn('×', 'remove', p.id, 'mini danger', ' aria-label="Remove ' + esc(p.name) + '"') : '') + '</div>';
         }).join('') + '</div>' +
-        '<div class="menu-sec">How long? · 玩多久</div><div class="chips">' + R.btn('1 lap', 'set', 'laps:1', v.settings.laps === 1 ? 'chip on' : 'chip') + R.btn('2 laps', 'set', 'laps:2', v.settings.laps === 2 ? 'chip on' : 'chip') + '</div>' +
+        '<div class="menu-sec">🔁 Laps · 几轮</div><div class="chips">' + R.btn('1 lap', 'set', 'laps:1', v.settings.laps === 1 ? 'chip on' : 'chip') + R.btn('2 laps', 'set', 'laps:2', v.settings.laps === 2 ? 'chip on' : 'chip') + '</div>' +
         '</div>';
     } else {
-      h += '<div class="card"><b>Waiting for the VIP to start.</b><div class="muted">How it works: each person leads one 2-minute game, points add up, reflection halfway, lantern wishes at the end, then we crown the Dumpling King.</div></div>';
+      h += '<div class="card">' + PDR.cue('⏳', 'VIP starts soon', '等房主开始') + '</div>';
     }
     return h;
   };
@@ -502,70 +539,77 @@
   P.turn = function (v, R) {
     var me = v.me;
     if (!me.leader) {
-      return R.lookUp(esc(R.leaderName()) + ' is picking a game…' + (v.timers.turn ? ' The wheel spins by itself in ' + R.timer(v.timers.turn) : '')) +
-        (me.vip ? R.btn('Spin for ' + esc(R.leaderName()) + ' · 帮忙转', 'spin', '', 'ghost wide') : '');
+      return R.lookUp('🎲 ' + esc(R.leaderName()) + ' is picking a game' + (v.timers.turn ? ' · ⏱️ ' + R.timer(v.timers.turn) : '')) +
+        (me.vip ? R.btn('🎲 Spin for ' + esc(R.leaderName()) + ' · 帮忙转', 'spin', '', 'ghost wide') : '');
     }
     var ui = R.ui;
     if (!ui.choosing) {
-      return '<div class="ph-center"><div class="ph-big">It\'s your turn! 轮到你了</div><div class="ph-task">Spin for a surprise, or pick a game yourself.</div>' +
-        (v.timers.turn ? '<div class="muted">Auto-spin in ' + R.timer(v.timers.turn) + '</div>' : '') + '</div>' +
-        '<div class="stack">' + R.btn('Spin 随机 🎲', 'spin', '', 'primary wide tall') + R.local('Choose a game 选游戏', 'choosing', '1', 'gold wide tall', ' data-browse="1"') + '</div>';
+      return '<div class="ph-center">' + R.mascot('excited', 'mascot sm') + '<div class="ph-big">It\'s your turn! · <span lang="zh-Hans">轮到你了</span></div>' +
+        (v.timers.turn ? '<div class="muted" aria-label="Auto-spin">⏱️ ' + R.timer(v.timers.turn) + '</div>' : '') + '</div>' +
+        '<div class="stack">' + R.btn('<span class="b-ico" aria-hidden="true">🎲</span> Spin · 随机', 'spin', '', 'primary wide tall') + R.local('<span class="b-ico" aria-hidden="true">👆</span> Choose a game · 选游戏', 'choosing', '1', 'gold wide tall', ' data-browse="1"') + '</div>';
     }
     // Opening this list and tapping a tile send a "browse" act (data-browse), which gives the leader at least
     // another 60 s before the auto-spin. The countdown stays in the sticky foot so it's never a surprise.
     var sel = ui.sel;
-    return '<div class="ph-task">Choose a game · 选游戏</div><div class="game-list">' + (v.choose || []).map(function (g) {
-      return '<button type="button" class="game-item' + (sel === g.id ? ' on' : '') + '" data-local="sel" data-browse="1" data-v="' + esc(g.id) + '" style="border-color:' + esc(g.color) + '">' +
-        '<span class="gi-name">' + esc(g.name.en) + ' <span lang="zh-Hans">' + esc(g.name.zh || '') + '</span></span><span class="gi-blurb">' + esc(fillText(g.blurb.en || '', v.settings)) + '</span>' +
-        (g.blurb.zh ? '<span class="gi-blurb zh" lang="zh-Hans">' + esc(fillText(g.blurb.zh, v.settings)) + '</span>' : '') + '</button>';
+    return PDR.cue('👆', 'Choose a game', '选游戏', 'ph-task') + '<div class="game-list">' + (v.choose || []).map(function (g) {
+      var card = PD.ruleCards && PD.ruleCards[g.id], tag = card && card.tag;
+      var long = fillText(g.blurb.en || '', v.settings) + (g.blurb.zh ? ' · ' + fillText(g.blurb.zh, v.settings) : '');
+      return '<button type="button" class="game-item' + (tag ? ' tile' : '') + (sel === g.id ? ' on' : '') + '" data-local="sel" data-browse="1" data-v="' + esc(g.id) + '" style="border-color:' + esc(g.color) + '"' +
+        ' title="' + esc(long) + '" aria-label="' + esc(g.name.en + ' ' + (g.name.zh || '') + ': ' + long) + '">' +
+        (tag ? '<span class="gi-ico" aria-hidden="true">' + PDR.gameIcon(g.id) + '</span>' : '') +
+        '<span class="gi-name">' + esc(g.name.en) + ' <span lang="zh-Hans">' + esc(g.name.zh || '') + '</span></span>' +
+        (tag ? '<span class="gi-blurb">' + esc(tag.en) + ' · <span lang="zh-Hans">' + esc(tag.zh) + '</span></span>'
+          : '<span class="gi-blurb">' + esc(fillText(g.blurb.en || '', v.settings)) + '</span>' + (g.blurb.zh ? '<span class="gi-blurb zh" lang="zh-Hans">' + esc(fillText(g.blurb.zh, v.settings)) + '</span>' : '')) + '</button>';
     }).join('') + '</div><div class="sticky-foot">' +
-      (v.timers.turn ? '<div class="sf-timer muted center">Auto-spin in ' + R.timer(v.timers.turn) + ' · 自动转</div>' : '') +
+      (v.timers.turn ? '<div class="sf-timer muted center" aria-label="Auto-spin">⏱️ ' + R.timer(v.timers.turn) + ' · 自动转</div>' : '') +
       '<div class="row">' + R.local('← Back', 'choosing', '', 'ghost') +
-      R.btn('Play ▶', 'choose', sel || '', 'primary', sel ? '' : ' disabled') + '</div></div>';
+      R.btn('▶ Play · 开始', 'choose', sel || '', 'primary', sel ? '' : ' disabled') + '</div></div>';
   };
 
   P.rules = function (v, R) {
     var meta = v.rules.game, rr = rulesFor(meta.id, v.settings), me = v.me;
     var role = me.leader ? rr.role.leader : rr.role.others;
     var h = '<div class="ph-game-name" style="border-color:' + esc(meta.color) + '">' + bi(meta.name, 'm') + '</div>';
+    var pics = PDR.picCard(meta.id);
     if (me.leader) {
-      h += '<div class="ph-task">You\'re the leader! 你是主持人</div><div class="card">' + R.ruleList(ruleLines(rr.short), true) + '</div>' +
-        R.btn('I\'m ready · 准备好了', 'ready', '', 'primary wide tall');
+      h += PDR.cue('👑', 'You lead!', '你主持', 'ph-task') +
+        (pics ? '<div class="card">' + pics + PDR.more(R.ruleList(ruleLines(rr.short), true)) + '</div>' : '<div class="card">' + R.ruleList(ruleLines(rr.short), true) + '</div>') +
+        R.btn('✅ I\'m ready · 准备好了', 'ready', '', 'primary wide tall');
     } else {
-      h += (role ? '<div class="card role"><div class="r-en">' + esc(role.en) + '</div><div class="r-zh" lang="zh-Hans">' + esc(role.zh) + '</div></div>' : '') +
-        R.lookUp('Rules are on the big screen');
-      if (me.vip) h += R.btn('Start now · 开始', 'startnow', '', 'ghost wide');
+      var roleHtml = role ? '<div class="card role"><div class="r-en">' + esc(role.en) + '</div><div class="r-zh" lang="zh-Hans">' + esc(role.zh) + '</div></div>' : '';
+      h += (pics ? '<div class="card">' + pics + PDR.more(roleHtml) + '</div>' + R.lookUp('') : roleHtml + R.lookUp(''));
+      if (me.vip) h += R.btn('▶ Start now · 开始', 'startnow', '', 'ghost wide');
     }
     return h;
   };
 
   P.results = function (v, R) {
     var me = v.me, canNext = me.vip || (v.lastResult && v.lastResult.leader === me.id);
-    var h = '<div class="ph-result ' + (v.myPts ? 'good' : '') + '"><div class="ph-big">' + (v.myPts ? '+' + v.myPts + ' for you!' : 'No points this turn') + '</div>' +
+    var h = '<div class="ph-result ' + (v.myPts ? 'good' : '') + '"><div class="ph-big" aria-label="' + (v.myPts ? '+' + v.myPts + ' for you!' : 'No points this turn') + '">' + (v.myPts ? '+' + v.myPts + ' 🎉' : '0 🤷') + '</div>' +
       '<div class="muted">' + esc(v.lastResult ? v.lastResult.title : '') + '</div></div>' + R.lookUp('');
-    if (me.vip || canNext) h += R.btn('See the scores · 看分数', 'next', '', 'gold wide');
+    if (me.vip || canNext) h += R.btn('🏆 Scores · 看分数', 'next', '', 'gold wide');
     return h;
   };
 
   P.board = function (v, R) {
     var me = v.me;
-    var nx = v.next ? (v.next.kind === 'turn' ? 'Next: ' + esc(v.next.name) + (v.next.name === me.name ? ' (you!)' : '') : v.next.kind === 'reflect' ? 'Next: New Year reflection' : 'Next: lantern wishes') : '';
-    return '<div class="ph-center"><div class="ph-big">' + me.score + ' points</div><div class="ph-task">You\'re #' + (me.rank || '–') + ' · 第' + (me.rank || '–') + '名</div>' +
-      '<div class="muted">' + nx + '</div></div>' + (me.vip || (v.lastResult && v.lastResult.leader === me.id) ? R.btn('Continue · 继续', 'next', '', 'primary wide') : '');
+    var nx = v.next ? (v.next.kind === 'turn' ? '<span aria-label="Next">➡️</span> ' + nextAv(v.next, v) + esc(v.next.name) + (v.next.name === me.name ? ' (you!)' : '') : nextLabel(v.next, v)) : '';
+    return '<div class="ph-center"><div class="ph-big" aria-label="' + me.score + ' points"><span aria-hidden="true">🏆</span> ' + me.score + '</div><div class="ph-task">#' + (me.rank || '–') + ' · <span lang="zh-Hans">第' + (me.rank || '–') + '名</span></div>' +
+      '<div class="muted">' + nx + '</div></div>' + (me.vip || (v.lastResult && v.lastResult.leader === me.id) ? R.btn('▶ Continue · 继续', 'next', '', 'primary wide') : '');
   };
 
   P.reflect = function (v, R) {
     var me = v.me, r = v.reflect;
     var h = '<div class="card prompt-card">' + R.lantern() + bi(r.prompt, 'm') + '</div>' +
-      '<div class="ph-task">Share your answer out loud, then tap:</div>' +
-      R.btn(r.mine ? 'I shared ✓ · 我分享了' : 'I shared · 我分享了', 'shared', r.mine ? 'off' : 'on', (r.mine ? 'jade' : 'ghost') + ' wide tall', ' aria-pressed="' + (r.mine ? 'true' : 'false') + '"') +
-      (v.timers.reflect ? '<div class="muted center">Moves on in ' + R.timer(v.timers.reflect) + '</div>' : '');
+      PDR.cue('🗣️', 'Share out loud', '说出来', 'ph-task') +
+      R.btn(r.mine ? '✋ I shared ✓ · 我分享了' : '✋ I shared · 我分享了', 'shared', r.mine ? 'off' : 'on', (r.mine ? 'jade' : 'ghost') + ' wide tall', ' aria-pressed="' + (r.mine ? 'true' : 'false') + '"') +
+      (v.timers.reflect ? '<div class="muted center"><span aria-hidden="true">⏱️</span> ' + R.timer(v.timers.reflect) + '</div>' : '');
     if (me.vip) {
-      h += '<div class="card vip-card"><div class="vip-h">VIP: tick anyone who shared</div><div class="chips">' +
+      h += '<div class="card vip-card"><div class="vip-h">⭐ Who shared? · <span lang="zh-Hans">谁分享了</span></div><div class="chips">' +
         v.players.filter(function (p) { return !p.watcher && !p.pending; }).map(function (p) {
           var on = r.shared && r.shared.indexOf(p.id) >= 0;
-          return R.btn(esc(p.name) + (on ? ' ✓' : ''), 'vshare', p.id, on ? 'chip on' : 'chip');
-        }).join('') + '</div>' + R.btn('Done · +1 each who shared', 'reflectdone', '', 'jade wide') + '</div>';
+          return R.btn(R.av(p, 26, { bob: false }) + ' ' + esc(p.name) + (on ? ' ✓' : ''), 'vshare', p.id, on ? 'chip on has-av' : 'chip has-av');
+        }).join('') + '</div>' + R.btn('✅ Done · 完成', 'reflectdone', '', 'jade wide', ' aria-label="Done: +1 each who shared"') + '</div>';
     }
     return h;
   };
@@ -574,38 +618,38 @@
     var me = v.me, w = v.wish;
     var h;
     if (w.done) {
-      h = '<div class="ph-center">' + R.lantern() + '<div class="ph-big">' + (w.done === 'wish' ? 'Your lantern is lit ✓' : 'Skipped') + '</div>' +
-        '<div class="muted">' + w.lit + ' of ' + w.total + ' lanterns lit. Look up! 👀</div></div>';
+      h = '<div class="ph-center">' + R.lantern() + '<div class="ph-big">' + (w.done === 'wish' ? '🏮 Lit ✓ · <span lang="zh-Hans">点亮了</span>' : '⏭ Skipped · <span lang="zh-Hans">跳过</span>') + '</div>' +
+        '<div class="muted" aria-label="' + w.lit + ' of ' + w.total + ' lanterns lit. Look up!">' + w.lit + ' / ' + w.total + ' 🏮 · 👀</div></div>';
     } else {
-      h = '<div class="ph-task">Make a lantern wish · 许个新年愿望</div><div class="muted">One secret wish for 2027. No names are shown on the big screen.</div>' +
+      h = PDR.cue('🏮', 'Make a wish', '许个愿', 'ph-task') + '<div class="muted" aria-label="One secret wish for 2027. No names are shown.">🤫 No names · <span lang="zh-Hans">不显示名字</span></div>' +
         '<form class="wish-form" data-form="wish"><textarea name="v" data-keep="wish" maxlength="80" rows="4" placeholder="In 2027 I wish…" aria-label="Your wish for 2027"></textarea>' +
         '<div class="count-small"><span data-count-for="wish">0</span> / 80</div><div class="form-msg" role="status">' + esc(R.ui.msg || '') + '</div>' +
-        '<div class="row"><button type="button" class="btn ghost" data-act="wish" data-v="">Skip</button><button type="submit" class="btn gold">Hang my lantern 🏮</button></div></form>';
+        '<div class="row"><button type="button" class="btn ghost" data-act="wish" data-v="">⏭ Skip · 跳过</button><button type="submit" class="btn gold" aria-label="Hang my lantern">🏮 Hang it · 挂上</button></div></form>';
     }
-    if (me.vip) h += R.btn('Float them now', 'floatnow', '', 'ghost wide');
+    if (me.vip) h += R.btn('🎈 Float now · 放飞', 'floatnow', '', 'ghost wide');
     return h;
   };
 
   P.reveal = function (v, R) {
     var m = v.mine;
     if (!m) return R.lookUp('');
-    return R.lookUp(m.revealed ? 'You finished <b>#' + m.rank + '</b> with ' + m.score + ' points' : 'Final scores, from last place up…') +
-      (v.me.vip ? R.btn('Reveal next', 'next', '', 'gold wide') : '');
+    return R.lookUp(m.revealed ? '<b>#' + m.rank + '</b> · 🏆 ' + m.score : '🥁') +
+      (v.me.vip ? R.btn('⏭ Reveal next · 下一个', 'next', '', 'gold wide') : '');
   };
 
   P.winner = function (v, R) {
     var m = v.mine, me = v.me;
     var h = m && m.king
-      ? '<div class="ph-center king">' + R.av({ id: me.id, name: me.name, outfit: me.outfit, acc: me.acc }, 'l', { crown: true }) + '<div class="ph-big">You\'re the Dumpling King! 饺子王！</div><div class="muted">' + m.score + ' points</div></div>'
-      : '<div class="ph-center"><div class="ph-big">' + (m ? '#' + m.rank + ' · ' + m.score + ' points' : 'Look up!') + '</div>' + R.lookUp('') + '</div>';
-    if (me.vip) h += R.btn('Lantern wall · 许愿灯', 'next', '', 'gold wide');
+      ? '<div class="ph-center king">' + R.av({ id: me.id, name: me.name, outfit: me.outfit, acc: me.acc, style: me.style, fig: me.fig }, 'l', { crown: true }) + '<div class="ph-big">👑 You\'re the Dumpling King! · <span lang="zh-Hans">饺子王！</span></div><div class="muted">🏆 ' + m.score + '</div>' + R.mascot('crowned', 'mascot sm') + '</div>'
+      : '<div class="ph-center">' + (m ? '<div class="ph-big" aria-label="Number ' + m.rank + ', ' + m.score + ' points">#' + m.rank + ' · 🏆 ' + m.score + '</div>' : '') + R.lookUp('') + '</div>';
+    if (me.vip) h += R.btn('🏮 Lantern wall · 许愿灯', 'next', '', 'gold wide');
     return h;
   };
 
   P.wall = function (v, R) {
-    if (!v.me.vip) return R.lookUp('Lantern wall! Waiting for the VIP: play again or finish.');
-    return R.lookUp('The lanterns are floating!') + '<div class="stack">' + R.btn('Play again (same players) · 再来一局', 'again', '', 'gold wide tall') +
-      R.btn('New lobby', 'lobby', '', 'wide') + R.btn('End the night', 'end', '', 'ghost wide') + '</div>';
+    if (!v.me.vip) return R.lookUp('🏮');
+    return R.lookUp('') + '<div class="stack">' + R.btn('🔁 Play again · 再来一局', 'again', '', 'gold wide tall', ' aria-label="Play again with the same players"') +
+      R.btn('🏠 New lobby · 新房间', 'lobby', '', 'wide') + R.btn('⏹ End the night · 结束', 'end', '', 'ghost wide') + '</div>';
   };
 
   P.pause = function (v, R) {
@@ -613,10 +657,10 @@
     if (!p) return '';
     if (p.reason === 'leader') {
       if (v.me.leader) return '';
-      return '<div class="pause-banner">Waiting for ' + esc(p.name) + '\'s phone… <span lang="zh-Hans">等一下</span>' +
-        (v.me.vip && p.choices ? '<div class="row">' + R.btn('Wait', 'lwait', '', 'ghost small') + R.btn('Skip turn', 'lskip', '', 'gold small') + R.btn('Lead later', 'llater', '', 'small') + '</div>' : '') + '</div>';
+      return '<div class="pause-banner">' + R.mascot('sleepy', 'mascot xs') + (v.leader ? R.av(v.leader.id, 28, { bob: false }) + ' ' : '') + '⏳ Waiting for ' + esc(p.name) + ' · <span lang="zh-Hans">等一下</span>' +
+        (v.me.vip && p.choices ? '<div class="row">' + R.btn('⏳ Wait · 等', 'lwait', '', 'ghost small') + R.btn('⏭ Skip turn · 跳过', 'lskip', '', 'gold small') + R.btn('🔁 Later · 稍后', 'llater', '', 'small', ' aria-label="Lead later"') + '</div>' : '') + '</div>';
     }
-    return '<div class="pause-banner">Need ' + v.minP + ' players. Paused.' + (v.me.vip ? '<div class="row">' + R.btn('End the night', 'endnight', '', 'ghost small') + '</div>' : '') + '</div>';
+    return '<div class="pause-banner">' + R.mascot('sleepy', 'mascot xs') + '⏸ Need ' + v.minP + ' players · <span lang="zh-Hans">需要' + v.minP + '人</span>' + (v.me.vip ? '<div class="row">' + R.btn('⏹ End the night · 结束', 'endnight', '', 'ghost small') + '</div>' : '') + '</div>';
   };
 
   P.menu = function (v, R) {
@@ -638,20 +682,20 @@
   PDR.phoneScreen = function (v, R) {
     var me = v.me;
     var body;
-    if (me.watcher && v.phase !== 'ended') body = '<div class="ph-center"><div class="ph-big">You\'re watching · 观众</div><div class="muted">The room is full or locked, so you\'re in the audience tonight.</div></div>' + R.lookUp('');
-    else if (me.pending && v.phase !== 'lobby') body = '<div class="ph-center">' + R.av({ id: me.id, name: me.name, outfit: me.outfit, acc: me.acc }, 'l') + '<div class="ph-big">You\'re in!</div><div class="ph-task">You\'ll join at the next turn. 下一轮加入</div></div>' + R.lookUp('');
+    if (me.watcher && v.phase !== 'ended') body = '<div class="ph-center"><div class="ph-big" aria-label="You\'re watching: the room is full or locked">👀 You\'re watching · <span lang="zh-Hans">观众</span></div></div>' + R.lookUp('');
+    else if (me.pending && v.phase !== 'lobby') body = '<div class="ph-center">' + R.av({ id: me.id, name: me.name, outfit: me.outfit, acc: me.acc, style: me.style, fig: me.fig }, 'l') + '<div class="ph-big">You\'re in!</div>' + PDR.cue('⏭', 'Join next turn', '下一轮加入', 'ph-task') + '</div>' + R.lookUp('');
     else {
       switch (v.phase) {
         case 'lobby': body = P.lobby(v, R); break;
-        case 'intro': body = R.lookUp('Here\'s how tonight works') + (me.vip ? R.btn('Skip intro', 'skipintro', '', 'ghost wide') : ''); break;
+        case 'intro': body = R.lookUp('') + (me.vip ? R.btn('⏭ Skip intro · 跳过', 'skipintro', '', 'ghost wide') : ''); break;
         case 'turn': body = P.turn(v, R); break;
-        case 'spin': body = R.lookUp('Spinning the wheel…'); break;
+        case 'spin': body = R.lookUp('🎲'); break;
         case 'rules': body = v.rules ? P.rules(v, R) : R.lookUp(''); break;
         case 'game':
           if (v.game && v.game.inGame && v.game.view) {
             var def = PDR.getGame(v.game.meta.id);
             try { body = v.game.view.error ? R.lookUp('') : def.renderPhone(v.game.view, R); } catch (e) { body = R.lookUp(''); }
-          } else body = R.lookUp(me.sitting ? 'You\'re sitting out this one.' : '');
+          } else body = R.lookUp(me.sitting ? '🪑 Sitting out · <span lang="zh-Hans">暂停</span>' : '');
           break;
         case 'results': body = P.results(v, R); break;
         case 'board': body = P.board(v, R); break;

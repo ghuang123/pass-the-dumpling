@@ -12,7 +12,7 @@
   var code = '', conn = null, store = {}, view = null, offset = 0, ui = {};
   var screen = 'connecting', who = null, started = false, msg = '', pendingJoin = false, joinedOnce = false;
   var lastErr = '', retry = 0, retryTimer = null, lastMsgAt = 0, lastBuzz = '', lastPhase = '';
-  var wake = null, form = { name: '', outfit: '', acc: '' }, lastTap = {};
+  var wake = null, form = { name: '', outfit: '', acc: '', style: '', fig: '' }, lastTap = {};
 
   function loadStore() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function saveStore() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* private mode: rejoin by name instead */ } }
@@ -62,7 +62,7 @@
         break;
       case 'welcome':
         pendingJoin = false;
-        store = { code: m.code, id: m.id, token: m.token, name: m.name, outfit: m.outfit, acc: m.acc };
+        store = { code: m.code, id: m.id, token: m.token, name: m.name, outfit: m.outfit, acc: m.acc, style: m.style || store.style || '', fig: m.fig || store.fig || '' };
         saveStore();
         joinedOnce = true;
         screen = 'live';
@@ -105,7 +105,7 @@
         render();
         break;
       case 'ended':
-        store = { name: store.name, outfit: store.outfit }; saveStore();
+        store = { name: store.name, outfit: store.outfit, style: store.style, fig: store.fig }; saveStore();
         screen = 'ended';
         render();
         break;
@@ -116,8 +116,9 @@
     var name = PDR.tidyName(form.name || store.name || '');
     if (!name) { msg = 'Type your name first.'; pendingJoin = false; render(); return; }
     if (!PDR.cleanText(name)) { msg = 'Try another word 🙂'; pendingJoin = false; render(); return; }
-    store.name = name; store.outfit = form.outfit || store.outfit || 'red'; store.acc = form.acc || store.acc || 'none'; saveStore();
-    if (conn && conn.open) { send({ t: 'join', name: name, outfit: store.outfit, acc: store.acc }); pendingJoin = false; }
+    store.name = name; store.outfit = form.outfit || store.outfit || 'red'; store.acc = form.acc || store.acc || 'none';
+    store.style = form.style || store.style || ''; store.fig = form.fig || store.fig || ''; saveStore();
+    if (conn && conn.open) { send({ t: 'join', name: name, outfit: store.outfit, acc: store.acc, style: store.style, fig: store.fig }); pendingJoin = false; }
     else { pendingJoin = true; connect(); }
   }
 
@@ -181,26 +182,33 @@
   function joinScreen() {
     var outfit = form.outfit || store.outfit || 'red';
     var name = form.name != null && form.name !== '' ? form.name : (store.name || '');
-    var me = { id: 'me', name: name || '?', outfit: outfit, acc: form.acc || store.acc || 'none' };
+    var me = { id: 'me', name: name || '?', outfit: outfit, acc: form.acc || store.acc || 'none', style: form.style || store.style || '', fig: form.fig || store.fig || '' };
     var rejoin = (who || []).filter(Boolean);
     return '<div class="join">' +
-      '<div class="join-head">' + PD.mascot('excited', 'mascot sm') + '<div><div class="title">Join the game</div><div class="muted" lang="zh-Hans">加入游戏 · jiārù yóuxì</div></div></div>' +
-      (rejoin.length ? '<div class="card rejoin"><div class="rj-h">Are you one of these? · 你是其中一位吗？</div><div class="muted">Tap your name to get your seat and points back.</div><div class="choice-grid">' +
+      '<div class="join-head">' + PD.mascot('happy', 'mascot sm') + '<div><div class="title">Join the game</div><div class="muted" lang="zh-Hans">加入游戏 · jiārù yóuxì</div></div></div>' +
+      (rejoin.length ? '<div class="card rejoin"><div class="rj-h">👋 Are you one of these? · 你是其中一位吗？</div><div class="muted" aria-label="Tap your name to get your seat and points back.">👆 Tap your name · <span lang="zh-Hans">点你的名字</span></div><div class="choice-grid">' +
         rejoin.map(function (p) { return '<button type="button" class="choice" data-claim="' + esc(p.id) + '">' + (PD.avatarHTML ? PD.avatarHTML(p, 's', { bob: false }) : '') + '<span class="choice-n">' + esc(p.name) + '</span></button>'; }).join('') +
-        '</div><div class="muted center">Not you? Join with a new name below.</div></div>' : '') +
+        '</div><div class="muted center">⬇️ New name · <span lang="zh-Hans">新名字</span></div></div>' : '') +
       '<form class="join-form" data-joinform="1">' +
-      '<label class="lbl" for="jcode">Room code · 房间号</label>' +
+      '<label class="lbl" for="jcode">🔑 Room code · 房间号</label>' +
       '<input id="jcode" class="code-in" data-keep="code" value="' + esc(code) + '" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" inputmode="text" aria-label="Room code">' +
-      '<label class="lbl" for="jname">Your name · 名字</label>' +
-      '<input id="jname" class="name-in" data-keep="name" value="' + esc(name) + '" maxlength="12" autocomplete="nickname" enterkeyhint="go" placeholder="Name or nickname" aria-label="Your name">' +
+      '<label class="lbl" for="jname">✍️ Your name · 名字</label>' +
+      '<input id="jname" class="name-in" data-keep="name" value="' + esc(name) + '" maxlength="12" autocomplete="nickname" enterkeyhint="go" placeholder="Name · 名字" aria-label="Your name">' +
       '<div class="join-av"><div class="join-prev">' + (PD.avatarHTML ? PD.avatarHTML(me, 'm') : '') + '</div><div class="stack">' +
-      '<div class="lbl">Outfit color · 衣服颜色</div>' + swatches(outfit) +
-      '<button type="button" class="btn ghost small" data-selfie="1">📷 Add a selfie (optional)</button></div></div>' +
-      '<div class="muted small-note">Your photo stays on your phone and is only sent to the big screen for tonight.</div>' +
+      (PD.avatar && PD.avatar.pickerHTML ? PD.avatar.pickerHTML(me, { compact: true }) : '<div class="lbl">👗 Outfit · 衣服</div>' + swatches(outfit)) +
+      '<button type="button" class="btn ghost small" data-selfie="1" aria-label="Add a selfie (optional)">🤳 Selfie? · 自拍</button></div></div>' +
+      '<div class="muted small-note" aria-label="Your photo stays on your phone and is only sent to the big screen for tonight.">🔒 Tonight only · 只用今晚</div>' +
       (msg ? '<div class="form-msg err" role="alert">' + esc(msg) + '</div>' : '') +
-      (started ? '<div class="muted">The game already started: you\'ll join at the next turn (or watch if the room is full).</div>' : '') +
-      '<button type="submit" class="btn primary wide tall">Join · 加入</button>' +
+      (started ? '<div class="muted" aria-label="The game already started: you\'ll join at the next turn, or watch if the room is full.">⏭ Join next turn · 下一轮加入</div>' : '') +
+      '<button type="submit" class="btn primary wide tall">▶ Join · 加入</button>' +
       '</form></div>';
+  }
+
+  // which game's background: the rules card and play screens use that game's art
+  function themeGame(v) {
+    if (v.phase === 'rules' && v.rules && v.rules.game) return v.rules.game.id;
+    if (v.phase === 'game' && v.game && v.game.meta) return v.game.meta.id;
+    return '';
   }
 
   function render() {
@@ -217,22 +225,26 @@
         var o2 = PDR.phoneScreen(view, R2);
         top = o2.top; body = '<div class="dim">' + o2.body + '</div>';
       }
-      over = '<div class="lost-banner" role="status"><div class="spinner" aria-hidden="true"></div><div><b>Waiting for the host screen…</b> <span lang="zh-Hans">等大屏幕</span><div class="muted">Room ' + esc(code) + '. Reconnecting by itself.</div></div>' +
-        '<button type="button" class="btn small" data-retry="1">Try now</button></div>';
+      over = '<div class="lost-banner" role="status">' + PD.mascot('sleepy', 'mascot xs') + '<div class="spinner" aria-hidden="true"></div><div><b>📺 Waiting for the big screen…</b> <span lang="zh-Hans">等大屏幕</span><div class="muted" aria-label="Room ' + esc(code) + '. Reconnecting by itself.">🔑 ' + esc(code) + ' · 📶…</div></div>' +
+        '<button type="button" class="btn small" data-retry="1">🔁 Try now · 重试</button></div>';
     } else if (screen === 'noroom') {
-      body = '<div class="ph-center">' + PD.mascot('happy', 'mascot sm') + '<div class="ph-big">No room ' + esc(code) + '</div><div class="ph-task">Check the code on the big screen. · 请核对大屏幕上的房间号</div></div>' +
-        '<form class="join-form" data-codeform="1"><input class="code-in" data-keep="code" value="' + esc(code) + '" maxlength="4" autocapitalize="characters" aria-label="Room code"><button type="submit" class="btn primary wide">Try again</button></form>';
+      body = '<div class="ph-center">' + PD.mascot('happy', 'mascot sm') + '<div class="ph-big">🤔 No room ' + esc(code) + '</div><div class="ph-task">📺 Check the code · <span lang="zh-Hans">核对房间号</span></div></div>' +
+        '<form class="join-form" data-codeform="1"><input class="code-in" data-keep="code" value="' + esc(code) + '" maxlength="4" autocapitalize="characters" aria-label="Room code"><button type="submit" class="btn primary wide">🔁 Try again · 重试</button></form>';
     } else if (screen === 'nolib') {
-      body = '<div class="ph-center"><div class="ph-big">Can\'t connect</div><div class="ph-task">The connection library didn\'t load. Check your internet, then reload.</div><button type="button" class="btn primary wide" data-reload="1">Reload</button></div>';
+      body = '<div class="ph-center"><div class="ph-big">📶 Can\'t connect · <span lang="zh-Hans">连不上</span></div><div class="ph-task" aria-label="The connection library didn\'t load. Check your internet, then reload.">🌐 Check internet · <span lang="zh-Hans">检查网络</span></div><button type="button" class="btn primary wide" data-reload="1">🔁 Reload · 刷新</button></div>';
     } else if (screen === 'replaced') {
-      body = '<div class="ph-center"><div class="ph-big">Opened somewhere else</div><div class="ph-task">Your seat is now on another tab or phone.</div><button type="button" class="btn primary wide" data-retry="1">Use this phone</button></div>';
+      body = '<div class="ph-center"><div class="ph-big">📱 Opened somewhere else · <span lang="zh-Hans">在别处打开了</span></div><button type="button" class="btn primary wide" data-retry="1">👆 Use this phone · 用这个手机</button></div>';
     } else if (screen === 'ended') {
-      body = '<div class="ph-center">' + PD.mascot('celebrate', 'mascot') + '<div class="ph-big">Thanks for playing! 新年快乐！</div><div class="muted">The room is closed.</div></div>';
+      body = '<div class="ph-center">' + PD.mascot('celebrate', 'mascot') + '<div class="ph-big">Thanks for playing! 新年快乐！</div><div class="muted">🔒 Room closed · <span lang="zh-Hans">房间已关</span></div></div>';
     } else if (screen === 'join') {
       body = joinScreen();
     } else {
-      body = '<div class="ph-center"><div class="spinner" aria-hidden="true"></div><div class="ph-task">Connecting to room ' + esc(code) + '…</div><div class="muted">Make sure the big screen shows this code.</div></div>' +
+      body = '<div class="ph-center"><div class="spinner" aria-hidden="true"></div><div class="ph-task">📶 Connecting · <span lang="zh-Hans">连接中</span> 🔑 ' + esc(code) + '</div></div>' +
         (who === null ? '' : joinScreen());
+    }
+    if (PD.theme) {
+      if (view && view.me && (screen === 'live' || screen === 'lost')) PD.theme.show(view.phase, themeGame(view));
+      else PD.theme.show(screen === 'ended' ? 'ended' : 'lobby');
     }
     setRegion('top', top);
     setRegion('body', body);
@@ -253,14 +265,57 @@
       var wb = el.closest ? el.closest('[data-warnbox]') : null;
       if (wb) wb.classList.toggle('warn', s <= +wb.getAttribute('data-warnbox'));
     }
+    autoLockDrafts(t);
   }, 200);
+
+  // Typed but never tapped "Lock it in"? Send it just before time runs out, so the words aren't lost.
+  function autoLockDrafts(t) {
+    var forms = document.querySelectorAll('form[data-form]');
+    if (!forms.length) return;
+    var tm = document.querySelector('[data-end]:not([data-frozen]):not([data-count])');
+    if (!tm) return;
+    var left = +tm.getAttribute('data-end') - t;
+    if (left > 1500 || left < -500) return;
+    for (var i = 0; i < forms.length; i++) {
+      var f = forms[i];
+      if (f._autoLocked) continue;
+      var input = f.querySelector('[name="v"]');
+      if (!input || !String(input.value || '').trim()) continue;
+      f._autoLocked = true;
+      submitForm(f);
+    }
+  }
+  function submitForm(f) {
+    try { if (f.requestSubmit) { f.requestSubmit(); return; } } catch (e) { /* fall through */ }
+    onSubmit({ target: f, preventDefault: function () {} });
+  }
+  // Enter (or the keyboard's Done key) locks the answer in. Never while a Chinese IME is still composing.
+  function onKeyDown(ev) {
+    if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing || ev.keyCode === 229) return;
+    var t = ev.target;
+    if (!t || t.tagName !== 'TEXTAREA') return;
+    var f = t.closest ? t.closest('form[data-form]') : null;
+    if (!f) return;
+    ev.preventDefault();
+    submitForm(f);
+  }
 
   // ---------- input ----------
   function onClick(ev) {
     var t = ev.target && ev.target.closest ? ev.target : null;
     if (!t) return;
-    var b = t.closest('[data-act],[data-local],[data-claim],[data-outfit],[data-selfie],[data-retry],[data-reload]');
+    var b = t.closest('[data-act],[data-local],[data-claim],[data-outfit],[data-selfie],[data-retry],[data-reload],[data-pickstyle],[data-pickfig]');
     if (!b || b.disabled) return;
+    if ((b.hasAttribute('data-pickstyle') || b.hasAttribute('data-pickfig')) && PD.avatar && PD.avatar.applyPick) {
+      if (b.closest('.av-ed')) return; // the selfie editor handles its own picker
+      readForm();
+      var ps = b.hasAttribute('data-pickstyle');
+      var pk = PD.avatar.applyPick({ id: 'me', outfit: form.outfit || store.outfit, style: form.style || store.style, fig: form.fig || store.fig },
+        ps ? 'style' : 'fig', b.getAttribute(ps ? 'data-pickstyle' : 'data-pickfig'));
+      form.style = pk.style; form.fig = pk.fig; form.outfit = pk.outfit;
+      render();
+      return;
+    }
     if (b.hasAttribute('data-retry')) { retry = 0; screen = joinedOnce ? 'lost' : 'connecting'; connect(); return; }
     if (b.hasAttribute('data-reload')) { location.reload(); return; }
     if (b.hasAttribute('data-claim')) { send({ t: 'claim', id: b.getAttribute('data-claim') }); return; }
@@ -337,12 +392,14 @@
     var outfit = live && view ? view.me.outfit : (form.outfit || store.outfit || 'red');
     var name = live && view ? view.me.name : (form.name || store.name || '?');
     var acc = live && view ? view.me.acc : (form.acc || store.acc || 'none');
-    PD.avatar.openEditor({ id: 'me', name: name, outfit: outfit, acc: acc }, {
+    var style = live && view ? view.me.style : (form.style || store.style || '');
+    var fig = live && view ? view.me.fig : (form.fig || store.fig || '');
+    PD.avatar.openEditor({ id: 'me', name: name, outfit: outfit, acc: acc, style: style, fig: fig }, {
       onChange: function (meta) {
         if (meta && meta.outfit) {
-          form.outfit = meta.outfit; form.acc = meta.acc || 'none';
-          store.outfit = meta.outfit; store.acc = form.acc; saveStore();
-          if (live) send({ t: 'profile', outfit: meta.outfit, acc: form.acc });
+          form.outfit = meta.outfit; form.acc = meta.acc || 'none'; form.style = meta.style || ''; form.fig = meta.fig || '';
+          store.outfit = meta.outfit; store.acc = form.acc; store.style = form.style; store.fig = form.fig; saveStore();
+          if (live) send({ t: 'profile', outfit: meta.outfit, acc: form.acc, style: form.style, fig: form.fig });
         }
       },
       onClose: function () {
@@ -361,6 +418,7 @@
       store = loadStore();
       form.outfit = store.outfit || OUTFITS[Math.floor(Math.random() * OUTFITS.length)];
       form.acc = store.acc || 'none';
+      form.style = store.style || ''; form.fig = store.fig || '';
       document.body.className = 'phone';
       app = document.getElementById('app');
       app.innerHTML = '<div id="pt"></div><main id="pb"></main><div id="po"></div>';
@@ -368,6 +426,7 @@
       document.addEventListener('click', onClick);
       document.addEventListener('submit', onSubmit);
       document.addEventListener('input', onInput);
+      document.addEventListener('keydown', onKeyDown);
       if (PD.avatar) PD.avatar.load(['me']).then(render, render);
       if (PDR.validCode(code)) { screen = 'connecting'; connect(); }
       else { screen = 'join'; who = []; render(); }

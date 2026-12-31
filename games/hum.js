@@ -416,46 +416,45 @@
       }
       if (v.step === 'era') {
         h += '<div class="hm-hummer">' + R.av(v.hummer, 'l', { bob: true }) + '</div>' +
-          '<div class="hg-big">' + L + ' is picking a music era · 选年代</div><div class="hg-line muted">' + R.timer(v.endAt) + '</div>';
+          R.cue('🎵', L + ' is picking a music era', '选年代', 'hg-big') + '<div class="hg-line muted">' + R.timer(v.endAt) + '</div>';
         return h + '</div>';
       }
       if (v.step === 'summary') {
-        h += '<div class="hg-big">The songs were… · 歌名揭晓</div><ol class="list hm-list">' + v.rows.map(function (r, i) {
+        h += R.cue('🎵', 'The songs were…', '歌名揭晓', 'hg-big') + '<ol class="list hm-list">' + v.rows.map(function (r, i) {
           return '<li class="hm-row ' + r.kind + (i === v.rows.length - 1 && !v.allShown ? ' pop' : '') + '"><div class="hm-song">' + songHTML(r.song, R) + '</div>' +
             '<div class="hm-who">' + whoHTML(r, R) + '</div></li>';
         }).join('') + '</ol>' +
-          (v.allShown ? '<div class="hg-line muted">' + L + ' taps See scores · ' + R.timer(v.endAt) + '</div>' : '<div class="hg-line">Drumroll… ' + (v.n - v.rows.length) + ' to go</div>');
+          (v.allShown ? '<div class="hg-line muted">🏆 ⏱️ ' + R.timer(v.endAt) + '</div>' : '<div class="hg-line" aria-label="Drumroll: ' + (v.n - v.rows.length) + ' to go">🥁 ' + (v.n - v.rows.length) + '</div>');
         return h + '</div>';
       }
       h += '<div class="hm-top"><span class="hm-era">' + R.esc(v.era.name.en) + ' · <span lang="zh-Hans">' + R.esc(v.era.name.zh) + '</span></span>' + dots() + '</div>' +
-        '<div class="hm-songno">Song ' + (v.i + 1) + ' of ' + v.n + ' · 第' + (v.i + 1) + '首</div>';
+        '<div class="hm-songno"><span aria-hidden="true">🎵</span> Song ' + (v.i + 1) + ' of ' + v.n + ' · <span lang="zh-Hans">第' + (v.i + 1) + '首</span></div>';
       if (v.step === 'cover') {
         h += '<div class="hm-hummer">' + R.av(v.hummer, 'xl', { bob: true }) + '</div>' +
-          '<div class="hg-big">' + L + ', get ready to hum!</div>' +
-          '<div class="hg-line">Hum, no words · 只哼不唱 · “la-la” is OK</div>' +
-          '<div class="hg-line muted">Everyone else: shout the title and tap <b>Buzz</b> on your phone. Starts in ' + R.timer(v.endAt) + '</div>';
+          R.cue('🎤', L + ', get ready to hum!', '准备哼歌', 'hg-big') +
+          R.cue('🙊', 'Hum, no words', '只哼不唱', 'hg-line') +
+          '<div class="hg-line muted" aria-label="Everyone else: shout the title and tap Buzz on your phone. Starts in">🔔 Buzz · <span lang="zh-Hans">抢答</span> · ⏱️ ' + R.timer(v.endAt) + '</div>';
       } else if (v.step === 'hum') {
         h += '<div class="hm-play"><div class="hm-hummer">' + R.av(v.hummer, 'xl', { bob: true }) + '</div>' +
           '<div class="hm-timer">' + R.timer(v.endAt, { big: true, tick: true }) + '</div></div>' +
-          '<div class="hg-big">Listen to ' + L + ' and shout the title!</div>' +
-          '<div class="hg-line">Hum, no words · 只哼不唱 · English or Chinese title both count</div>' +
-          (v.hint ? '<div class="hm-hint pop">Hint! ' + L + ' may say the singer\'s name now · 现在可以说歌手名字</div>' : '') +
+          R.cue('👂', 'Shout the title!', '大声说出歌名', 'hg-big') +
+          R.cue('🙊', 'Hum, no words', '只哼不唱', 'hg-line') +
+          (v.hint ? '<div class="hm-hint pop">💡 ' + L + ' may say the singer · <span lang="zh-Hans">可以说歌手名字</span></div>' : '') +
           buzzRow();
       } else if (v.step === 'who') {
-        h += '<div class="hm-hummer">' + R.av(v.hummer, 'l') + '</div><div class="hg-big">Got it? ' + L + ' is picking who said it first…</div>' +
-          '<div class="hg-line muted">谁先说的？ Buzz order:</div>' + buzzRow();
+        h += '<div class="hm-hummer">' + R.av(v.hummer, 'l') + '</div>' + R.cue('🙋', 'Who said it first?', '谁先说的？', 'hg-big') + buzzRow();
       } else if (v.step === 'singer' && v.res) {
         h += '<div class="hm-win pop">' + R.av(v.res.by, 'xl', { bob: true }) + '<div class="hg-big">🎉 ' + R.esc(R.name(v.res.by)) + ' got it! +' + v.res.pts + '</div></div>' +
-          '<div class="hg-line">Did they name the singer too? ' + L + ' decides · 也说出了歌手吗？</div>';
+          R.cue('🎤', 'Singer too?', '也说出了歌手吗？', 'hg-line');
       } else if (v.step === 'between' && v.res) {
         var r = v.res;
-        if (r.kind === 'got') h += '<div class="hm-win pop">' + R.av(r.by, 'l', { crown: true }) + '<div class="hg-big">✓ ' + R.esc(R.name(r.by)) + ' named song ' + (v.i + 1) + '! +' + r.pts + '</div>' +
-          '<div class="hg-line">' + (r.hint ? 'With a hint' : r.singer ? 'Title and singer!' : 'Title only') + ' · ' + L + ' +1</div></div>';
-        else if (r.kind === 'skip') h += '<div class="hg-big">Skipped · 跳过</div>';
-        else h += '<div class="hg-big">Time\'s up! Nobody got it · 时间到</div>';
+        if (r.kind === 'got') h += '<div class="hm-win pop">' + R.av(r.by, 'l', { crown: true }) + '<div class="hg-big">✓ ' + R.esc(R.name(r.by)) + ' +' + r.pts + ' 🎉</div>' +
+          '<div class="hg-line">' + (r.hint ? '💡 hint' : r.singer ? '🎵 + 🎤 title + singer' : '🎵 title') + ' · 🎤 ' + L + ' +1</div></div>';
+        else if (r.kind === 'skip') h += '<div class="hg-big">⏭ Skipped · <span lang="zh-Hans">跳过</span></div>';
+        else h += '<div class="hg-big" aria-label="Time\'s up! Nobody got it">⏰ Time\'s up! · <span lang="zh-Hans">时间到</span></div>';
         if (v.song) h += '<div class="card hm-reveal pop"><div class="hg-line muted">It was… · 这首歌是</div>' + songHTML(v.song, R) + '</div>';
         h +=
-          '<div class="hg-line">' + (v.last ? 'Next: the big reveal' : 'Next: song ' + (v.i + 2) + ' of ' + v.n) + ' · ' + R.timer(v.endAt) + '</div>';
+          '<div class="hg-line" aria-label="' + (v.last ? 'Next: the big reveal' : 'Next: song ' + (v.i + 2) + ' of ' + v.n) + '">➡️ 🎵 ' + (v.last ? '🥁' : (v.i + 2) + ' / ' + v.n) + ' · ⏱️ ' + R.timer(v.endAt) + '</div>';
       }
       return h + '</div>';
     },
@@ -464,66 +463,66 @@
       var h = '<div class="rg-hum phone-game">';
       var L = R.esc(v.leaderName);
       if (v.step === 'era') {
-        if (v.leader) h += '<div class="ph-task">Pick a music era · 选一个年代</div>' + R.deckGrid(v.eras, 'era') + '<div class="center">' + R.timer(v.endAt) + '</div>';
-        else h += R.lookUp(L + ' is picking a music era');
+        if (v.leader) h += R.cue('🎵', 'Pick a music era', '选一个年代', 'ph-task') + R.deckGrid(v.eras, 'era') + '<div class="center">' + R.timer(v.endAt) + '</div>';
+        else h += R.lookUp('🎵 ' + L + ' is picking a music era');
         return h + '</div>';
       }
       if (v.step === 'summary') {
-        h += '<div class="ph-task">The songs were… · 歌名揭晓</div><ol class="list hm-plist">' + v.rows.map(function (r) {
+        h += R.cue('🎵', 'The songs were…', '歌名揭晓', 'ph-task') + '<ol class="list hm-plist">' + v.rows.map(function (r) {
           return '<li class="hm-row ' + r.kind + '"><div class="hm-song">' + songHTML(r.song, R) + '</div><div class="hm-who">' + whoHTML(r, R) + '</div></li>';
         }).join('') + '</ol>';
-        if (!v.allShown) h += '<div class="muted center">Look up! More coming… 看大屏幕</div>';
-        h += '<div class="ph-result ' + (v.myPts ? 'good' : '') + '"><div class="ph-big">' + (v.myPts ? '+' + v.myPts + ' for you!' : 'No points this time') + '</div></div>';
-        if (v.leader) h += R.gbtn('See scores · 看分数', 'done', '', 'gold wide');
+        if (!v.allShown) h += '<div class="muted center">👀 Look up · <span lang="zh-Hans">看大屏幕</span></div>';
+        h += '<div class="ph-result ' + (v.myPts ? 'good' : '') + '">' + R.ptsBig(v.myPts) + '</div>';
+        if (v.leader) h += R.gbtn('🏆 See scores · 看分数', 'done', '', 'gold wide');
         return h + '</div>';
       }
-      var head = '<div class="hm-ph-top"><span class="hm-n">Song ' + (v.i + 1) + ' of ' + v.n + '</span>' + (v.endAt && v.step === 'hum' ? R.timer(v.endAt, { tick: v.leader }) : '') + '</div>';
+      var head = '<div class="hm-ph-top"><span class="hm-n" aria-label="Song ' + (v.i + 1) + ' of ' + v.n + '">🎵 ' + (v.i + 1) + ' / ' + v.n + '</span>' + (v.endAt && v.step === 'hum' ? R.timer(v.endAt, { tick: v.leader }) : '') + '</div>';
       if (v.leader) {
         h += head;
         var card = '<div class="card hm-card">' + songHTML(v.song, R, true) + '</div>';
         if (v.step === 'cover') {
-          h += '<div class="ph-task center">Only you see this 🤫 · 只有你能看</div>' + card +
-            '<div class="center muted">Hum it, no words. “La-la” is OK. Starts by itself in ' + R.timer(v.endAt) + '</div>' +
-            R.gbtn('Start humming ▶ 开始', 'start', '', 'primary wide tall') +
-            (v.canSwap ? R.gbtn('🔄 Don\'t know it? Swap song 换一首', 'swap', '', 'ghost wide') : '');
+          h += R.mascot('shh', 'mascot xs') + R.cue('🙈', 'Only you see this', '只有你能看', 'ph-task center') + card +
+            '<div class="center muted" aria-label="Hum it, no words. Starts by itself in">🙊 Hum, no words · <span lang="zh-Hans">只哼不唱</span> · ⏱️ ' + R.timer(v.endAt) + '</div>' +
+            R.gbtn('🎤 Start humming · 开始', 'start', '', 'primary wide tall') +
+            (v.canSwap ? R.gbtn('🔄 Swap song · 换一首', 'swap', '', 'ghost wide', ' aria-label="Don\'t know it? Swap song"') : '');
         } else if (v.step === 'hum') {
-          h += card + '<div class="hm-rule">Hum it! No words · 只哼不唱</div>' +
-            (v.hint ? '<div class="hm-phint">Hint on: you may say the singer\'s name · 可以说歌手名字</div>' : '') +
-            '<div class="hm-btns">' + R.gbtn('Got it! 猜对了', 'got', '', 'jade wide tall hm-got') +
-            '<div class="row">' + R.gbtn('Hint 提示', 'hint', '', 'gold', v.hint ? ' disabled' : '') + R.gbtn('Skip 跳过', 'skip', '', 'ghost') + '</div>' +
-            (v.canSwap ? R.gbtn('🔄 Swap song 换一首', 'swap', '', 'ghost wide') : '') + '</div>';
+          h += card + '<div class="hm-rule">🙊 Hum it! · <span lang="zh-Hans">只哼不唱</span></div>' +
+            (v.hint ? '<div class="hm-phint">💡 You may say the singer · <span lang="zh-Hans">可以说歌手名字</span></div>' : '') +
+            '<div class="hm-btns">' + R.gbtn('✅ Got it! · 猜对了', 'got', '', 'jade wide tall hm-got') +
+            '<div class="row">' + R.gbtn('💡 Hint · 提示', 'hint', '', 'gold', v.hint ? ' disabled' : '') + R.gbtn('⏭ Skip · 跳过', 'skip', '', 'ghost') + '</div>' +
+            (v.canSwap ? R.gbtn('🔄 Swap song · 换一首', 'swap', '', 'ghost wide') : '') + '</div>';
         } else if (v.step === 'who') {
-          h += '<div class="ph-task">Who said it first? · 谁先说的？</div>' +
-            (v.buzzers.length ? '<div class="muted">Buzzed, in order:</div>' + pickGrid(v.buzzers, R, true) : '<div class="muted">Nobody buzzed. Pick who said it:</div>') +
-            (v.rest.length ? (v.buzzers.length ? '<div class="muted">Didn\'t buzz:</div>' : '') + pickGrid(v.rest, R, false) : '') +
+          h += R.cue('🙋', 'Who said it first?', '谁先说的？', 'ph-task') +
+            (v.buzzers.length ? '<div class="muted" aria-label="Buzzed, in order">🔔 1, 2, 3…</div>' + pickGrid(v.buzzers, R, true) : '<div class="muted" aria-label="Nobody buzzed. Pick who said it">🔕 No buzz · <span lang="zh-Hans">没人抢答</span></div>') +
+            (v.rest.length ? (v.buzzers.length ? '<div class="muted" aria-label="Didn\'t buzz">🔕</div>' : '') + pickGrid(v.rest, R, false) : '') +
             '<div class="choice-grid">' + '<button type="button" class="choice none" data-act="g:who" data-v="none"><span class="choice-n">' +
             (v.resume ? 'Nobody, keep humming · 没有人，继续' : 'Nobody · 没有人') + '</span></button></div>' +
             '<div class="center">' + R.timer(v.endAt) + '</div>';
         } else if (v.step === 'singer' && v.res) {
           h += '<div class="ph-task center">🎉 ' + R.esc(R.name(v.res.by)) + ' got it! +' + v.res.pts + '</div>' +
-            '<div class="card center">Did ' + R.esc(R.name(v.res.by)) + ' also name the singer, <b>' + R.esc(artistText(v.song)) + '</b>?<br><span lang="zh-Hans">也说出了歌手吗？</span></div>' +
-            R.gbtn('Yes, +1 for the singer · 是的 +1', 'singer', 'yes', 'jade wide tall') + R.gbtn('No, just the title · 只说了歌名', 'singer', 'no', 'ghost wide') +
+            '<div class="card center" aria-label="Did ' + R.esc(R.name(v.res.by)) + ' also name the singer?">🎤 Singer too? <b>' + R.esc(artistText(v.song)) + '</b><br><span lang="zh-Hans">也说出了歌手吗？</span></div>' +
+            R.gbtn('✅ Yes +1 · 是的', 'singer', 'yes', 'jade wide tall') + R.gbtn('🎵 Just the title · 只说了歌名', 'singer', 'no', 'ghost wide') +
             (v.canUndo ? R.gbtn('↶ Oops, wrong person · 撤销', 'oops', '', 'ghost wide small') : '');
         } else if (v.step === 'between' && v.res) {
           h += card + '<div class="ph-result ' + (v.res.kind === 'got' ? 'good' : '') + '"><div class="ph-big">' + resText(v.res, R) + '</div></div>' +
-            R.gbtn(v.last ? 'Reveal the songs ▶ 揭晓' : 'Next song ▶ 下一首', 'next', '', 'primary wide tall') +
+            R.gbtn(v.last ? '🎵 Reveal · 揭晓' : '⏭ Next song · 下一首', 'next', '', 'primary wide tall') +
             (v.canUndo ? R.gbtn(v.res.kind === 'skip' ? '↶ Oops, keep humming · 撤销' : '↶ Oops, undo · 撤销', 'oops', '', 'ghost wide') : '') +
-            (v.canLate ? R.gbtn('Someone got it at the buzzer · 最后一秒猜对了', 'late', '', 'ghost wide') : '') +
-            '<div class="center muted">Next in ' + R.timer(v.endAt) + '</div>';
+            (v.canLate ? R.gbtn('⏰ Got it at the buzzer · 最后一秒猜对了', 'late', '', 'ghost wide', ' aria-label="Someone got it at the buzzer"') : '') +
+            '<div class="center muted"><span aria-label="Next in">⏭ ⏱️</span> ' + R.timer(v.endAt) + '</div>';
         }
         return h + '</div>';
       }
       // everyone else
       h += head;
       if (v.step === 'cover') {
-        h += R.lookUp('Listen to ' + L + ' and shout the title! · 听' + L + '哼歌，大声说出歌名');
+        h += R.lookUp('👂 Listen to ' + L + ' · <span lang="zh-Hans">听' + L + '哼歌</span>');
       } else if (v.step === 'hum') {
-        h += '<div class="ph-task center">Listen to ' + L + ' and shout the title!</div><div class="center muted" lang="zh-Hans">听哼歌，大声说出歌名！中英文都算</div>' +
-          (v.hint ? '<div class="hm-phint">Hint: ' + L + ' may say the singer\'s name now</div>' : '') +
-          (v.myBuzz ? R.locked('Buzzed ✓ · 已抢答', 'You were #' + v.myBuzz + '. Keep shouting!') :
-            R.gbtn('Buzz! I know it · 我知道！', 'buzz', '', 'primary wide hm-buzzbtn'));
+        h += R.cue('👂', 'Listen to ' + L + '!', '听哼歌，说歌名', 'ph-task center') +
+          (v.hint ? '<div class="hm-phint">💡 ' + L + ' may say the singer</div>' : '') +
+          (v.myBuzz ? R.locked('Buzzed ✓ · 已抢答', '#' + v.myBuzz + ' · 🗣️') :
+            R.gbtn('🔔 Buzz! I know it · 我知道！', 'buzz', '', 'primary wide hm-buzzbtn'));
       } else if (v.step === 'who') {
-        h += R.lookUp(L + ' is picking who said it first');
+        h += R.lookUp('🙋 ' + L + ' picks who was first');
       } else if ((v.step === 'singer' || v.step === 'between') && v.res) {
         var mine = v.res.by && v.res.by === R.me();
         h += '<div class="ph-result ' + (mine ? 'good' : '') + '"><div class="ph-big">' + (mine ? 'You got it! +' + v.res.pts + ' 🎉' : resText(v.res, R)) + '</div>' +
