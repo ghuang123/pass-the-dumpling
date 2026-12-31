@@ -17,14 +17,86 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  // ---------- one language at a time: English or 中文 (Simplified Chinese) ----------
+  // PD.lang is 'en' or 'zh'. Every screen shows that one language only (no pinyin). The choice is saved
+  // per device (PD.LANG_KEY) and defaults to 中文 when the browser language starts with "zh".
+  // PD.L(en, zh) picks the side for the current language (falls back to the other side when one is empty),
+  // PD.t({en, zh}) does the same for a data item, PD.withLang(lang, fn) renders with another language.
+  var LANG_KEY = 'ptd-room-lang-v1';
+  var curLang = 'en';
+  var langFns = [];
+  function normLang(l) { return /^zh/i.test(String(l || '')) ? 'zh' : 'en'; }
+  function detectLang() {
+    try { var s = root0().localStorage && root0().localStorage.getItem(LANG_KEY); if (s === 'en' || s === 'zh') return s; } catch (e) { /* private mode */ }
+    try {
+      var nav = root0().navigator;
+      var l = nav ? ((nav.languages && nav.languages[0]) || nav.language || '') : '';
+      return normLang(l);
+    } catch (e) { return 'en'; }
+  }
+  function root0() { return typeof window !== 'undefined' ? window : globalThis; }
+  function markDoc() {
+    try { if (root0().document && root0().document.documentElement) root0().document.documentElement.setAttribute('lang', curLang === 'zh' ? 'zh-Hans' : 'en'); } catch (e) { /* ignore */ }
+  }
+  function L(en, zh) {
+    var hasEn = en != null && en !== '', hasZh = zh != null && zh !== '';
+    if (curLang === 'zh') return hasZh ? zh : (hasEn ? en : '');
+    return hasEn ? en : (hasZh ? zh : '');
+  }
+  function t(item) {
+    if (item == null) return '';
+    if (typeof item !== 'object') return String(item);
+    return L(item.en, item.zh);
+  }
+  Object.defineProperty(PD, 'lang', { get: function () { return curLang; }, configurable: true });
+  PD.LANG_KEY = LANG_KEY;
+  PD.L = L;
+  PD.t = t;
+  PD.isZh = function () { return curLang === 'zh'; };
+  PD.setLang = function (l, o) {
+    l = normLang(l);
+    var changed = l !== curLang;
+    curLang = l;
+    if (!(o && o.save === false)) { try { if (root0().localStorage) root0().localStorage.setItem(LANG_KEY, l); } catch (e) { /* ignore */ } }
+    markDoc();
+    if (changed && !(o && o.quiet)) langFns.slice().forEach(function (fn) { try { fn(l); } catch (e) { /* ignore */ } });
+    return l;
+  };
+  PD.onLang = function (fn) { if (typeof fn === 'function') langFns.push(fn); };
+  PD.withLang = function (l, fn) {
+    var keep = curLang;
+    curLang = l ? normLang(l) : keep;
+    try { return fn(); } finally { curLang = keep; }
+  };
+  // Small "EN | 中文" pill. A click anywhere on [data-lang] switches (one capturing listener below).
+  PD.langPill = function (cls) {
+    return '<div class="lang-pill' + (cls ? ' ' + cls : '') + '" role="group" aria-label="' + L('Language', '语言') + '">' +
+      '<button type="button" data-lang="en" lang="en" aria-pressed="' + (curLang === 'en') + '"' + (curLang === 'en' ? ' class="on"' : '') + '>EN</button>' +
+      '<button type="button" data-lang="zh" lang="zh-Hans" aria-pressed="' + (curLang === 'zh') + '"' + (curLang === 'zh' ? ' class="on"' : '') + '>中文</button></div>';
+  };
+  curLang = detectLang();
+  markDoc();
+  try {
+    if (root0().document && root0().document.addEventListener) {
+      root0().document.addEventListener('click', function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest('[data-lang]') : null;
+        if (!b || b.tagName !== 'BUTTON') return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        PD.setLang(b.getAttribute('data-lang'));
+      }, true);
+    }
+  } catch (e) { /* ignore */ }
+
+  // One-language block for a data item ({en, zh, py}); pinyin is never shown.
   function bi(item, size) {
     item = item || {};
     if (typeof item === 'string') item = { en: item };
     var sz = size || 'm';
+    var zh = curLang === 'zh' && item.zh;
+    var txt = t(item);
     return '<div class="bi bi-' + esc(sz) + '">' +
-      '<div class="en">' + esc(item.en || '') + '</div>' +
-      (item.zh ? '<div class="zh" lang="zh-Hans">' + esc(item.zh) + '</div>' : '') +
-      (item.py ? '<div class="py">' + esc(item.py) + '</div>' : '') +
+      '<div class="en"' + (zh || (!item.en && item.zh) ? ' lang="zh-Hans"' : '') + '>' + esc(txt) + '</div>' +
       '</div>';
   }
 
@@ -81,20 +153,20 @@
 
   // Dumpling mascot: hand-painted watercolor poses (art/mascot-<pose>.png, Jade Garden kit).
   // mood: 'happy' | 'excited' | 'thinking' | 'shh' | 'sleepy' | 'cheering' | 'crowned' ('celebrate' = 'cheering').
-  // Decoration only; bilingual alt text. Sizes come from the class (mascot, mascot sm, mascot xs), never the file.
+  // Decoration only; alt text in this screen's language. Sizes come from the class (mascot, mascot sm, mascot xs), never the file.
   var MASCOT = {
-    happy: 'Happy dumpling mascot · 开心的饺子',
-    excited: 'Excited dumpling mascot · 兴奋的饺子',
-    thinking: 'Thinking dumpling mascot · 思考中的饺子',
-    shh: 'Dumpling mascot saying shh, keep it secret · 嘘，保密的饺子',
-    sleepy: 'Sleepy dumpling mascot · 困了的饺子',
-    cheering: 'Cheering dumpling mascot · 欢呼的饺子',
-    crowned: 'Dumpling mascot wearing a crown · 戴皇冠的饺子王'
+    happy: { en: 'Happy dumpling mascot', zh: '开心的饺子' },
+    excited: { en: 'Excited dumpling mascot', zh: '兴奋的饺子' },
+    thinking: { en: 'Thinking dumpling mascot', zh: '思考中的饺子' },
+    shh: { en: 'Dumpling mascot saying shh, keep it secret', zh: '嘘，保密的饺子' },
+    sleepy: { en: 'Sleepy dumpling mascot', zh: '困了的饺子' },
+    cheering: { en: 'Cheering dumpling mascot', zh: '欢呼的饺子' },
+    crowned: { en: 'Dumpling mascot wearing a crown', zh: '戴皇冠的饺子王' }
   };
   function mascot(mood, cls) {
     if (mood === 'celebrate') mood = 'cheering';
     if (!MASCOT[mood]) mood = 'happy';
-    return '<img class="' + esc(cls || 'mascot') + ' m-' + mood + '" src="art/mascot-' + mood + '.png" alt="' + MASCOT[mood] + '" draggable="false" decoding="async">';
+    return '<img class="' + esc(cls || 'mascot') + ' m-' + mood + '" src="art/mascot-' + mood + '.png" alt="' + esc(PD.t(MASCOT[mood])) + '" draggable="false" decoding="async">';
   }
   PD.mascot = mascot;
   PD.MASCOT_POSES = Object.keys(MASCOT);

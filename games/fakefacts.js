@@ -179,21 +179,25 @@
     g.finished = true;
     var a = g.item.answer, lines = [];
     var truth = g.rev ? g.rev[g.rev.length - 1] : { who: [] };
-    lines.push({ text: 'Real answer: ' + a.en + (a.zh ? ' (' + a.zh + ')' : ''), pts: truth.who.length ? '+2 ' + truth.who.map(api.name).join(', ') : 'Nobody found it' });
+    lines.push({ text: { en: 'Real answer: ' + a.en, zh: '真答案：' + (a.zh || a.en) }, pts: truth.who.length ? '+2 ' + truth.who.map(api.name).join(', ') : { en: 'Nobody found it', zh: '没人找到' } });
     (g.rev || []).forEach(function (r) {
       if (r.kind === 'nobody') {
         r.items.forEach(function (it) {
-          lines.push({ text: (it.kind === 'fake' ? names(api, it.authors) + '\u2019s fake' : 'The game\u2019s fake') + ' \u201c' + g.options[it.opt].text + '\u201d fooled nobody' });
+          var q = ' \u201c' + g.options[it.opt].text + '\u201d';
+          lines.push({ text: it.kind === 'fake' ? { en: names(api, it.authors) + '\u2019s fake' + q + ' fooled nobody', zh: names(api, it.authors) + '的假答案' + q + '没骗到人' }
+            : { en: 'The game\u2019s fake' + q + ' fooled nobody', zh: '游戏的假答案' + q + '没骗到人' } });
         });
       } else if (r.kind === 'fake') {
-        lines.push({ text: names(api, r.authors) + '\u2019s fake \u201c' + g.options[r.opt].text + '\u201d fooled ' + r.who.map(api.name).join(', '),
+        var q2 = ' \u201c' + g.options[r.opt].text + '\u201d';
+        lines.push({ text: { en: names(api, r.authors) + '\u2019s fake' + q2 + ' fooled ' + r.who.map(api.name).join(', '), zh: names(api, r.authors) + '的假答案' + q2 + '骗到了' + r.who.map(api.name).join('、') },
           pts: r.authors.map(function (id) { return '+' + r.who.length + ' ' + api.name(id); }).join(', ') });
       } else if (r.kind === 'decoy') {
-        lines.push({ text: 'The game\u2019s fake \u201c' + g.options[r.opt].text + '\u201d fooled ' + r.who.map(api.name).join(', '), pts: 'no points' });
+        var q3 = ' \u201c' + g.options[r.opt].text + '\u201d';
+        lines.push({ text: { en: 'The game\u2019s fake' + q3 + ' fooled ' + r.who.map(api.name).join(', '), zh: '游戏的假答案' + q3 + '骗到了' + r.who.map(api.name).join('、') }, pts: { en: 'no points', zh: '不算分' } });
       }
     });
-    if (!g.rev) lines.push({ text: 'No fakes came in this time.' });
-    var t = truth.who.length ? 'The real answer: ' + a.en + '!' : 'Nobody found it! 😮';
+    if (!g.rev) lines.push({ text: { en: 'No fakes came in this time.', zh: '这次没人写假答案。' } });
+    var t = truth.who.length ? { en: 'The real answer: ' + a.en + '!', zh: '真答案：' + (a.zh || a.en) + '！' } : { en: 'Nobody found it! 😮', zh: '没人找到！😮' };
     api.finish({ title: t, lines: lines });
   }
 
@@ -367,7 +371,7 @@
       function who(ids) { return ids.map(function (id) { return R.esc(R.name(id)); }).join(' & '); }
       function avs(ids, size) { return '<span class="ff-avs">' + ids.map(function (id) { return R.av(id, size || 's'); }).join('') + '</span>'; }
       function ticks(label) {
-        return '<div class="hg-count">' + label + ': <b>' + v.done.length + '</b> / ' + v.active.length + '</div>' +
+        return '<div class="hg-count">' + label + PD.L(': ', '：') + '<b>' + v.done.length + '</b> / ' + v.active.length + '</div>' +
           '<div class="av-row">' + v.expected.map(function (id) {
             var done = v.done.indexOf(id) >= 0;
             return '<div class="av-tick' + (done ? ' done' : '') + (v.active.indexOf(id) < 0 ? ' off' : '') + '">' + R.av(id, 'm') +
@@ -377,35 +381,35 @@
       var big = v.step === 'fact' || v.step === 'write';
       h += '<div class="hg-prompt card ff-fact">' + R.bi(v.fact, big ? 'xl' : 'l') + '</div>';
       if (v.step === 'fact') {
-        h += R.cue('📢', R.esc(R.leaderName()) + ' reads it out loud', '大声读出来', 'hg-line') +
-          '<div class="hg-line muted" aria-label="Everyone writes a fake answer for the blank. Writing opens in">✍️ 🤫 ⏱️ ' + R.timer(v.endAt) + '</div>';
+        h += R.cue('📢', R.esc(R.leaderName()) + ' reads it out loud', R.esc(R.leaderName()) + '大声读出来', 'hg-line') +
+          '<div class="hg-line muted" aria-label="' + PD.L('Everyone writes a fake answer for the blank. Writing opens in', '每人给空白处写一个假答案，马上开始写') + '">✍️ 🤫 ⏱️ ' + R.timer(v.endAt) + '</div>';
       } else if (v.step === 'write') {
-        h += '<div class="hg-row"><div class="hg-big"><span aria-hidden="true">✍️</span> Write a fake 🤫 · <span lang="zh-Hans">写假答案</span></div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
-          ticks('Fakes in');
+        h += ('<div class="hg-row"><div class="hg-big"><span aria-hidden="true">✍️</span> ' + PD.L('Write a fake 🤫', '写假答案') + '</div>') + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
+          ticks(PD.L('Fakes in', '已写'));
       } else if (v.step === 'pick') {
-        h += '<div class="hg-row"><div class="hg-big"><span aria-hidden="true">🔍</span> Find the real one · <span lang="zh-Hans">哪个是真的？</span></div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
+        h += ('<div class="hg-row"><div class="hg-big"><span aria-hidden="true">🔍</span> ' + PD.L('Find the real one', '哪个是真的？') + '</div>') + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
           '<div class="ff-opts-host">' + v.options.map(function (t) { return '<div class="ff-opt-host">' + R.esc(t) + '</div>'; }).join('') + '</div>' +
-          ticks('Picks in');
+          ticks(PD.L('Picks in', '已选'));
       } else {
         h += '<div class="ff-rows">' + v.rows.map(function (r, i) {
           var pop = v.step === 'reveal' && i === v.rows.length - 1 ? ' pop' : '';
           if (r.kind === 'nobody') {
-            return '<div class="ff-row none' + pop + '"><div class="ff-lbl">Fooled nobody · 没骗到人</div><div class="ff-nob">' + r.items.map(function (it) {
-              return '<span class="ff-nob-i">\u201c' + R.esc(it.text) + '\u201d <small>' + (it.kind === 'fake' ? avs(it.authors) + who(it.authors) : '🥟 the game') + '</small></span>';
+            return '<div class="ff-row none' + pop + ('"><div class="ff-lbl">' + PD.L('Fooled nobody', '没骗到人') + '</div><div class="ff-nob">') + r.items.map(function (it) {
+              return '<span class="ff-nob-i">\u201c' + R.esc(it.text) + '\u201d <small>' + (it.kind === 'fake' ? avs(it.authors) + who(it.authors) : '🥟 ' + PD.L('the game', '游戏')) + '</small></span>';
             }).join('') + '</div></div>';
           }
           if (r.kind === 'truth') {
-            return '<div class="ff-row real' + pop + '"><div class="ff-tag">✓ THE REAL ANSWER · 真答案</div>' + R.bi(r.answer, 'l') +
-              '<div class="ff-pts">' + (r.who.length ? avs(r.who) + ' +2 each: ' + who(r.who) : (v.anyPicks ? '😮 Nobody found it! · <span lang="zh-Hans">没人猜对！</span>' : '⏰ No picks · <span lang="zh-Hans">没人来得及选</span>')) + '</div></div>';
+            return '<div class="ff-row real' + pop + ('"><div class="ff-tag">✓ ' + PD.L('THE REAL ANSWER', '真答案') + '</div>') + R.bi(r.answer, 'l') +
+              '<div class="ff-pts">' + (r.who.length ? avs(r.who) + PD.L(' +2 each: ', ' 各+2：') + who(r.who) : (v.anyPicks ? ('😮 ' + PD.L('Nobody found it!', '没人猜对！')) : ('⏰ ' + PD.L('No picks', '没人来得及选')))) + '</div></div>';
           }
           var game = r.kind === 'decoy';
-          return '<div class="ff-row fake' + pop + '"><div class="ff-by">' + (game ? '🥟 The game\u2019s fake · 游戏的假答案' : avs(r.authors, 'm') + '<b>' + who(r.authors) + '</b>\u2019s fake') + '</div>' +
+          return '<div class="ff-row fake' + pop + '"><div class="ff-by">' + (game ? ('🥟 ' + PD.L('The game\u2019s fake', '游戏的假答案')) : avs(r.authors, 'm') + '<b>' + who(r.authors) + '</b>' + PD.L('\u2019s fake', '的假答案')) + '</div>' +
             '<div class="ff-fake">\u201c' + R.esc(r.text) + '\u201d</div>' +
-            '<div class="ff-fooled">fooled ' + avs(r.who) + ' ' + who(r.who) + '</div>' +
-            '<div class="ff-pts">' + (game ? '0 · <span lang="zh-Hans">不算分</span>' : r.authors.map(function (id) { return '+' + r.who.length + ' ' + R.esc(R.name(id)); }).join(' · ')) + '</div></div>';
+            '<div class="ff-fooled">' + PD.L('fooled ', '骗到了 ') + avs(r.who) + ' ' + who(r.who) + '</div>' +
+            '<div class="ff-pts">' + (game ? PD.L('0 · no points', '0 · 不算分') : r.authors.map(function (id) { return '+' + r.who.length + ' ' + R.esc(R.name(id)); }).join(' · ')) + '</div></div>';
         }).join('') + '</div>';
-        if (v.step === 'reveal') h += '<div class="hg-drum">' + (v.left === 1 ? '🥁 The real one… · <span lang="zh-Hans">真答案是…</span>' : '🥁 😈 Who fooled whom? · <span lang="zh-Hans">谁骗了谁</span>') + '</div>';
-        if (v.step === 'points') h += R.ptsChips(v.points) + '<div class="hg-line muted"><span aria-label="Next in">⏭ ⏱️</span> ' + R.timer(v.endAt) + '</div>';
+        if (v.step === 'reveal') h += '<div class="hg-drum">' + (v.left === 1 ? ('🥁 ' + PD.L('The real one…', '真答案是…')) : ('🥁 😈 ' + PD.L('Who fooled whom?', '谁骗了谁'))) + '</div>';
+        if (v.step === 'points') h += R.ptsChips(v.points) + '<div class="hg-line muted"><span aria-label="' + PD.L('Next in', '马上继续') + '">⏭ ⏱️</span> ' + R.timer(v.endAt) + '</div>';
       }
       return h + '</div>';
     },
@@ -415,22 +419,22 @@
       var fact = '<div class="card ph-prompt ff-fact">' + R.bi(v.fact, 'm') + '</div>';
       if (v.step === 'fact') {
         h += fact;
-        if (v.leader) h += R.cue('📢', 'Read it out', '大声读', 'ph-task') + R.gbtn('✍️ Start writing · 开始写', 'begin', '', 'primary wide');
+        if (v.leader) h += R.cue('📢', 'Read it out', '大声读', 'ph-task') + R.gbtn(('✍️ ' + PD.L('Start writing', '开始写')), 'begin', '', 'primary wide');
         else h += R.lookUp('📢 ' + R.esc(v.leaderName) + ' · ✍️ 🤫');
       } else if (v.step === 'write') {
         h += fact;
         if (v.need === 'write') {
           h += R.mascot('shh', 'mascot xs') + R.cue('✍️', 'Write a fake 🤫', '写假答案', 'ph-task');
-          if (v.warned) h += '<div class="ff-warn" role="status" aria-label="That\u2019s the real answer! No points for that. Write a different, fake one.">⚠️ That\u2019s the real answer! Write a fake · <span lang="zh-Hans">那是真答案！换一个假的</span></div>';
+          if (v.warned) h += ('<div class="ff-warn" role="status" aria-label="' + PD.L('That\u2019s the real answer! No points for that. Write a different, fake one.', '那是真答案！写它不得分。换一个假的。') + '">⚠️ ' + PD.L('That\u2019s the real answer! Write a fake', '那是真答案！换一个假的') + '</div>');
           var key = 'ff' + v.warned;
-          h += '<form class="wish-form ff-form" data-form="g:write"><textarea name="v" data-keep="' + key + '" maxlength="' + MAX_LEN + '" rows="2" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Type in English or 中文" aria-label="Your fake answer"></textarea>' +
+          h += '<form class="wish-form ff-form" data-form="g:write"><textarea name="v" data-keep="' + key + '" maxlength="' + MAX_LEN + '" rows="2" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="' + PD.L('Type in English or Chinese', '中文或英文都可以') + '" aria-label="' + PD.L('Your fake answer', '你的假答案') + '"></textarea>' +
             '<div class="count-small"><span data-count-for="' + key + '">0</span> / ' + MAX_LEN + '</div>' +
-            '<div class="form-msg" role="status">' + (v.rude ? 'Try another word 🙂' : R.esc(R.ui.msg || '')) + '</div>' +
-            '<button type="submit" class="btn gold wide">🔒 Lock it in · 提交</button></form>';
-          if (v.canLie) h += R.gbtn('🎲 Lie for me · 帮我编', 'lie', '', 'ghost wide');
+            '<div class="form-msg" role="status">' + (v.rude ? PD.L('Try another word 🙂', '换个词吧 🙂') : R.esc(R.ui.msg || '')) + '</div>' +
+            ('<button type="submit" class="btn gold wide">🔒 ' + PD.L('Lock it in', '提交') + '</button></form>');
+          if (v.canLie) h += R.gbtn(('🎲 ' + PD.L('Lie for me', '帮我编')), 'lie', '', 'ghost wide');
         } else {
-          h += R.locked('Fake locked in ✓ · 已提交', '😈 \u201c' + R.esc(v.myFake.en) + (v.myFake.zh && v.myFake.zh !== v.myFake.en ? ' · ' + R.esc(v.myFake.zh) : '') + '\u201d' + (v.lied ? ' 🎲' : '')) +
-            '<div class="muted center">' + (v.waiting ? '⏳ ' + v.waiting : '✅ All in!') + '</div>';
+          h += R.locked(PD.L('Fake locked in ✓', '已提交'), '😈 \u201c' + R.esc(PD.t(v.myFake)) + '\u201d' + (v.lied ? ' 🎲' : '')) +
+            '<div class="muted center">' + (v.waiting ? '⏳ ' + v.waiting : '✅ ' + PD.L('All in!', '都好了！')) + '</div>';
         }
         h += '<div class="center">' + R.timer(v.endAt) + '</div>';
       } else if (v.step === 'pick') {
@@ -439,24 +443,24 @@
           h += R.cue('🔍', 'Find the real one', '哪个是真的？', 'ph-task') + '<div class="ff-opts">' + v.options.map(function (t, i) {
             var mine = i === v.mine;
             return '<button type="button" class="choice ff-opt' + (mine ? ' mine' : '') + '" data-act="g:pick" data-v="' + i + '"' + (mine ? ' disabled' : '') + '>' +
-              '<span class="choice-n">' + R.esc(t) + (mine ? ' <small>(yours)</small>' : '') + '</span></button>';
+              '<span class="choice-n">' + R.esc(t) + (mine ? ' <small>' + PD.L('(yours)', '（你的）') + '</small>' : '') + '</span></button>';
           }).join('') + '</div>';
         } else {
-          h += R.locked('Pick locked ✓ · 已选好', '🔍 \u201c' + R.esc(v.options[v.myPick]) + '\u201d') +
-            '<div class="muted center">' + (v.waiting ? '⏳ ' + v.waiting : '✅ All in!') + '</div>';
+          h += R.locked(PD.L('Pick locked ✓', '已选好'), '🔍 \u201c' + R.esc(v.options[v.myPick]) + '\u201d') +
+            '<div class="muted center">' + (v.waiting ? '⏳ ' + v.waiting : '✅ ' + PD.L('All in!', '都好了！')) + '</div>';
         }
         h += '<div class="center">' + R.timer(v.endAt) + '</div>';
       } else if (v.step === 'reveal') {
         h += R.lookUp('😈 🥁');
       } else if (v.step === 'points') {
         var m = v.out;
-        var by = m.pickedBy === 'game' ? 'the game\u2019s fake' : (m.pickedBy ? m.pickedBy.map(function (id) { return R.esc(R.name(id)); }).join(' & ') + '\u2019s fake' : '');
-        h += '<div class="card ff-ans"><div class="ff-tag">✓ The real answer · 真答案</div>' + R.bi(v.answer, 'm') + '</div>' +
+        var by = m.pickedBy === 'game' ? PD.L('the game\u2019s fake', '游戏的假答案') : (m.pickedBy ? m.pickedBy.map(function (id) { return R.esc(R.name(id)); }).join(' & ') + PD.L('\u2019s fake', '的假答案') : '');
+        h += ('<div class="card ff-ans"><div class="ff-tag">✓ ' + PD.L('The real answer', '真答案') + '</div>') + R.bi(v.answer, 'm') + '</div>' +
           '<div class="ph-result ' + (m.pts ? 'good' : '') + '">' +
           R.ptsBig(m.pts) +
-          (m.picked == null ? '<div>🔍 —</div>' : m.found ? '<div>🎯 Found it! <b>+2</b> ✓</div>' : '<div>🔍 \u201c' + R.esc(m.picked) + '\u201d: ' + by + '</div>') +
+          (m.picked == null ? '<div>🔍 —</div>' : m.found ? '<div>🎯 ' + PD.L('Found it!', '找到了！') + ' <b>+2</b> ✓</div>' : '<div>🔍 \u201c' + R.esc(m.picked) + '\u201d: ' + by + '</div>') +
           (v.wrote ? '<div>😈 ' + (m.fooled.length ? m.fooled.map(function (id) { return R.esc(R.name(id)); }).join(', ') + ' <b>+' + m.fooled.length + '</b>' : '0') + '</div>' : '') + '</div>';
-        if (v.leader) h += R.gbtn('⏭ Next · 下一步', 'next', '', 'gold wide');
+        if (v.leader) h += R.gbtn(('⏭ ' + PD.L('Next', '下一步')), 'next', '', 'gold wide');
       }
       return h + '</div>';
     },

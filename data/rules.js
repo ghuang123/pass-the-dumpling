@@ -15,14 +15,14 @@
       {en:'The leader picks a category.', zh:'主持人选一个类别。'},
       {en:'Hold the phone on your forehead, screen facing out. 3-2-1, go: 60 seconds.', zh:'把手机举在额头上，屏幕朝外。倒数3-2-1，开始：60秒。'},
       {en:'Everyone else gives clues at the same time.', zh:'其他人同时给提示。'},
-      {en:'Leader: tap the RIGHT side (GOT IT 猜对) when you get it, the LEFT side (PASS 跳过) to pass.', zh:'主持人：猜对点右边（“猜对”），跳过点左边（“跳过”）。'},
-      {en:'Time\'s up: check the list together. Wrong tap on the last word? Fix it with Undo 撤销.', zh:'时间到：大家一起看清单。点错了用“撤销”按钮改最后一个词。'},
+      {en:'Leader: tap the RIGHT side (GOT IT) when you get it, the LEFT side (PASS) to pass.', zh:'主持人：猜对点右边（“猜对”），跳过点左边（“跳过”）。'},
+      {en:'Time\'s up: check the list together. Wrong tap on the last word? Fix it with Undo.', zh:'时间到：大家一起看清单。点错了用“撤销”按钮改最后一个词。'},
       {en:'The leader picks who gave the best clues.', zh:'主持人选出提示给得最好的人。'}
     ],
     leader: [
       {en:'Hold the phone on your forehead, screen facing out. Don\'t peek!', zh:'把手机举在额头上，屏幕朝外。不许偷看！'},
       {en:'Listen to the clues and shout your guess. Any language is fine.', zh:'听大家的提示，大声说出答案。中文英文都可以。'},
-      {en:'Got it? Tap the RIGHT side (GOT IT 猜对). Stuck? Tap the LEFT side (PASS 跳过) for a new word.', zh:'猜对了点右边（“猜对”）。猜不出来点左边（“跳过”），换下一个词。'}
+      {en:'Got it? Tap the RIGHT side (GOT IT). Stuck? Tap the LEFT side (PASS) for a new word.', zh:'猜对了点右边（“猜对”）。猜不出来点左边（“跳过”），换下一个词。'}
     ],
     others: [
       {en:'Everyone gives clues at once: describe it, act it out, or make its sound.', zh:'大家一起给提示：可以描述、比划，或者学它的声音。'},
@@ -47,7 +47,7 @@
     ],
     edge: [
       {en:'Someone says the word? Pass it. That card doesn\'t count.', zh:'有人说出了这个词？跳过，这张不算分。'},
-      {en:'Tapped the wrong side? On the time\'s-up screen, tap Undo 撤销 to switch the last word.', zh:'点错边了？在“时间到”页面点“撤销”，把最后一个词改过来。'},
+      {en:'Tapped the wrong side? On the time\'s-up screen, tap Undo to switch the last word.', zh:'点错边了？在“时间到”页面点“撤销”，把最后一个词改过来。'},
       {en:'Time runs out mid-guess? The word on screen at the buzzer doesn\'t count.', zh:'猜到一半时间到了？铃响时屏幕上的词不算。'},
       {en:'Nobody can get it? Pass and keep going. More words = more chances.', zh:'大家都猜不出来？跳过继续，词越多机会越多。'},
       {en:'Leader peeked at the screen? Pass that word.', zh:'主持人偷看了屏幕？这个词跳过。'}
@@ -58,23 +58,23 @@
     intro: [
       {en:'Speed charades: act out as many words as you can in 90 seconds, with no talking.', zh:'快速比划猜词：90秒内不说话，表演越多越好。'},
       {en:'The fun is the silly acting and everyone shouting guesses at once.', zh:'好玩在于搞笑的表演，和大家一起抢着猜。'},
-      {en:'Or pick Classic charades 经典比划: act out one title or phrase (a 成语, movie, song, book or everyday saying) in 2 minutes, with the classic hand signals.', zh:'也可以选“经典比划”：2分钟内用经典手势表演一个题目（成语、电影、歌曲、书或日常短语）。'}
+      {en:'Or pick Classic charades: act out one title or phrase (an idiom, movie, song, book or everyday saying) in 2 minutes, with the classic hand signals.', zh:'也可以选“经典比划”：2分钟内用经典手势表演一个题目（成语、电影、歌曲、书或日常短语）。'}
     ],
     steps: [
       {en:'The leader picks a category. Only the leader looks at the screen.', zh:'主持人选一个类别。只有主持人看屏幕。'},
       {en:'3-2-1, go: act out the word with no sounds.', zh:'倒数3-2-1，开始：不出声，把词表演出来。'},
       {en:'Everyone else shouts guesses in English or Chinese.', zh:'其他人用中文或英文大声猜。'},
-      {en:'Someone gets it: tap Got it! 猜对了, then pick who guessed.', zh:'有人猜对了：点“猜对了”，再选是谁猜对的。'},
-      {en:'Too hard? Tap Skip 跳过 (3 max). Broke a rule? Tap Foul 犯规 (3 max).', zh:'太难了？点“跳过”（最多3次）。犯规了？点“犯规”（最多3次）。'},
+      {en:'Someone gets it: tap Got it! and pick who guessed.', zh:'有人猜对了：点“猜对了”，再选是谁猜对的。'},
+      {en:'Too hard? Tap Skip (3 max). Broke a rule? Tap Foul (3 max).', zh:'太难了？点“跳过”（最多3次）。犯规了？点“犯规”（最多3次）。'},
       {en:'When time\'s up, see the list and the points.', zh:'时间到后，看清单和得分。'},
       {en:'Classic charades: the leader picks Classic, then a category. After the pass screen only the leader sees the title. Tap Hide it and start: 2 minutes.', zh:'经典比划：主持人选“经典比划”，再选类别。传手机后只有主持人看题目。点“藏好，开始”：2分钟。'},
       {en:'Classic: show the category sign, then the word count with fingers (tap the number so everyone sees it). Act word by word or the whole thing. Someone says it: point to your nose, tap Got it and pick who.', zh:'经典比划：先比划类别，再用手指比出几个词（点一下数字让大家看到）。可以一个词一个词演，也可以演整个题目。有人猜对：指鼻子，点“猜对了”，选是谁。'}
     ],
     leader: [
       {en:'Only you look at the screen. Act out the word with no talking.', zh:'只有你看屏幕。不说话，把这个词表演出来。'},
-      {en:'When someone gets it, tap Got it! 猜对了 and pick who guessed.', zh:'有人猜对了，点“猜对了”，再选是谁猜对的。'},
-      {en:'Too hard? Tap Skip 跳过. You can skip up to 3 words.', zh:'太难了？点“跳过”，最多可以跳过3个词。'},
-      {en:'Classic: your screen shows the hand-signal cheat sheet. Forgot the title? Peek 偷看 (only you look).', zh:'经典比划：屏幕上有手势表。忘了题目？点“偷看”（只有你看）。'}
+      {en:'When someone gets it, tap Got it! and pick who guessed.', zh:'有人猜对了，点“猜对了”，再选是谁猜对的。'},
+      {en:'Too hard? Tap Skip. You can skip up to 3 words.', zh:'太难了？点“跳过”，最多可以跳过3个词。'},
+      {en:'Classic: your screen shows the hand-signal cheat sheet. Forgot the title? Peek (only you look).', zh:'经典比划：屏幕上有手势表。忘了题目？点“偷看”（只有你看）。'}
     ],
     others: [
       {en:'Watch closely and shout guesses in English or Chinese.', zh:'仔细看，用中文或英文大声猜。'},
@@ -99,15 +99,15 @@
       {en:'Classic: use the signals to break the title into small pieces so your family gets it fast.', zh:'经典比划：用手势把题目拆成小块，让家人更快猜中。'}
     ],
     edge: [
-      {en:'The actor talks or says the word? Tap Foul 犯规: that card is out, no points. It doesn\'t use a skip. Up to 3 fouls a turn, then use Skip 跳过.', zh:'表演的人说话或说出了词？点“犯规”：这张作废，没有分，不算跳过次数。一次表演最多3次，用完后请点“跳过”。'},
-      {en:'Tapped Got it! by mistake? On the name list, pick Oops, nobody. Picked the wrong person? Tap Oops, undo 撤销: the points come off.', zh:'误点了“猜对了”？在名单上选“没人猜到”。选错了人？点“撤销”：分数会扣回来。'},
+      {en:'The actor talks or says the word? Tap Foul: that card is out, no points. It doesn\'t use a skip. Up to 3 fouls a turn, then use Skip.', zh:'表演的人说话或说出了词？点“犯规”：这张作废，没有分，不算跳过次数。一次表演最多3次，用完后请点“跳过”。'},
+      {en:'Tapped Got it! by mistake? On the name list, pick Oops, nobody. Picked the wrong person? Tap Oops, undo: the points come off.', zh:'误点了“猜对了”？在名单上选“没人猜到”。选错了人？点“撤销”：分数会扣回来。'},
       {en:'Two people shout it at once? The actor picks who they heard first.', zh:'两个人同时喊出来？由表演的人选先听到的那个。'},
       {en:'Time runs out while you pick who guessed? That guess still counts.', zh:'正在选谁猜对时时间到了？这次仍然算分。'},
-      {en:'Foul 犯规 is for broken rules only, not for hard words. Use Skip 跳过 for those.', zh:'“犯规”只用于违反规则，不是用来换难词的。难词请用“跳过”。'},
-      {en:'Classic: don\'t know the title? Skip, new one 换一个: free, once a turn, only before or in the first 20 seconds. The clock starts over with the new title.', zh:'经典比划：不会演？“换一个”：免费，每轮一次，只能在开始前或前20秒内。换题后重新计时。'},
-      {en:'Classic: the actor talks, mouths a word or writes it in the air? Tap Foul 犯规 and confirm: the turn ends with no points.', zh:'经典比划：表演的人说话、做口型或在空中写字？点“犯规”并确认：本轮结束，没有分。'},
-      {en:'Classic: picked the wrong guesser? On the reveal, tap Oops, undo 撤销: the points come off. Time runs out while you pick? That pick still counts.', zh:'经典比划：选错了人？在揭晓页点“撤销”：分数会扣回来。正在选人时时间到了？仍然算分。'},
-      {en:'Classic: a 成语 is 4 characters, so show 4. You can act in English or Chinese: show the count for the language you act in.', zh:'经典比划：成语是4个字，就比4。可以用英文或中文表演，比出你用的语言的词数。'}
+      {en:'Foul is for broken rules only, not for hard words. Use Skip for those.', zh:'“犯规”只用于违反规则，不是用来换难词的。难词请用“跳过”。'},
+      {en:'Classic: don\'t know the title? Skip, new one: free, once a turn, only before or in the first 20 seconds. The clock starts over with the new title.', zh:'经典比划：不会演？“换一个”：免费，每轮一次，只能在开始前或前20秒内。换题后重新计时。'},
+      {en:'Classic: the actor talks, mouths a word or writes it in the air? Tap Foul and confirm: the turn ends with no points.', zh:'经典比划：表演的人说话、做口型或在空中写字？点“犯规”并确认：本轮结束，没有分。'},
+      {en:'Classic: picked the wrong guesser? On the reveal, tap Oops, undo: the points come off. Time runs out while you pick? That pick still counts.', zh:'经典比划：选错了人？在揭晓页点“撤销”：分数会扣回来。正在选人时时间到了？仍然算分。'},
+      {en:'Classic: a Chinese idiom is 4 characters, so show 4. You can act in English or Chinese: show the count for the language you act in.', zh:'经典比划：成语是4个字，就比4。可以用英文或中文表演，比出你用的语言的词数。'}
     ]
   };
 
@@ -121,13 +121,13 @@
       {en:'Round 1 (40 seconds): describe each word without saying it.', zh:'第1轮（40秒）：描述每个词，不能说出这个词。'},
       {en:'Round 2 (40 seconds): give just ONE word as a clue.', zh:'第2轮（40秒）：只能说一个词作为提示。'},
       {en:'Round 3 (40 seconds): act it out, no talking.', zh:'第3轮（40秒）：只能表演，不能说话。'},
-      {en:'Tap Got it! 猜对了 and pick who guessed. Skip 跳过 sends a word to the back.', zh:'猜对了点“猜对了”并选是谁。点“跳过”，这个词会排到后面。'},
+      {en:'Tap Got it! and pick who guessed. Skip sends a word to the back.', zh:'猜对了点“猜对了”并选是谁。点“跳过”，这个词会排到后面。'},
       {en:'After round 3, see which words got guessed in each round.', zh:'第3轮结束后，看看每轮猜对了哪些词。'}
     ],
     leader: [
       {en:'You give clues for the same 5 words, 3 rounds in a row.', zh:'同样的5个词，你要连续给三轮提示。'},
       {en:'Round 1: describe it. Round 2: say just ONE word. Round 3: act it out.', zh:'第1轮：描述。第2轮：只说一个词。第3轮：只能表演。'},
-      {en:'Tap Got it! 猜对了 and pick who guessed. Skip 跳过 sends a word to the back.', zh:'猜对了点“猜对了”并选是谁。点“跳过”，这个词会排到后面。'}
+      {en:'Tap Got it! and pick who guessed. Skip sends a word to the back.', zh:'猜对了点“猜对了”并选是谁。点“跳过”，这个词会排到后面。'}
     ],
     others: [
       {en:'Shout guesses in any language. 40 seconds per round.', zh:'用任何语言大声猜。每轮40秒。'},
@@ -149,8 +149,8 @@
       {en:'Get the most guesses over 3 rounds. Round 3 counts double, and clearing all 5 earns the bonus.', zh:'三轮里猜对越多越好。第3轮分数加倍，5个全猜对还有奖励。'}
     ],
     edge: [
-      {en:'The leader says the word or breaks the round\'s rule? Tap Foul 犯规: that word is out for this round, no points. Up to 3 fouls over the 3 rounds, then use Skip 跳过.', zh:'主持人说出了词或违反了本轮规则？点“犯规”：这个词本轮作废，没有分。三轮加起来最多3次，用完后请点“跳过”。'},
-      {en:'Tapped Got it! by mistake? On the name list, pick Oops, nobody. Already picked someone? Tap Oops, undo 撤销: the points come off and the word goes back in.', zh:'误点了“猜对了”？在名单上选“没人猜到”。已经选了人？点“撤销”：分数扣回，这个词放回去。'},
+      {en:'The leader says the word or breaks the round\'s rule? Tap Foul: that word is out for this round, no points. Up to 3 fouls over the 3 rounds, then use Skip.', zh:'主持人说出了词或违反了本轮规则？点“犯规”：这个词本轮作废，没有分。三轮加起来最多3次，用完后请点“跳过”。'},
+      {en:'Tapped Got it! by mistake? On the name list, pick Oops, nobody. Already picked someone? Tap Oops, undo: the points come off and the word goes back in.', zh:'误点了“猜对了”？在名单上选“没人猜到”。已经选了人？点“撤销”：分数扣回，这个词放回去。'},
       {en:'Time runs out while you pick who guessed? That guess still counts. If it was the 5th word, the +2 all-clear bonus counts too.', zh:'正在选谁猜对时时间到了？这次仍然算分。如果是第5个词，全部猜对的2分奖励也算。'},
       {en:'In round 2, use the same one-word clue every time a word comes back.', zh:'第2轮里，同一个词再出现时，要用同一个提示词。'},
       {en:'Nobody gets a word? It just stays ✗ for that round. Try again next round!', zh:'某个词没人猜出来？本轮就记 ✗，下一轮再试！'}
@@ -165,15 +165,15 @@
     steps: [
       {en:'The leader picks a music era. 3 songs, 40 seconds each.', zh:'主持人选一个年代。一共3首歌，每首40秒。'},
       {en:'Only the leader looks at the song card.', zh:'只有主持人看歌名卡。'},
-      {en:'Don\'t know it? Tap Swap 换一首 (once per song) for a different one.', zh:'不会这首？点“换一首”（每首歌一次）。'},
+      {en:'Don\'t know it? Tap Swap (once per song) for a different one.', zh:'不会这首？点“换一首”（每首歌一次）。'},
       {en:'Hum or whistle. Everyone else shouts the title.', zh:'哼或吹口哨。其他人大声说出歌名。'},
-      {en:'Stuck? Tap Hint 提示, then you may say the singer\'s name.', zh:'卡住了？点“提示”，然后可以说歌手名字。'},
-      {en:'Got it: tap Got it! 猜对了, pick who, then add +1 if they also named the singer.', zh:'猜对了：点“猜对了”，选是谁；如果还说出了歌手，再 +1。'}
+      {en:'Stuck? Tap Hint, then you may say the singer\'s name.', zh:'卡住了？点“提示”，然后可以说歌手名字。'},
+      {en:'Got it: tap Got it! and pick who, then add +1 if they also named the singer.', zh:'猜对了：点“猜对了”，选是谁；如果还说出了歌手，再 +1。'}
     ],
     leader: [
       {en:'Only you look. Hum or whistle the song for everyone. 3 songs, 40 seconds each.', zh:'只有你能看。把歌哼出来或用口哨吹出来。一共3首，每首40秒。'},
       {en:'Start with the most famous part, like the chorus.', zh:'从最有名的部分开始，比如副歌。'},
-      {en:'Nobody close? Tap Hint 提示, then you may say the singer\'s name.', zh:'大家都猜不到？点“提示”，然后就可以说歌手的名字。'}
+      {en:'Nobody close? Tap Hint, then you may say the singer\'s name.', zh:'大家都猜不到？点“提示”，然后就可以说歌手的名字。'}
     ],
     others: [
       {en:'Shout the song title. English or Chinese title both count.', zh:'大声说出歌名。中文歌名或英文歌名都算。'},
@@ -198,9 +198,9 @@
     edge: [
       {en:'Two people shout it at once? The hummer picks who was first.', zh:'两个人同时喊出来？由哼歌的人选谁先说的。'},
       {en:'Nobody gets it in 40 seconds? No points. On to the next song.', zh:'40秒没人猜出来？没有分，下一首。'},
-      {en:'Tapped Got it! by mistake? Pick Nobody yet · keep humming: the clock picks up where it stopped. Picked the wrong person? Tap Oops, undo 撤销: the points come off.', zh:'误点了“猜对了”？选“还没人猜到”：计时从停下的地方继续。选错了人？点“撤销”：分数会扣回来。'},
-      {en:'Swapped and still don\'t know it? Tap Skip 跳过. That uses up the song.', zh:'换了还是不会？点“跳过”，这首就用掉了。'},
-      {en:'The hummer sang a real word? That song is out: tap Skip 跳过.', zh:'哼歌的人唱出了歌词？这首作废：点“跳过”。'}
+      {en:'Tapped Got it! by mistake? Pick Nobody yet · keep humming: the clock picks up where it stopped. Picked the wrong person? Tap Oops, undo: the points come off.', zh:'误点了“猜对了”？选“还没人猜到”：计时从停下的地方继续。选错了人？点“撤销”：分数会扣回来。'},
+      {en:'Swapped and still don\'t know it? Tap Skip. That uses up the song.', zh:'换了还是不会？点“跳过”，这首就用掉了。'},
+      {en:'The hummer sang a real word? That song is out: tap Skip.', zh:'哼歌的人唱出了歌词？这首作废：点“跳过”。'}
     ]
   };
 
@@ -258,19 +258,19 @@
       {en:'The leader answers 3 questions in secret: tap a choice, or type a short answer ✍️.', zh:'主持人秘密回答3个问题：点一个选项，或写一个简短的答案 ✍️。'},
       {en:'None of the choices fit? The leader picks Something else.', zh:'没有合适的选项？主持人选“其他”。'},
       {en:'Pass the phone: each player guesses all 3 of the leader\'s answers (tap, or type).', zh:'传手机：每人猜主持人的3个答案（点选或写）。'},
-      {en:'Reveal, one question at a time. Typed: the leader shows their answer, then marks each guess ✓ close enough 差不多 or ✗.', zh:'一题一题揭晓。写答案题：主持人先亮出答案，再判每个猜测：差不多 ✓ 或 ✗。'},
+      {en:'Reveal, one question at a time. Typed: the leader shows their answer, then marks each guess ✓ close enough or ✗.', zh:'一题一题揭晓。写答案题：主持人先亮出答案，再判每个猜测：差不多 ✓ 或 ✗。'},
       {en:'The leader tells the story behind each answer.', zh:'主持人讲讲每个答案背后的故事。'}
     ],
     leader: [
       {en:'Others look away. Pick how to play, then answer each question about YOU.', zh:'其他人先别看。选好玩法，再回答每个关于你的问题。'},
-      {en:'Be honest! None of the choices fit? Tap Something else 其他 and tell us at the reveal.', zh:'要诚实！选项都不对？点“其他”，揭晓时告诉大家。'},
+      {en:'Be honest! None of the choices fit? Tap Something else and tell us at the reveal.', zh:'要诚实！选项都不对？点“其他”，揭晓时告诉大家。'},
       {en:'Typed: keep it short (1 to 3 words). At the reveal, mark each guess. Same idea in English or Chinese? Your call.', zh:'写答案题：简短就好（1到3个词）。揭晓时判每个猜测。中英文意思一样？你说了算。'},
       {en:'After each reveal, tell the story behind your answer.', zh:'每题揭晓后，讲讲你为什么这样答。'}
     ],
     others: [
       {en:'In secret, guess what the leader said, for all 3 questions: tap a choice, or type it.', zh:'偷偷猜主持人的答案，3题都要猜：点选项，或写答案。'},
       {en:'Think about the leader, not yourself. What would THEY say?', zh:'想想主持人，而不是你自己。主持人会怎么回答？'},
-      {en:'Typed: English or 中文 is fine. No idea? Tap I don\'t know 不知道.', zh:'写答案题：中文英文都可以。完全不知道？点“不知道”。'},
+      {en:'Typed: English or Chinese is fine. No idea? Tap I don\'t know.', zh:'写答案题：中文英文都可以。完全不知道？点“不知道”。'},
       {en:'Use what you know: their habits, favorite foods, past trips.', zh:'用你对他们的了解：习惯、爱吃的东西、去过的地方。'}
     ],
     dont: [
@@ -309,10 +309,10 @@
     steps: [
       {en:'The leader picks how to play: Everyone writes (2 rounds) or Quick (just two writers, one round).', zh:'主持人选玩法：人人都写（两轮），或快速（只有两个人写，一轮）。'},
       {en:'Round 1: up to 4 prompts, two writers on each. With 3 or 4 players everyone answers 2 prompts. With 9 or more, 8 writers take turns across the night.', zh:'第一轮：最多4题，每题两个人写。3到4人时每人写2题。9人以上时，每次轮流8个人写。'},
-      {en:'Pass the phone: each writer gets 60 seconds for their prompts, in secret. Stuck? Tap Give me a joke 给我一个笑话.', zh:'传手机：每位作者一共60秒，秘密写自己的题目。想不出来？点“给我一个笑话”。'},
+      {en:'Pass the phone: each writer gets 60 seconds for their prompts, in secret. Stuck? Tap Give me a joke.', zh:'传手机：每位作者一共60秒，秘密写自己的题目。想不出来？点“给我一个笑话”。'},
       {en:'Vote by show of hands: the phone goes to the leader and shows both answers as A and B, with no names. Read them out loud. Everyone who didn\'t write that prompt raises a hand for the funnier one, and the leader taps the count.', zh:'举手投票：手机交给主持人，显示A和B两个答案，不显示名字。大声读出来。没写这题的人举手选更好笑的，主持人点举手人数。'},
       {en:'Reveal: who wrote what, and the points.', zh:'揭晓：是谁写的，得了几分。'},
-      {en:'Last laugh 最后一笑: pass the phone so everyone answers the same prompt (45 seconds each). Read all the answers out loud. Everyone raises a hand for 3 different answers, never their own. Every vote counts double.', zh:'最后一笑：传手机，每人回答同一个题目（每人45秒）。大声读所有答案。每人给3个不同的答案举手，不能投自己。每票双倍分。'},
+      {en:'Last laugh: pass the phone so everyone answers the same prompt (45 seconds each). Read all the answers out loud. Everyone raises a hand for 3 different answers, never their own. Every vote counts double.', zh:'最后一笑：传手机，每人回答同一个题目（每人45秒）。大声读所有答案。每人给3个不同的答案举手，不能投自己。每票双倍分。'},
       {en:'Quick: the leader and one random player write, then everyone else taps the funnier answer in secret.', zh:'快速：主持人和随机一位玩家写，其他人秘密点更好笑的答案。'}
     ],
     leader: [
@@ -336,8 +336,8 @@
       {en:'Round 1: +1 for every vote your answer gets.', zh:'第一轮：答案每得一票 +1 分。'},
       {en:'Sweep: every vote, with 3 or more votes: +1 bonus.', zh:'全票：拿到全部的票，且至少3票：额外 +1 分。'},
       {en:'Last laugh: +2 for every vote.', zh:'最后一笑：每得一票 +2 分。'},
-      {en:'Give me a joke 给我一个笑话 left unchanged: it shows as the game\'s joke and earns half, rounded down.', zh:'用了“给我一个笑话”而且没改：显示为游戏的笑话，分数减半，向下取整。'},
-      {en:'Quick: +1 per vote, +2 for a sweep with 2 or more voters. Need an idea? 没灵感？ left unchanged: half.', zh:'快速：每票 +1，至少2人投票且全票再 +2。用了“没灵感？”不改：减半。'}
+      {en:'Give me a joke left unchanged: it shows as the game\'s joke and earns half, rounded down.', zh:'用了“给我一个笑话”而且没改：显示为游戏的笑话，分数减半，向下取整。'},
+      {en:'Quick: +1 per vote, +2 for a sweep with 2 or more voters. An unchanged "Need an idea?" answer: half.', zh:'快速：每票 +1，至少2人投票且全票再 +2。用了“没灵感？”不改：减半。'}
     ],
     win: [
       {en:'Make the most people laugh. The Last laugh counts double, so save a good one!', zh:'逗笑最多的人。最后一笑双倍分，留一个好笑的！'}
@@ -359,7 +359,7 @@
     steps: [
       {en:'The leader reads the fact with a blank out loud.', zh:'主持人大声读出带空格的冷知识。'},
       {en:'Pass the phone: everyone writes a fake answer in secret. With 6+ players, 4 or 5 writers take turns so it stays quick.', zh:'传手机：每人秘密写一个假答案。6人以上时，每次轮流由4到5人来写，节奏更快。'},
-      {en:'Stuck? Tap Lie for me 帮我编 to fill in one of the game\'s fakes.', zh:'想不出来？点“帮我编”，用游戏写好的一个假答案。'},
+      {en:'Stuck? Tap Lie for me to fill in one of the game\'s fakes.', zh:'想不出来？点“帮我编”，用游戏写好的一个假答案。'},
       {en:'With only a few fakes, the game adds 1 or 2 of its own.', zh:'假答案太少时，游戏会自己加1到2个。'},
       {en:'Pass again: everyone (writers or not) picks the answer they think is real.', zh:'再传手机：所有人（写没写都一样）选出自己觉得是真的答案。'},
       {en:'Reveal: each fake and who it fooled, then the real answer.', zh:'揭晓：每个假答案骗到了谁，最后是真答案。'}

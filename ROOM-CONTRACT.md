@@ -14,7 +14,11 @@ Spec for each game's room flow: `/mnt/project-files/family-game/qa/game-bible.md
 - **Secrets never leave the host except to their owner.** `hostView` is shown on the big screen (the leader can see it). `phoneView(api, pid)` goes to exactly one phone. Never put another player's vote, answer, fake, guess or a not-yet-revealed word in either until the reveal step.
 - `api.g` must stay JSON-safe (it is saved for host-refresh recovery). Timers are end timestamps, set through `api.setTimer`.
 - Every phone always shows one of: *your task*, *waiting on N*, *look up* (`R.lookUp`), or *done* (`R.locked`). Never a blank phone.
-- Bilingual on every visible card (English, 简体中文, pinyin with tone marks where the data has it). Player names always through `R.esc`.
+- One language per screen (Dec 31): every visible string, aria-label and placeholder goes through `PD.L('English', '中文')`
+  (or `PD.t({en, zh})` for data items, `R.bi(item)` for a data block). Never write "English · 中文" pairs and never show pinyin.
+  The laptop's EN | 中文 pill sets the big screen; each phone picks its own. The host builds `phoneView` and runs that phone's
+  `act` in the phone's language, so text made there is fine; text made at other times (timers, `finish`) should be `{en, zh}`
+  objects (results titles and lines accept them). Player names and typed answers are shown as typed. Player names always through `R.esc`.
 - Buttons ≥ 56 px (use `.btn`, `.choice`, `.deck`), no sideways scroll at 360 px.
 
 ## Registering
@@ -81,7 +85,7 @@ Optional in a phone view: `buzz: 'someKey'` makes that phone vibrate once when t
 ## Render helpers `R` (pure string helpers, same on host and phone)
 | helper | output |
 | --- | --- |
-| `R.esc(s)`, `R.bi(item, 'm'|'l'|'xl')` | escaped text / bilingual block (`en`, `zh`, `py`) |
+| `R.esc(s)`, `R.bi(item, 'm'|'l'|'xl')` | escaped text / one-language block (the `en` or `zh` side for this screen; `py` is never shown) |
 | `R.name(pid)`, `R.player(pid)`, `R.leaderName()`, `R.me()` | names from the public player list; `R.me()` is this phone's id (null on host) |
 | `R.av(pidOrPlayer, 's'|'m'|'l'|'xl'|px, {crown, bob})` | bobblehead avatar (selfie head if the player sent one) |
 | `R.timer(endAt, {big, tick})` | live countdown badge (`tick` = host plays ticks in the last 5 s). Frozen automatically while paused. |

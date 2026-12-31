@@ -108,7 +108,7 @@
     var c = A.cutter();
     var t = c.state === 'ready' ? '<b>ready</b> (' + (c.engine === 'multi' ? 'sharper hair model' : 'quick selfie model') + ') · 已就绪'
       : c.state === 'loading' ? '<b>loading…</b> · 加载中'
-      : c.state === 'failed' ? '<b>couldn\'t load</b>, photos use the hand-fit round crop · 没加载，改用手动圆形裁剪'
+      : c.state === 'failed' ? '<b>couldn\'t load</b>, photos use the hand-fit round crop · 没加载，改用手动圆形裁剪' + (c.err ? ' <small>(' + String(c.err).replace(/[<>&]/g, '').slice(0, 160) + ')</small>' : '')
       : c.state === 'off' ? '<b>turned off</b> for this test (round crop) · 已关闭（测试）'
       : '<b>waiting</b>, it loads when you pick a photo · 选照片时加载';
     var miss = A.art().missing.length;

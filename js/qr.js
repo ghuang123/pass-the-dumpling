@@ -241,7 +241,7 @@
     }
     var px = o.px || 240;
     return '<svg class="qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + ' ' + n + '" width="' + px + '" height="' + px +
-      '" shape-rendering="crispEdges" role="img" aria-label="' + String(o.label || 'QR code').replace(/[<>&"]/g, '') + '">' +
+      '" shape-rendering="crispEdges" role="img" aria-label="' + String(o.label || ((root.PD && root.PD.L) ? root.PD.L('QR code', '二维码') : 'QR code')).replace(/[<>&"]/g, '') + '">' +
       '<rect width="' + n + '" height="' + n + '" fill="' + (o.light || '#ffffff') + '"/>' +
       '<path d="' + d + '" fill="' + (o.dark || '#000000') + '"/></svg>';
   }

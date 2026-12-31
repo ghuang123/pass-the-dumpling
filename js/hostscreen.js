@@ -27,8 +27,8 @@
     var short = (location.host + location.pathname.replace(/index\.html$/, '')).replace(/\/$/, '');
     return {
       url: url, short: short,
-      qr: PDR.qr.svg(url, { px: 84, margin: 2, label: 'QR code to join room ' + code }),
-      qrBig: PDR.qr.svg(url, { px: 300, margin: 3, label: 'QR code to join room ' + code })
+      qr: PDR.qr.svg(url, { px: 84, margin: 2, label: PD.L('QR code to join room ', '扫码加入房间') + code }),
+      qrBig: PDR.qr.svg(url, { px: 300, margin: 3, label: PD.L('QR code to join room ', '扫码加入房间') + code })
     };
   }
 
@@ -42,19 +42,19 @@
       onChange: schedule
     });
     var T = PDR.transport[kind] || PDR.transport.peer;
-    statusMsg = 'Opening the room…';
+    statusMsg = PD.L('Opening the room…', '正在开房间…');
     transport = T.host(code, {
       onConnection: function (conn) { engine.attach(conn); },
       onStatus: function (s, detail) {
         if (s === 'open') { statusMsg = ''; tries = 0; }
         else if (s === 'taken') {
-          if (resume) { statusMsg = 'Reopening room ' + code + '…'; setTimeout(function () { boot(code, engine.state()); }, 3000); }
+          if (resume) { statusMsg = PD.L('Reopening room ' + code + '…', '正在重开房间' + code + '…'); setTimeout(function () { boot(code, engine.state()); }, 3000); }
           else if (++tries < 6) { boot(PDR.newCode(), null); return; }
-          else statusMsg = 'Couldn\'t open a room. Check the internet and reload.';
-        } else if (s === 'reconnecting') statusMsg = 'Reconnecting to the internet…';
-        else if (s === 'offline') statusMsg = 'No internet. Phones that are in keep playing; new phones can\'t join until it\'s back.';
-        else if (s === 'nolib') statusMsg = 'Couldn\'t load the connection library. Check the internet and reload.';
-        else if (s === 'error') statusMsg = 'Connection problem (' + (detail || 'unknown') + '). Reload if phones can\'t join.';
+          else statusMsg = PD.L('Couldn\'t open a room. Check the internet and reload.', '开不了房间。请检查网络后刷新。');
+        } else if (s === 'reconnecting') statusMsg = PD.L('Reconnecting to the internet…', '正在重新连网…');
+        else if (s === 'offline') statusMsg = PD.L('No internet. Phones that are in keep playing; new phones can\'t join until it\'s back.', '没有网络。已加入的手机可以继续玩，新手机要等网络恢复才能加入。');
+        else if (s === 'nolib') statusMsg = PD.L('Couldn\'t load the connection library. Check the internet and reload.', '连接组件加载失败。请检查网络后刷新。');
+        else if (s === 'error') statusMsg = PD.L('Connection problem (' + (detail || 'unknown') + '). Reload if phones can\'t join.', '连接出问题了（' + (detail || '未知') + '）。手机加不进来就刷新。');
         schedule();
       }
     });
@@ -123,8 +123,8 @@
       if (fsElement()) p = (document.exitFullscreen || document.webkitExitFullscreen).call(document);
       else if (el.requestFullscreen) p = el.requestFullscreen({ navigationUI: 'hide' });
       else if (el.webkitRequestFullscreen) p = el.webkitRequestFullscreen();
-      else { statusMsg = 'This browser has no full screen button. Try F11 (Windows) or Ctrl+Cmd+F (Mac).'; schedule(); return; }
-      if (p && p.catch) p.catch(function () { statusMsg = 'Full screen was blocked. Try F11 (Windows) or Ctrl+Cmd+F (Mac).'; schedule(); setTimeout(function () { statusMsg = ''; schedule(); }, 6000); });
+      else { statusMsg = PD.L('This browser has no full screen button. Try F11 (Windows) or Ctrl+Cmd+F (Mac).', '这个浏览器没有全屏按钮。试试 F11（Windows）或 Ctrl+Cmd+F（Mac）。'); schedule(); return; }
+      if (p && p.catch) p.catch(function () { statusMsg = PD.L('Full screen was blocked. Try F11 (Windows) or Ctrl+Cmd+F (Mac).', '全屏被挡住了。试试 F11（Windows）或 Ctrl+Cmd+F（Mac）。'); schedule(); setTimeout(function () { statusMsg = ''; schedule(); }, 6000); });
     } catch (e) { /* not allowed here: the screen still works in a window */ }
   }
   function onFsChange() { document.body.classList.toggle('is-fs', !!fsElement()); fitSoon(); }
@@ -138,7 +138,7 @@
     var out = PDR.hostScreen(v, R);
     var changed = setRegion('header', out.header);
     if (setRegion('main', out.main) || changed) fitSoon();
-    var banner = statusMsg || (soundHint && PD.sound ? 'Tap the screen for sound 🔊 · 点一下屏幕开声音' : '');
+    var banner = statusMsg || (soundHint && PD.sound ? PD.L('Tap the screen for sound 🔊', '点一下屏幕开声音') : '');
     setRegion('over', out.over + (banner ? '<div class="status-banner' + (statusMsg ? '' : ' sound-hint') + '" role="status">' + PD.esc(banner) + '</div>' : ''));
     if (lastSfx >= 0 && v.sfx.seq !== lastSfx && v.sfx.name) PD.sfx(v.sfx.name);
     lastSfx = v.sfx.seq;
@@ -165,7 +165,7 @@
       if (el.hasAttribute('data-frozen')) continue;
       var end = +el.getAttribute('data-end');
       var s = Math.max(0, Math.ceil((end - t) / 1000));
-      if (el.hasAttribute('data-count')) { var txt = s > 0 ? String(s) : 'Go!'; if (el.textContent !== txt) { el.textContent = txt; PD.sfx(s > 0 ? 'tick' : 'good'); } continue; }
+      if (el.hasAttribute('data-count')) { var txt = s > 0 ? String(s) : PD.L('Go!', '开始！'); if (el.textContent !== txt) { el.textContent = txt; PD.sfx(s > 0 ? 'tick' : 'good'); } continue; }
       if (el.textContent !== String(s)) el.textContent = String(s);
       el.classList.toggle('low', s <= 5);
       var wb = el.closest ? el.closest('[data-warnbox]') : null;
@@ -226,6 +226,7 @@
       app.innerHTML = '<header id="hh"></header><main id="hm" tabindex="-1"></main><div id="ho"></div>';
       regions = { header: document.getElementById('hh'), main: document.getElementById('hm'), over: document.getElementById('ho') };
       document.addEventListener('click', onClick);
+      PD.onLang(function () { if (engine) join = joinInfo(engine.code()); render(); fitSoon(); });
       document.addEventListener('fullscreenchange', onFsChange);
       document.addEventListener('webkitfullscreenchange', onFsChange);
       if (!(document.documentElement && (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen))) document.body.className += ' no-fs';

@@ -14,7 +14,7 @@
   ];
 
   function titleFor(p) {
-    var en = 'The family pick', zh = '';
+    var en = 'The family pick', zh = '全家选的';
     var m = /^\s*who(?:'s|\s+is|\s+would\s+be)?\s+(most likely to\s+.*?)\s*[?？]?\s*$/i.exec((p && p.en) || '');
     if (m) en = m[1].charAt(0).toUpperCase() + m[1].slice(1);
     if (p && p.zh && p.zh.indexOf('谁') >= 0) zh = p.zh.replace('谁', '').replace(/[?？]\s*$/, '');
@@ -81,13 +81,15 @@
     var lines = [];
     var t = titleFor(g.prompt);
     if (g.winners && g.winners.length) {
-      lines.push({ text: t.en + ': ' + g.winners.map(api.name).join(' & ') + ' (' + g.top + ' vote' + (g.top === 1 ? '' : 's') + ')' });
+      var who = g.winners.map(api.name);
+      lines.push({ text: { en: t.en + ': ' + who.join(' & ') + ' (' + g.top + ' vote' + (g.top === 1 ? '' : 's') + ')', zh: (t.zh || '最可能') + '：' + who.join('、') + '（' + g.top + '票）' } });
       // Counts only, never names: the card promises nobody sees who voted for whom. Each phone shows its own +1.
-      if (g.crowdPts) lines.push({ text: g.right.length ? g.right.length + (g.right.length === 1 ? ' person' : ' people') + ' voted with the crowd' : 'Nobody voted with the crowd', pts: g.right.length ? '+1 each' : '' });
-      else lines.push({ text: 'Under 6 players, votes stay fully secret: no crowd points' });
-    } else lines.push({ text: 'No votes came in this time.' });
-    lines.push({ text: api.leader.name + (g.prediction ? ' predicted ' + api.name(g.prediction) + (g.predRight ? ': right!' : ': not this time') : ' made no prediction'), pts: g.predRight ? '+2 ' + api.leader.name : '' });
-    api.finish({ title: g.winners && g.winners.length === 1 ? api.name(g.winners[0]) + ' is most likely!' : (g.winners && g.winners.length ? 'It\'s a tie!' : 'Who\'s most likely'), lines: lines });
+      if (g.crowdPts) lines.push({ text: g.right.length ? { en: g.right.length + (g.right.length === 1 ? ' person' : ' people') + ' voted with the crowd', zh: g.right.length + '人跟大家投得一样' } : { en: 'Nobody voted with the crowd', zh: '没人跟大家投得一样' }, pts: g.right.length ? { en: '+1 each', zh: '各+1' } : '' });
+      else lines.push({ text: { en: 'Under 6 players, votes stay fully secret: no crowd points', zh: '不到6人，投票完全保密：不加跟票分' } });
+    } else lines.push({ text: { en: 'No votes came in this time.', zh: '这次没人投票。' } });
+    var ln = api.leader.name;
+    lines.push({ text: g.prediction ? { en: ln + ' predicted ' + api.name(g.prediction) + (g.predRight ? ': right!' : ': not this time'), zh: ln + '猜' + api.name(g.prediction) + (g.predRight ? '：猜对了！' : '：这次没猜中') } : { en: ln + ' made no prediction', zh: ln + '没有预测' }, pts: g.predRight ? '+2 ' + ln : '' });
+    api.finish({ title: g.winners && g.winners.length === 1 ? { en: api.name(g.winners[0]) + ' is most likely!', zh: api.name(g.winners[0]) + '最可能！' } : (g.winners && g.winners.length ? { en: 'It\'s a tie!', zh: '平手！' } : { en: 'Who\'s most likely', zh: '谁最可能' }), lines: lines });
   }
 
   PDR.registerGame({
@@ -197,11 +199,11 @@
       var h = '<div class="rg-mostlikely host-game">';
       h += '<div class="hg-prompt card">' + R.bi(v.prompt, 'xl') + '</div>';
       if (v.step === 'prompt') {
-        h += R.cue('📢', R.esc(R.leaderName()) + ' reads it', '大声读出来', 'hg-line') +
-          '<div class="hg-line muted"><span aria-label="Voting opens on every phone in">🗳️ ⏱️</span> ' + R.timer(v.endAt) + '</div>';
+        h += R.cue('📢', R.esc(R.leaderName()) + ' reads it', R.esc(R.leaderName()) + '大声读出来', 'hg-line') +
+          '<div class="hg-line muted"><span aria-label="' + PD.L('Voting opens on every phone in', '手机投票马上开始') + '">🗳️ ⏱️</span> ' + R.timer(v.endAt) + '</div>';
       } else if (v.step === 'vote') {
-        h += '<div class="hg-row"><div class="hg-big"><span aria-hidden="true">🗳️</span> Vote! · <span lang="zh-Hans">用手机投票</span></div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
-          '<div class="hg-count">Votes in: <b>' + v.voted.length + '</b> / ' + v.active.length + '</div>' +
+        h += ('<div class="hg-row"><div class="hg-big"><span aria-hidden="true">🗳️</span> ' + PD.L('Vote!', '用手机投票') + '</div>') + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
+          '<div class="hg-count">' + PD.L('Votes in: ', '已投：') + '<b>' + v.voted.length + '</b> / ' + v.active.length + '</div>' +
           '<div class="av-row">' + v.expected.map(function (id) {
             var done = v.voted.indexOf(id) >= 0;
             return '<div class="av-tick' + (done ? ' done' : '') + (v.active.indexOf(id) < 0 ? ' off' : '') + '">' + R.av(id, 'm') +
@@ -217,17 +219,17 @@
             '<div class="hg-track"><div class="hg-fill" style="width:' + Math.round(100 * b.n / max) + '%"></div></div>' +
             '<div class="hg-n">' + b.n + '</div></div>';
         }).join('') + '</div>';
-        if (v.step === 'reveal') h += '<div class="hg-drum" aria-label="Drumroll: ' + (v.total - v.bars.length) + ' to go">🥁 ' + (v.total - v.bars.length) + '</div>';
+        if (v.step === 'reveal') h += '<div class="hg-drum" aria-label="' + PD.L('Drumroll: ' + (v.total - v.bars.length) + ' to go', '还剩' + (v.total - v.bars.length) + '个') + '">🥁 ' + (v.total - v.bars.length) + '</div>';
         if (v.winners && v.winners.length) {
           h += '<div class="hg-winner pop">' + R.crown() + '<div class="hg-wname">' + v.winners.map(function (id) { return R.esc(R.name(id)); }).join(' & ') + '</div>' +
-            '<div class="hg-wtitle">' + R.esc(v.title.en) + (v.title.zh ? ' · <span lang="zh-Hans">' + R.esc(v.title.zh) + '</span>' : '') + '</div>' +
-            (v.winners.length > 1 ? '<div class="hg-line" aria-label="It\'s a tie! Votes for any of them count.">🤝 Tie! · <span lang="zh-Hans">平手</span></div>' : '') + '</div>';
+            '<div class="hg-wtitle">' + PDR.zhSpan(R.esc(PD.t(v.title))) + '</div>' +
+            (v.winners.length > 1 ? ('<div class="hg-line" aria-label="' + PD.L('It\'s a tie! Votes for any of them count.', '平手！投给其中任何一位都算。') + '">🤝 ' + PD.L('Tie!', '平手') + '</div>') : '') + '</div>';
         }
         if (v.step === 'points') {
           h += '<ul class="list hg-pts">' +
-            (v.crowdPts ? '<li><span class="pts">' + (v.nRight ? '+1 each' : '') + '</span>' + (v.nRight ? '🎯 ' + v.nRight + (v.nRight === 1 ? ' person' : ' people') + ' · 📱 <span lang="zh-Hans">看手机</span>' : '🎯 Nobody · <span lang="zh-Hans">没有人</span>') + '</li>' : '<li aria-label="Under 6 players, votes stay fully secret: no crowd points.">🤫 Under 6: no crowd points · <span lang="zh-Hans">6人以下不加分</span></li>') +
+            (v.crowdPts ? '<li><span class="pts">' + (v.nRight ? PD.L('+1 each', '各+1') : '') + '</span>' + (v.nRight ? '🎯 ' + PD.L(v.nRight + (v.nRight === 1 ? ' person' : ' people') + ' · 📱 check your phone', v.nRight + '人 · 📱 看手机') : ('🎯 ' + PD.L('Nobody', '没有人'))) + '</li>' : ('<li aria-label="' + PD.L('Under 6 players, votes stay fully secret: no crowd points.', '不到6人，投票完全保密：不加跟票分。') + '">🤫 ' + PD.L('Under 6: no crowd points', '6人以下不加分') + '</li>')) +
             '<li><span class="pts">' + (v.predRight ? '+2' : '') + '</span>🔮 ' + R.esc(R.leaderName()) + ' → ' + (v.prediction ? R.esc(R.name(v.prediction)) + (v.predRight ? ' ✓' : ' ✗') : '—') + '</li>' +
-            '</ul><div class="hg-line muted" aria-label="Counts only. Nobody sees who voted for whom.">🤫 Counts only · <span lang="zh-Hans">只显示票数</span></div>';
+            ('</ul><div class="hg-line muted" aria-label="' + PD.L('Counts only. Nobody sees who voted for whom.', '只显示票数，没人知道谁投了谁。') + '">🤫 ' + PD.L('Counts only', '只显示票数') + '</div>');
         }
       }
       return h + '</div>';
@@ -238,7 +240,7 @@
       var small = '<div class="card ph-prompt">' + R.bi(v.prompt, 'm') + '</div>';
       if (v.step === 'prompt') {
         h += small;
-        if (v.leader) h += R.cue('📢', 'Read it out', '大声读', 'ph-task') + R.gbtn('🗳️ Open voting · 开始投票', 'begin', '', 'primary wide');
+        if (v.leader) h += R.cue('📢', 'Read it out', '大声读', 'ph-task') + R.gbtn(('🗳️ ' + PD.L('Open voting', '开始投票')), 'begin', '', 'primary wide');
         else h += R.lookUp('📢 ' + R.esc(v.leaderName));
       } else if (v.step === 'vote') {
         h += small;
@@ -249,8 +251,8 @@
           h += R.mascot('shh', 'mascot xs') + R.cue('🗳️', 'Tap one name', '选一个人', 'ph-task') +
             R.choiceGrid(v.choices, 'vote', { self: true });
         } else {
-          h += R.locked('Vote locked ✓ · 已投票', '🗳️ ' + R.esc(R.name(v.myVote)) + (v.myPrediction ? ' · 🔮 ' + R.esc(R.name(v.myPrediction)) : '')) +
-            '<div class="muted center">' + (v.waiting ? '⏳ ' + v.waiting : '✅ All in!') + '</div>';
+          h += R.locked(PD.L('Vote locked ✓', '已投票'), '🗳️ ' + R.esc(R.name(v.myVote)) + (v.myPrediction ? ' · 🔮 ' + R.esc(R.name(v.myPrediction)) : '')) +
+            '<div class="muted center">' + (v.waiting ? '⏳ ' + v.waiting : '✅ ' + PD.L('All in!', '都投完了！')) + '</div>';
         }
         h += '<div class="center">' + R.timer(v.endAt) + '</div>';
       } else if (v.step === 'reveal' || v.step === 'crown') {
@@ -260,7 +262,7 @@
           R.ptsBig(v.pts) +
           (v.myVote ? '<div>🗳️ <b>' + R.esc(R.name(v.myVote)) + '</b> ' + (v.gotIt ? (v.crowdPts ? '+1 ✓' : '✓') : '✗') + '</div>' : '<div>🗳️ —</div>') +
           (v.leader ? '<div>🔮 <b>' + (v.myPrediction ? R.esc(R.name(v.myPrediction)) : '—') + '</b>' + (v.predRight ? ' ✓ +2' : '') + '</div>' : '') + '</div>';
-        if (v.leader) h += R.gbtn('⏭ Next · 下一步', 'next', '', 'gold wide');
+        if (v.leader) h += R.gbtn(('⏭ ' + PD.L('Next', '下一步')), 'next', '', 'gold wide');
       }
       return h + '</div>';
     },

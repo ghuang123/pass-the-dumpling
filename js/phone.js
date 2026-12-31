@@ -33,7 +33,7 @@
       if (conn !== c) return;
       retry = 0;
       lastMsgAt = Date.now();
-      c.send({ t: 'hello', token: myToken() });
+      c.send({ t: 'hello', token: myToken(), lang: PD.lang });
     });
     c.onError(function (t) { lastErr = t; });
     c.onMessage(function (m) { if (conn === c) onMsg(m); });
@@ -86,18 +86,18 @@
         render();
         break;
       case 'err':
-        if (m.code === 'dup') { msg = (m.name || 'That name') + ' is already here. Try ' + (m.name || 'Mom') + '2 or a nickname.'; ui.msg = msg; }
-        else if (m.code === 'word') { msg = 'Try another word 🙂'; ui.msg = msg; }
-        else if (m.code === 'name') { msg = 'Type your name first.'; ui.msg = msg; }
-        else if (m.code === 'taken') { msg = 'Someone already took that seat.'; who = m.rejoin || who; }
+        if (m.code === 'dup') { msg = PD.L((m.name || 'That name') + ' is already here. Try ' + (m.name || 'Mom') + '2 or a nickname.', (m.name || '这个名字') + '已经有人用了。试试' + (m.name || '妈妈') + '2或小名。'); ui.msg = msg; }
+        else if (m.code === 'word') { msg = PD.L('Try another word 🙂', '换个词吧 🙂'); ui.msg = msg; }
+        else if (m.code === 'name') { msg = PD.L('Type your name first.', '先输入名字。'); ui.msg = msg; }
+        else if (m.code === 'taken') { msg = PD.L('Someone already took that seat.', '这个位置已经有人了。'); who = m.rejoin || who; }
         pendingJoin = false;
         render();
         break;
       case 'removed':
         store.token = null; saveStore();
         view = null; joinedOnce = false; screen = 'join';
-        msg = 'You were taken out of the lobby. Join again if that was a mistake.';
-        send({ t: 'hello', token: null });
+        msg = PD.L('You were taken out of the lobby. Join again if that was a mistake.', '你被移出了大厅。如果是误操作，请重新加入。');
+        send({ t: 'hello', token: null, lang: PD.lang });
         render();
         break;
       case 'replaced':
@@ -114,11 +114,11 @@
 
   function sendJoin() {
     var name = PDR.tidyName(form.name || store.name || '');
-    if (!name) { msg = 'Type your name first.'; pendingJoin = false; render(); return; }
-    if (!PDR.cleanText(name)) { msg = 'Try another word 🙂'; pendingJoin = false; render(); return; }
+    if (!name) { msg = PD.L('Type your name first.', '先输入名字。'); pendingJoin = false; render(); return; }
+    if (!PDR.cleanText(name)) { msg = PD.L('Try another word 🙂', '换个词吧 🙂'); pendingJoin = false; render(); return; }
     store.name = name; store.outfit = form.outfit || store.outfit || 'red'; store.acc = form.acc || store.acc || 'none';
     store.style = form.style || store.style || ''; store.fig = form.fig || store.fig || ''; saveStore();
-    if (conn && conn.open) { send({ t: 'join', name: name, outfit: store.outfit, acc: store.acc, style: store.style, fig: store.fig }); pendingJoin = false; }
+    if (conn && conn.open) { send({ t: 'join', name: name, outfit: store.outfit, acc: store.acc, style: store.style, fig: store.fig, lang: PD.lang }); pendingJoin = false; }
     else { pendingJoin = true; connect(); }
   }
 
@@ -175,7 +175,7 @@
   function swatches(sel) {
     var O = (PD.avatar && PD.avatar.OUTFITS) || {};
     return '<div class="av-swatches">' + OUTFITS.map(function (k) {
-      return '<button type="button" class="av-sw" data-outfit="' + k + '" aria-pressed="' + (sel === k) + '" aria-label="' + esc(O[k] ? O[k].en : k) + '" style="background:' + esc(O[k] ? O[k].c : '#ccc') + '"></button>';
+      return '<button type="button" class="av-sw" data-outfit="' + k + '" aria-pressed="' + (sel === k) + '" aria-label="' + esc(O[k] ? PD.t(O[k]) : k) + '" style="background:' + esc(O[k] ? O[k].c : '#ccc') + '"></button>';
     }).join('') + '</div>';
   }
 
@@ -185,22 +185,22 @@
     var me = { id: 'me', name: name || '?', outfit: outfit, acc: form.acc || store.acc || 'none', style: form.style || store.style || '', fig: form.fig || store.fig || '' };
     var rejoin = (who || []).filter(Boolean);
     return '<div class="join">' +
-      '<div class="join-head">' + PD.mascot('happy', 'mascot sm') + '<div><div class="title">Join the game</div><div class="muted" lang="zh-Hans">加入游戏 · jiārù yóuxì</div></div></div>' +
-      (rejoin.length ? '<div class="card rejoin"><div class="rj-h">👋 Are you one of these? · 你是其中一位吗？</div><div class="muted" aria-label="Tap your name to get your seat and points back.">👆 Tap your name · <span lang="zh-Hans">点你的名字</span></div><div class="choice-grid">' +
+      '<div class="join-head">' + PD.mascot('happy', 'mascot sm') + '<div><div class="title">' + PD.L('Join the game', '加入游戏') + '</div></div>' + PD.langPill('join-lang') + '</div>' +
+      (rejoin.length ? ('<div class="card rejoin"><div class="rj-h">👋 ' + PD.L('Are you one of these?', '你是其中一位吗？') + '</div><div class="muted" aria-label="' + PD.L('Tap your name to get your seat and points back.', '点你的名字，找回座位和分数。') + '">👆 ' + PD.L('Tap your name', '点你的名字') + '</div><div class="choice-grid">') +
         rejoin.map(function (p) { return '<button type="button" class="choice" data-claim="' + esc(p.id) + '">' + (PD.avatarHTML ? PD.avatarHTML(p, 's', { bob: false }) : '') + '<span class="choice-n">' + esc(p.name) + '</span></button>'; }).join('') +
-        '</div><div class="muted center">⬇️ New name · <span lang="zh-Hans">新名字</span></div></div>' : '') +
+        ('</div><div class="muted center">⬇️ ' + PD.L('New name', '新名字') + '</div></div>') : '') +
       '<form class="join-form" data-joinform="1">' +
-      '<label class="lbl" for="jcode">🔑 Room code · 房间号</label>' +
-      '<input id="jcode" class="code-in" data-keep="code" value="' + esc(code) + '" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" inputmode="text" aria-label="Room code">' +
-      '<label class="lbl" for="jname">✍️ Your name · 名字</label>' +
-      '<input id="jname" class="name-in" data-keep="name" value="' + esc(name) + '" maxlength="12" autocomplete="nickname" enterkeyhint="go" placeholder="Name · 名字" aria-label="Your name">' +
+      ('<label class="lbl" for="jcode">🔑 ' + PD.L('Room code', '房间号') + '</label>') +
+      '<input id="jcode" class="code-in" data-keep="code" value="' + esc(code) + '" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" inputmode="text" aria-label="' + PD.L('Room code', '房间号') + '">' +
+      ('<label class="lbl" for="jname">✍️ ' + PD.L('Your name', '名字') + '</label>') +
+      '<input id="jname" class="name-in" data-keep="name" value="' + esc(name) + ('" maxlength="12" autocomplete="nickname" enterkeyhint="go" placeholder="' + PD.L('Name', '名字') + '" aria-label="' + PD.L('Your name', '你的名字') + '">') +
       '<div class="join-av"><div class="join-prev">' + (PD.avatarHTML ? PD.avatarHTML(me, 'm') : '') + '</div><div class="stack">' +
-      (PD.avatar && PD.avatar.pickerHTML ? PD.avatar.pickerHTML(me, { compact: true }) : '<div class="lbl">👗 Outfit · 衣服</div>' + swatches(outfit)) +
-      '<button type="button" class="btn ghost small" data-selfie="1" aria-label="Add a selfie (optional)">🤳 Selfie? · 自拍</button></div></div>' +
-      '<div class="muted small-note" aria-label="Your photo stays on your phone and is only sent to the big screen for tonight.">🔒 Tonight only · 只用今晚</div>' +
+      (PD.avatar && PD.avatar.pickerHTML ? PD.avatar.pickerHTML(me, { compact: true }) : ('<div class="lbl">👗 ' + PD.L('Outfit', '衣服') + '</div>') + swatches(outfit)) +
+      ('<button type="button" class="btn ghost small" data-selfie="1" aria-label="' + PD.L('Add a selfie (optional)', '加一张自拍（可选）') + '">🤳 ' + PD.L('Selfie?', '自拍') + '</button></div></div>') +
+      ('<div class="muted small-note" aria-label="' + PD.L('Your photo stays on your phone and is only sent to the big screen for tonight.', '照片留在你的手机里，只在今晚发给大屏幕。') + '">🔒 ' + PD.L('Tonight only', '只用今晚') + '</div>') +
       (msg ? '<div class="form-msg err" role="alert">' + esc(msg) + '</div>' : '') +
-      (started ? '<div class="muted" aria-label="The game already started: you\'ll join at the next turn, or watch if the room is full.">⏭ Join next turn · 下一轮加入</div>' : '') +
-      '<button type="submit" class="btn primary wide tall">▶ Join · 加入</button>' +
+      (started ? ('<div class="muted" aria-label="' + PD.L('The game already started: you\'ll join at the next turn, or watch if the room is full.', '游戏已经开始：你会在下一轮加入；房间满了就先观看。') + '">⏭ ' + PD.L('Join next turn', '下一轮加入') + '</div>') : '') +
+      ('<button type="submit" class="btn primary wide tall">▶ ' + PD.L('Join', '加入') + '</button>') +
       '</form></div>';
   }
 
@@ -225,21 +225,21 @@
         var o2 = PDR.phoneScreen(view, R2);
         top = o2.top; body = '<div class="dim">' + o2.body + '</div>';
       }
-      over = '<div class="lost-banner" role="status">' + PD.mascot('sleepy', 'mascot xs') + '<div class="spinner" aria-hidden="true"></div><div><b>📺 Waiting for the big screen…</b> <span lang="zh-Hans">等大屏幕</span><div class="muted" aria-label="Room ' + esc(code) + '. Reconnecting by itself.">🔑 ' + esc(code) + ' · 📶…</div></div>' +
-        '<button type="button" class="btn small" data-retry="1">🔁 Try now · 重试</button></div>';
+      over = '<div class="lost-banner" role="status">' + PD.mascot('sleepy', 'mascot xs') + '<div class="spinner" aria-hidden="true"></div><div><b>📺 ' + PD.L('Waiting for the big screen…', '等大屏幕…') + '</b><div class="muted" aria-label="' + PD.L('Room ' + esc(code) + '. Reconnecting by itself.', '房间' + esc(code) + '，正在自动重连') + '">🔑 ' + esc(code) + ' · 📶…</div></div>' +
+        ('<button type="button" class="btn small" data-retry="1">🔁 ' + PD.L('Try now', '重试') + '</button></div>');
     } else if (screen === 'noroom') {
-      body = '<div class="ph-center">' + PD.mascot('happy', 'mascot sm') + '<div class="ph-big">🤔 No room ' + esc(code) + '</div><div class="ph-task">📺 Check the code · <span lang="zh-Hans">核对房间号</span></div></div>' +
-        '<form class="join-form" data-codeform="1"><input class="code-in" data-keep="code" value="' + esc(code) + '" maxlength="4" autocapitalize="characters" aria-label="Room code"><button type="submit" class="btn primary wide">🔁 Try again · 重试</button></form>';
+      body = '<div class="ph-center">' + PD.mascot('happy', 'mascot sm') + '<div class="ph-big">🤔 ' + PD.L('No room ', '没有房间') + esc(code) + ('</div><div class="ph-task">📺 ' + PD.L('Check the code', '核对房间号') + '</div></div>') +
+        '<form class="join-form" data-codeform="1"><input class="code-in" data-keep="code" value="' + esc(code) + ('" maxlength="4" autocapitalize="characters" aria-label="' + PD.L('Room code', '房间号') + '"><button type="submit" class="btn primary wide">🔁 ' + PD.L('Try again', '重试') + '</button></form>');
     } else if (screen === 'nolib') {
-      body = '<div class="ph-center"><div class="ph-big">📶 Can\'t connect · <span lang="zh-Hans">连不上</span></div><div class="ph-task" aria-label="The connection library didn\'t load. Check your internet, then reload.">🌐 Check internet · <span lang="zh-Hans">检查网络</span></div><button type="button" class="btn primary wide" data-reload="1">🔁 Reload · 刷新</button></div>';
+      body = ('<div class="ph-center"><div class="ph-big">📶 ' + PD.L('Can\'t connect', '连不上') + '</div><div class="ph-task" aria-label="' + PD.L('The connection library didn\'t load. Check your internet, then reload.', '连接组件没加载出来。检查网络后刷新。') + '">🌐 ' + PD.L('Check internet', '检查网络') + '</div><button type="button" class="btn primary wide" data-reload="1">🔁 ' + PD.L('Reload', '刷新') + '</button></div>');
     } else if (screen === 'replaced') {
-      body = '<div class="ph-center"><div class="ph-big">📱 Opened somewhere else · <span lang="zh-Hans">在别处打开了</span></div><button type="button" class="btn primary wide" data-retry="1">👆 Use this phone · 用这个手机</button></div>';
+      body = ('<div class="ph-center"><div class="ph-big">📱 ' + PD.L('Opened somewhere else', '在别处打开了') + '</div><button type="button" class="btn primary wide" data-retry="1">👆 ' + PD.L('Use this phone', '用这个手机') + '</button></div>');
     } else if (screen === 'ended') {
-      body = '<div class="ph-center">' + PD.mascot('celebrate', 'mascot') + '<div class="ph-big">Thanks for playing! 新年快乐！</div><div class="muted">🔒 Room closed · <span lang="zh-Hans">房间已关</span></div></div>';
+      body = '<div class="ph-center">' + PD.mascot('celebrate', 'mascot') + ('<div class="ph-big">' + PD.L('Thanks for playing!', '新年快乐！') + '</div><div class="muted">🔒 ' + PD.L('Room closed', '房间已关') + '</div></div>');
     } else if (screen === 'join') {
       body = joinScreen();
     } else {
-      body = '<div class="ph-center"><div class="spinner" aria-hidden="true"></div><div class="ph-task">📶 Connecting · <span lang="zh-Hans">连接中</span> 🔑 ' + esc(code) + '</div></div>' +
+      body = ('<div class="ph-center"><div class="spinner" aria-hidden="true"></div><div class="ph-task">📶 ' + PD.L('Connecting', '连接中') + ' 🔑 ') + esc(code) + '</div></div>' +
         (who === null ? '' : joinScreen());
     }
     if (PD.theme) {
@@ -259,7 +259,7 @@
       var el = els[i];
       if (el.hasAttribute('data-frozen')) continue;
       var s = Math.max(0, Math.ceil((+el.getAttribute('data-end') - t) / 1000));
-      var txt = el.hasAttribute('data-count') ? (s > 0 ? String(s) : 'Go!') : String(s);
+      var txt = el.hasAttribute('data-count') ? (s > 0 ? String(s) : PD.L('Go!', '开始！')) : String(s);
       if (el.textContent !== txt) el.textContent = txt;
       if (!el.hasAttribute('data-count')) el.classList.toggle('low', s <= 5);
       var wb = el.closest ? el.closest('[data-warnbox]') : null;
@@ -350,8 +350,8 @@
     if (f.hasAttribute('data-rename')) { // lobby: change my name
       var ni = f.querySelector('[name="v"]');
       var nn = PDR.tidyName(ni ? ni.value : '');
-      if (!nn) { ui.msg = 'Type your name first.'; render(); return; }
-      if (!PDR.cleanText(nn)) { ui.msg = 'Try another word 🙂'; render(); return; }
+      if (!nn) { ui.msg = PD.L('Type your name first.', '先输入名字。'); render(); return; }
+      if (!PDR.cleanText(nn)) { ui.msg = PD.L('Try another word 🙂', '换个词吧 🙂'); render(); return; }
       ui.msg = ''; ui.rename = null;
       store.name = nn; saveStore();
       send({ t: 'profile', name: nn });
@@ -361,7 +361,7 @@
     if (f.hasAttribute('data-joinform') || f.hasAttribute('data-codeform')) {
       var before = code;
       readForm();
-      if (!PDR.validCode(code)) { msg = 'Room codes are 4 letters, like ABCD.'; render(); return; }
+      if (!PDR.validCode(code)) { msg = PD.L('Room codes are 4 letters, like ABCD.', '房间号是4个字母，比如 ABCD。'); render(); return; }
       try { history.replaceState(null, '', location.pathname + '?room=' + code + (kind === 'local' ? '&local=1' : '')); } catch (e) { /* ignore */ }
       if (f.hasAttribute('data-codeform')) { screen = 'connecting'; who = null; connect(); return; }
       if (code !== before || !conn) { pendingJoin = true; form.name = form.name || store.name; store.name = PDR.tidyName(form.name); connect(); return; }
@@ -372,7 +372,7 @@
     if (action) {
       var input = f.querySelector('[name="v"]');
       var val = input ? String(input.value || '').trim() : '';
-      if (val && !PDR.cleanText(val)) { ui.msg = 'Try another word 🙂'; render(); return; }
+      if (val && !PDR.cleanText(val)) { ui.msg = PD.L('Try another word 🙂', '换个词吧 🙂'); render(); return; }
       ui.msg = '';
       send({ t: 'act', a: action, v: val });
       if (input) { input.value = ''; try { input.blur(); } catch (e) { /* ignore */ } }
@@ -424,6 +424,8 @@
       app.innerHTML = '<div id="pt"></div><main id="pb"></main><div id="po"></div>';
       regions = { top: document.getElementById('pt'), body: document.getElementById('pb'), over: document.getElementById('po') };
       document.addEventListener('click', onClick);
+      // EN | 中文: re-render this phone now and ask the host to word this phone's view the same way.
+      PD.onLang(function (l) { send({ t: 'lang', lang: l }); render(); });
       document.addEventListener('submit', onSubmit);
       document.addEventListener('input', onInput);
       document.addEventListener('keydown', onKeyDown);

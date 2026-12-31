@@ -59,10 +59,11 @@
     g.finished = true;
     var n = gotCount(g);
     if (n) api.award(api.leader.id, n);
-    var lines = [{ text: api.leader.name + ' guessed ' + n + ' word' + (n === 1 ? '' : 's') + (g.deck ? ' (' + g.deck.name.en + ')' : ''), pts: n ? '+' + n + ' ' + api.leader.name : '' }];
-    if (best) { api.award(best, 1); lines.push({ text: 'Best clues: ' + api.name(best), pts: '+1 ' + api.name(best) }); }
-    else lines.push({ text: 'Best clues: nobody picked this time.' });
-    api.finish({ title: n ? n + ' word' + (n === 1 ? '' : 's') + ' guessed!' : 'Time\'s up!', lines: lines });
+    var ln = api.leader.name;
+    var lines = [{ text: { en: ln + ' guessed ' + n + ' word' + (n === 1 ? '' : 's') + (g.deck ? ' (' + g.deck.name.en + ')' : ''), zh: ln + '猜对了' + n + '个词' + (g.deck ? '（' + (g.deck.name.zh || g.deck.name.en) + '）' : '') }, pts: n ? '+' + n + ' ' + ln : '' }];
+    if (best) { api.award(best, 1); lines.push({ text: { en: 'Best clues: ' + api.name(best), zh: '最佳提示：' + api.name(best) }, pts: '+1 ' + api.name(best) }); }
+    else lines.push({ text: { en: 'Best clues: nobody picked this time.', zh: '最佳提示：这次没选。' } });
+    api.finish({ title: n ? { en: n + ' word' + (n === 1 ? '' : 's') + ' guessed!', zh: '猜对了' + n + '个词！' } : { en: 'Time\'s up!', zh: '时间到！' }, lines: lines });
   }
 
   PDR.registerGame({
@@ -200,22 +201,23 @@
       var h = '<div class="rg-forehead host-game">';
       var L = R.esc(R.leaderName());
       if (v.step === 'category') {
-        h += R.cue('🗂️', L + ' picks a category', '选类别', 'hg-big') + '<div class="hg-line muted">' + R.timer(v.endAt) + '</div>';
+        h += R.cue('🗂️', L + ' picks a category', L + '选类别', 'hg-big') + '<div class="hg-line muted">' + R.timer(v.endAt) + '</div>';
       } else if (v.step === 'ready') {
-        h += R.cue('📱', L + ': phone on forehead!', '把手机举在额头上', 'hg-big') +
-          (R.pics('forehead', 'big') || '<ol class="hg-steps"><li>Phone on forehead, screen facing out. No peeking!</li><li>Everyone else: read the word on <b>your</b> phone and shout clues.</li><li>' + L + ': tap the <b>right</b> side for got it, <b>left</b> to pass.</li></ol>') +
-          '<div class="hg-line" aria-label="' + (v.deck ? R.esc(v.deck.name.en) + ', ' : '') + v.secs + ' seconds, +1 per word">' + (v.deck ? '🗂️ ' + R.esc(v.deck.name.en) + ' · ' : '') + '⏱️ ' + v.secs + ' s · ✅ +1</div>' +
+        h += R.cue('📱', L + ': phone on forehead!', L + '：把手机举在额头上', 'hg-big') +
+          (R.pics('forehead', 'big') || PD.L('<ol class="hg-steps"><li>Phone on forehead, screen facing out. No peeking!</li><li>Everyone else: read the word on <b>your</b> phone and shout clues.</li><li>' + L + ': tap the <b>right</b> side for got it, <b>left</b> to pass.</li></ol>',
+            '<ol class="hg-steps"><li>手机放在额头上，屏幕朝外，不许偷看！</li><li>其他人：看<b>自己</b>手机上的词，大声给提示。</li><li>' + L + '：点<b>右边</b>是猜对，点<b>左边</b>是跳过。</li></ol>')) +
+          '<div class="hg-line" aria-label="' + (v.deck ? R.esc(PD.t(v.deck.name)) + PD.L(', ', '，') : '') + PD.L(v.secs + ' seconds, +1 per word', v.secs + '秒，每个词+1') + '">' + (v.deck ? '🗂️ ' + R.esc(PD.t(v.deck.name)) + ' · ' : '') + '⏱️ ' + v.secs + PD.L(' s', '秒') + ' · ✅ +1</div>' +
           R.readyClock(v.endAt, { tick: true, big: true });
       } else if (v.step === 'count') {
-        h += '<div class="hg-count-in">' + R.countIn(v.endAt) + '</div>' + R.cue('📱', 'Forehead, ' + L + '!', '举到额头上', 'hg-big');
+        h += '<div class="hg-count-in">' + R.countIn(v.endAt) + '</div>' + R.cue('📱', 'Forehead, ' + L + '!', L + '，举到额头上！', 'hg-big');
       } else if (v.step === 'play') {
         h += '<div class="fh-host-play"><div class="fh-host-timer">' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
-          '<div class="fh-host-score"><div class="fh-got">✓ ' + v.got + '</div><div class="fh-pass" aria-label="Passed ' + v.passed + '">⏭ ' + v.passed + '</div></div>' +
-          (v.last ? '<div class="fh-last ' + v.last + ' pop" data-seq="' + v.seq + '">' + (v.last === 'got' ? 'GOT IT! 猜对了' : 'PASS 跳过') + '</div>' : '<div class="fh-last">Go! 开始！</div>') +
+          '<div class="fh-host-score"><div class="fh-got">✓ ' + v.got + '</div><div class="fh-pass" aria-label="' + PD.L('Passed ', '跳过') + v.passed + '">⏭ ' + v.passed + '</div></div>' +
+          (v.last ? '<div class="fh-last ' + v.last + ' pop" data-seq="' + v.seq + '">' + (v.last === 'got' ? PD.L('GOT IT!', '猜对了！') : PD.L('PASS', '跳过')) + '</div>' : '<div class="fh-last">' + PD.L('Go!', '开始！') + '</div>') +
           R.cue('🗣️', 'Clue! Don\'t say it', '别说出这个词', 'hg-line') + '</div>';
       } else {
-        h += '<div class="hg-big" aria-label="Time\'s up! ' + v.got + ' guessed">⏰ Time\'s up! ✅ ' + v.got + ' · <span lang="zh-Hans">时间到</span></div>' + R.wordList(v.list, v.buzzer) +
-          (v.step === 'best' ? R.cue('🌟', L + ' picks the best clue', '选最佳提示', 'hg-line') : R.cue('📋', L + ' checks the list', '检查清单', 'hg-line muted'));
+        h += '<div class="hg-big" aria-label="' + PD.L('Time\'s up! ' + v.got + ' guessed', '时间到！猜对' + v.got + '个') + '">⏰ ' + PD.L('Time\'s up!', '时间到！') + ' ✅ ' + v.got + '</div>' + R.wordList(v.list, v.buzzer) +
+          (v.step === 'best' ? R.cue('🌟', L + ' picks the best clue', L + '选最佳提示', 'hg-line') : R.cue('📋', L + ' checks the list', L + '检查清单', 'hg-line muted'));
       }
       return h + '</div>';
     },
@@ -224,40 +226,41 @@
       var h = '<div class="rg-forehead phone-game' + (v.step === 'play' ? ' fh-playing' + (v.leader ? ' fh-leader' : '') : '') + '">';
       if (v.step === 'category') {
         if (v.leader) h += R.cue('🗂️', 'Pick a category', '选一个类别', 'ph-task') + R.deckGrid(v.decks, 'cat');
-        else h += R.lookUp('🗂️ ' + R.esc(v.leaderName) + ' is picking a category');
+        else h += R.lookUp('🗂️ ' + PD.L(R.esc(v.leaderName) + ' is picking a category', R.esc(v.leaderName) + '在选类别'));
       } else if (v.step === 'ready') {
         if (v.leader) {
           h += R.cue('📱', 'You guess!', '你来猜', 'ph-task') +
-            (R.pics('forehead', 'sm') || '<ol class="ph-steps"><li>Tap Start, then hold this phone on your forehead, screen facing out.</li><li>Listen to the clues and shout your guess.</li><li>Tap the <b>right</b> side: got it. <b>Left</b> side: pass.</li></ol>') +
-            '<div class="muted center" aria-label="' + v.secs + ' seconds, +1 per word">⏱️ ' + v.secs + ' s · ✅ +1</div>' + R.readyClock(v.endAt) + R.gbtn('▶ Start · 开始', 'start', '', 'primary wide tall');
+            (R.pics('forehead', 'sm') || PD.L('<ol class="ph-steps"><li>Tap Start, then hold this phone on your forehead, screen facing out.</li><li>Listen to the clues and shout your guess.</li><li>Tap the <b>right</b> side: got it. <b>Left</b> side: pass.</li></ol>',
+              '<ol class="ph-steps"><li>点开始，然后把手机举在额头上，屏幕朝外。</li><li>听提示，大声猜。</li><li>点<b>右边</b>：猜对。点<b>左边</b>：跳过。</li></ol>')) +
+            '<div class="muted center" aria-label="' + PD.L(v.secs + ' seconds, +1 per word', v.secs + '秒，每个词+1') + '">⏱️ ' + v.secs + PD.L(' s', '秒') + ' · ✅ +1</div>' + R.readyClock(v.endAt) + R.gbtn(('▶ ' + PD.L('Start', '开始')), 'start', '', 'primary wide tall');
         } else {
           h += R.cue('🗣️', 'Give clues!', '给提示', 'ph-task') + R.cue('🤐', 'Don\'t say the word', '别说出这个词', 'card') + R.lookUp('📱 ' + R.esc(v.leaderName) + (v.endAt ? ' · ⏱️ ' + R.timer(v.endAt) : '')) +
-            (v.vip ? R.gbtn('▶ Start for ' + R.esc(v.leaderName) + ' · 帮忙开始', 'start', '', 'ghost wide') : '');
+            (v.vip ? R.gbtn('▶ ' + PD.L('Start for ' + R.esc(v.leaderName), '帮' + R.esc(v.leaderName) + '开始'), 'start', '', 'ghost wide') : '');
         }
       } else if (v.step === 'count') {
-        h += '<div class="ph-count">' + R.countIn(v.endAt) + '</div><div class="ph-task center">' + (v.leader ? '📱 Forehead now! · <span lang="zh-Hans">举到额头上！</span>' : '🗣️ Get ready! · <span lang="zh-Hans">准备给提示</span>') + '</div>';
+        h += '<div class="ph-count">' + R.countIn(v.endAt) + '</div><div class="ph-task center">' + (v.leader ? ('📱 ' + PD.L('Forehead now!', '举到额头上！')) : ('🗣️ ' + PD.L('Get ready!', '准备给提示'))) + '</div>';
       } else if (v.step === 'play') {
         if (v.leader) {
-          h += '<div class="fh-zones"><button type="button" class="fh-zone left" data-act="g:pass" data-sfx="skip" aria-label="Pass">◀ PASS<span>跳过</span></button>' +
-            '<button type="button" class="fh-zone right" data-act="g:got" data-sfx="good" aria-label="Got it">GOT IT ▶<span>猜对</span></button></div>' +
+          h += '<div class="fh-zones"><button type="button" class="fh-zone left" data-act="g:pass" data-sfx="skip" aria-label="' + PD.L('Pass', '跳过') + '">◀ ' + PD.L('PASS', '跳过') + '</button>' +
+            '<button type="button" class="fh-zone right" data-act="g:got" data-sfx="good" aria-label="' + PD.L('Got it', '猜对') + '">' + PD.L('GOT IT', '猜对') + ' ▶</button></div>' +
             '<div class="fh-card" aria-live="polite">' + R.bi(v.word, 'xl') + '</div>' +
             '<div class="fh-top">' + R.timer(v.endAt, { tick: true }) + '<span class="fh-n">✓ ' + v.got + '</span></div>';
         } else {
           h += '<div class="fh-top">' + R.timer(v.endAt) + '<span class="fh-n">✓ ' + v.got + '</span></div>' +
-            '<div class="fh-clue">🗣️ Give clues to ' + R.esc(v.leaderName) + ' · <span lang="zh-Hans">别说出这个词</span></div>' +
+            '<div class="fh-clue">🗣️ ' + PD.L('Give clues to ' + R.esc(v.leaderName) + ' · don\'t say the word', '给' + R.esc(v.leaderName) + '提示 · 别说出这个词') + '</div>' +
             '<div class="card fh-card-other" data-seq="' + v.seq + '">' + R.bi(v.word, 'xl') + '</div>';
         }
       } else {
         // The leader's buttons come FIRST (the word list can be 10-15 rows); the list follows for checking.
-        h += '<div class="ph-task" aria-label="Time\'s up! ' + v.got + ' guessed">⏰ Time\'s up! ✅ ' + v.got + ' · <span lang="zh-Hans">时间到</span></div>';
+        h += '<div class="ph-task" aria-label="' + PD.L('Time\'s up! ' + v.got + ' guessed', '时间到！猜对' + v.got + '个') + '">⏰ ' + PD.L('Time\'s up!', '时间到！') + ' ✅ ' + v.got + '</div>';
         if (v.leader && v.step === 'recap') {
-          h += '<div class="fh-actions">' + R.gbtn('🌟 Best clue · 选最佳提示', 'tobest', '', 'gold wide', ' aria-label="Next: best clue giver"') +
-            (v.canUndo ? R.gbtn('↶ Undo last · 撤销', 'undo', '', 'ghost wide', ' aria-label="' + (v.lastOk ? 'Undo last: count it as a pass' : 'Undo last: count it as got') + '"') : '') + '</div>' +
-            '<div class="muted">📋 Check below · <span lang="zh-Hans">看下面</span></div>';
+          h += '<div class="fh-actions">' + R.gbtn(('🌟 ' + PD.L('Best clue', '选最佳提示')), 'tobest', '', 'gold wide', ' aria-label="' + PD.L('Next: best clue giver', '下一步：选最佳提示') + '"') +
+            (v.canUndo ? R.gbtn(('↶ ' + PD.L('Undo last', '撤销')), 'undo', '', 'ghost wide', ' aria-label="' + (v.lastOk ? PD.L('Undo last: count it as a pass', '撤销上一个：算跳过') : PD.L('Undo last: count it as got', '撤销上一个：算猜对')) + '"') : '') + '</div>' +
+            ('<div class="muted">📋 ' + PD.L('Check below', '看下面') + '</div>');
         } else if (v.leader && v.step === 'best') {
-          h += R.cue('🌟', 'Best clues? +1', '谁的提示最好？', 'ph-task') + R.choiceGrid(v.others, 'best', { none: 'Nobody · 没有人' });
-        } else if (v.step === 'best') h += R.lookUp('🌟 ' + R.esc(v.leaderName) + ' picks the best clue');
-        else h += R.lookUp('📋 ' + R.esc(v.leaderName) + ' is checking the list');
+          h += R.cue('🌟', 'Best clues? +1', '谁的提示最好？', 'ph-task') + R.choiceGrid(v.others, 'best', { none: PD.L('Nobody', '没有人') });
+        } else if (v.step === 'best') h += R.lookUp('🌟 ' + PD.L(R.esc(v.leaderName) + ' picks the best clue', R.esc(v.leaderName) + '选最佳提示'));
+        else h += R.lookUp('📋 ' + PD.L(R.esc(v.leaderName) + ' is checking the list', R.esc(v.leaderName) + '在检查清单'));
         h += R.wordList(v.list, v.buzzer);
       }
       return h + '</div>';

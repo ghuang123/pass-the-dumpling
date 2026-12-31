@@ -313,16 +313,22 @@
       var def = PDR.getGame(G.id);
       summary = summary && typeof summary === 'object' ? summary : {};
       var skipped = reason !== 'finish';
+      // Result text may be a plain string or {en, zh}: each screen shows the side for its own language.
+      var txt = function (x) {
+        if (x && typeof x === 'object') return { en: String(x.en == null ? '' : x.en), zh: String(x.zh == null ? '' : x.zh) };
+        return String(x == null ? '' : x);
+      };
       n.lastResult = {
         game: G.id,
-        title: summary.title ? String(summary.title) : (skipped ? 'Game skipped' : ((def && def.name && def.name.en) || 'Round over')),
+        title: summary.title ? txt(summary.title) : (skipped ? { en: 'Game skipped', zh: '游戏跳过了' } : ((def && def.name && txt(def.name)) || { en: 'Round over', zh: '这轮结束' })),
         lines: (Array.isArray(summary.lines) ? summary.lines : []).map(function (l) {
-          if (!l || typeof l !== 'object') return { text: String(l == null ? '' : l), pts: '' };
-          return { text: String(l.text == null ? '' : l.text), pts: l.pts == null ? '' : String(l.pts) };
+          if (!l || typeof l !== 'object') return { text: txt(l), pts: '' };
+          if (l.en != null || l.zh != null) return { text: txt(l), pts: '' };
+          return { text: txt(l.text), pts: l.pts == null ? '' : txt(l.pts) };
         }),
         points: copy(G.points), skipped: skipped, leader: G.leader, hideNames: !!(def && def.hidePointNames)
       };
-      if (reason === 'error') n.lastResult.title = 'Oops — that game tripped';
+      if (reason === 'error') n.lastResult.title = { en: 'Oops — that game tripped', zh: '哎呀，游戏出错了' };
       n.history.push({ turn: n.turn, leader: G.leader, game: G.id, points: copy(G.points), skipped: skipped });
       n.lastGameId = G.id;
       n.current = null; n.turnStart = null;
@@ -336,7 +342,7 @@
     function skipTurnNoGame(L) {
       var n = S.night;
       if (n.current && n.bag.indexOf(n.current) < 0) n.bag.unshift(n.current);
-      n.lastResult = { game: null, title: (L ? L.name + '\'s turn was skipped' : 'Turn skipped'), lines: [], points: {}, skipped: true, leader: L ? L.id : null };
+      n.lastResult = { game: null, title: (L ? { en: L.name + '\'s turn was skipped', zh: L.name + '的回合跳过了' } : { en: 'Turn skipped', zh: '回合跳过了' }), lines: [], points: {}, skipped: true, leader: L ? L.id : null };
       n.history.push({ turn: n.turn, leader: L ? L.id : null, game: null, points: {}, skipped: true });
       n.current = null;
       S.game = null; S.spin = null; S.rulesInfo = null;
@@ -385,7 +391,7 @@
         }
       });
       n.history.push({ turn: n.turn, game: 'reflect', points: pts });
-      n.lastResult = { game: 'reflect', title: 'New Year reflection', lines: names.length ? [{ text: names.join(', ') + ' shared', pts: '+1 each' }] : [{ text: 'Nobody ticked "I shared" this time.', pts: '' }], points: pts, skipped: false };
+      n.lastResult = { game: 'reflect', title: { en: 'New Year reflection', zh: '新年回顾' }, lines: names.length ? [{ text: { en: names.join(', ') + ' shared', zh: names.join('、') + '分享了' }, pts: { en: '+1 each', zh: '各+1' } }] : [{ text: { en: 'Nobody ticked "I shared" this time.', zh: '这次没人点“我分享了”。' }, pts: '' }], points: pts, skipped: false };
       n.reflectDone = true;
       sfx('good');
       setPhase('board');
@@ -489,7 +495,7 @@
       try { fn(makeApi()); }
       catch (e) {
         try { console.warn('room game error', G.id, e); } catch (e2) { /* ignore */ }
-        if (S.game === G) endGame('error', { title: 'Oops — that game tripped', lines: [{ text: 'Points so far are kept.' }] });
+        if (S.game === G) endGame('error', { title: { en: 'Oops — that game tripped', zh: '哎呀，游戏出错了' }, lines: [{ text: { en: 'Points so far are kept.', zh: '已得的分保留。' } }] });
       }
       dirty = true;
     }
@@ -545,6 +551,12 @@
     function handle(rec, m) {
       if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
       if (m.t === 'ping') { send(rec, { t: 'pong', now: now() }); return; }
+      // Each phone picks its own screen language (EN or 中文). It only changes how this phone's view is worded.
+      if (m.lang === 'en' || m.lang === 'zh') {
+        var langChanged = rec.lang !== m.lang;
+        rec.lang = m.lang;
+        if (m.t === 'lang') { if (langChanged && rec.pid) { rec.last = null; dirty = true; flush(); } return; }
+      } else if (m.t === 'lang') return;
       if (S.phase === 'ended') { send(rec, { t: 'ended' }); return; }
       if (m.t === 'hello') {
         var p = null;
@@ -582,7 +594,8 @@
         }
         return;
       }
-      if (m.t === 'act') { act(me.id, String(m.a || ''), m.v == null ? '' : m.v); return; }
+      // Game text a phone's own action makes (e.g. "Need an idea?") follows that phone's language.
+      if (m.t === 'act') { var actA = String(m.a || ''), actV = m.v == null ? '' : m.v; if (PD.withLang && rec.lang) PD.withLang(rec.lang, function () { act(me.id, actA, actV); }); else act(me.id, actA, actV); return; }
     }
 
     function broadcastAvatar(id, data) {
@@ -997,7 +1010,7 @@
       Object.keys(conns).forEach(function (k) {
         var rec = conns[k];
         if (!rec.pid) return;
-        var v = phoneView(rec.pid);
+        var v = PD.withLang ? PD.withLang(rec.lang || PD.lang, function () { return phoneView(rec.pid); }) : phoneView(rec.pid);
         if (!v) return;
         delete v.rev;
         var s = JSON.stringify(v);

@@ -23,27 +23,29 @@
     { en: 'What the dog is thinking during dinner', zh: '吃饭时狗狗在想什么', py: 'Chīfàn shí gǒugou zài xiǎng shénme' },
     { en: 'A terrible name for a noodle shop', zh: '面馆最糟糕的店名', py: 'Miànguǎn zuì zāogāo de diànmíng' }
   ];
-  // "Need an idea?" answers: short, readable to English and Chinese speakers.
-  var IDEAS = [
-    'A dancing dumpling 跳舞的饺子',
-    'Grandma\'s slippers 奶奶的拖鞋',
-    'Way too much soy sauce 酱油太多了',
-    'A karaoke machine 卡拉OK机',
-    'Stinky tofu 臭豆腐',
-    'A very confused panda 一只很迷茫的熊猫',
-    'Free bubble tea forever 永远免费的奶茶',
-    'Socks with sandals 袜子配凉鞋',
-    'A tiny angry chicken 一只生气的小鸡',
-    'Fifty plastic bags 五十个塑料袋',
-    'A nap that lasts all year 睡一整年的午觉',
-    'Uncle\'s dad jokes 舅舅的冷笑话',
-    'One more bowl of rice 再来一碗饭',
-    'A rice cooker with feelings 有感情的电饭锅',
-    'The TV remote, again 又是遥控器',
-    'Mahjong at midnight 半夜打麻将',
-    'A goldfish wearing sunglasses 戴墨镜的金鱼',
-    'Too many red envelopes 红包太多了'
+  // "Need an idea?" answers: short. Each phone gets them in its own language (one language per screen).
+  var IDEA_ITEMS = [
+    { en: 'A dancing dumpling', zh: '跳舞的饺子' },
+    { en: 'Grandma\'s slippers', zh: '奶奶的拖鞋' },
+    { en: 'Way too much soy sauce', zh: '酱油太多了' },
+    { en: 'A karaoke machine', zh: '卡拉OK机' },
+    { en: 'Stinky tofu', zh: '臭豆腐' },
+    { en: 'A very confused panda', zh: '一只很迷茫的熊猫' },
+    { en: 'Free bubble tea forever', zh: '永远免费的奶茶' },
+    { en: 'Socks with sandals', zh: '袜子配凉鞋' },
+    { en: 'A tiny angry chicken', zh: '一只生气的小鸡' },
+    { en: 'Fifty plastic bags', zh: '五十个塑料袋' },
+    { en: 'A nap that lasts all year', zh: '睡一整年的午觉' },
+    { en: 'Uncle\'s dad jokes', zh: '舅舅的冷笑话' },
+    { en: 'One more bowl of rice', zh: '再来一碗饭' },
+    { en: 'A rice cooker with feelings', zh: '有感情的电饭锅' },
+    { en: 'The TV remote, again', zh: '又是遥控器' },
+    { en: 'Mahjong at midnight', zh: '半夜打麻将' },
+    { en: 'A goldfish wearing sunglasses', zh: '戴墨镜的金鱼' },
+    { en: 'Too many red envelopes', zh: '红包太多了' }
   ];
+  // The idea texts in the current language (the phone that asked, or the host's for a stand-in joke).
+  function ideas() { return IDEA_ITEMS.map(function (x) { return PD.t ? PD.t(x) : x.en; }); }
 
   function chars(s) { return Array.from ? Array.from(String(s || '')) : String(s || '').split(''); }
   function tidy(s) {
@@ -186,25 +188,27 @@
     var lines = [];
     g.mu.forEach(function (m, i) {
       var r = m.res, au = shownAuthors(m);
-      var tag = (g.mu.length > 1 ? 'Prompt ' + (i + 1) + ': ' : '');
-      if (!r) { lines.push({ text: tag + api.name(au[0]) + ' vs ' + api.name(au[1]) + ': not played', pts: '' }); return; }
-      if (r.kind === 'jinx') { lines.push({ text: tag + 'Jinx! ' + api.name(au[0]) + ' & ' + api.name(au[1]) + ' wrote the same answer', pts: 'no points' }); return; }
-      if (r.kind === 'none') { lines.push({ text: tag + 'No answers from ' + api.name(au[0]) + ' or ' + api.name(au[1]), pts: '' }); return; }
+      var tag = (g.mu.length > 1 ? 'Prompt ' + (i + 1) + ': ' : ''), tz = (g.mu.length > 1 ? '第' + (i + 1) + '题：' : '');
+      var a0 = api.name(au[0]), a1 = api.name(au[1]);
+      if (!r) { lines.push({ text: { en: tag + a0 + ' vs ' + a1 + ': not played', zh: tz + a0 + '对' + a1 + '：没玩' }, pts: '' }); return; }
+      if (r.kind === 'jinx') { lines.push({ text: { en: tag + 'Jinx! ' + a0 + ' & ' + a1 + ' wrote the same answer', zh: tz + '撞答案！' + a0 + '和' + a1 + '写了一样的答案' }, pts: { en: 'no points', zh: '没有分' } }); return; }
+      if (r.kind === 'none') { lines.push({ text: { en: tag + 'No answers from ' + a0 + ' or ' + a1, zh: tz + a0 + '和' + a1 + '都没写答案' }, pts: '' }); return; }
       var order = r.winIdx === 1 ? [1, 0] : [0, 1];
       var ans = [g.ans[au[0]], g.ans[au[1]]];
       order.forEach(function (k) {
         var who = api.name(au[k]);
-        var txt = ans[k] ? '"' + ans[k].text + '"' : '(no answer)';
+        var txt = ans[k] ? '"' + ans[k].text + '"' : '(no answer)', txtZh = ans[k] ? '“' + ans[k].text + '”' : '（没有答案）';
         lines.push({
-          text: tag + who + ': ' + txt + ' (' + r.n[k] + ' vote' + (r.n[k] === 1 ? '' : 's') +
+          text: { en: tag + who + ': ' + txt + ' (' + r.n[k] + ' vote' + (r.n[k] === 1 ? '' : 's') +
             (r.sweep && k === r.winIdx ? ', sweep +2' : '') + (r.idea[k] && ans[k] ? ', idea answer: half' : '') + ')',
+            zh: tz + who + '：' + txtZh + '（' + r.n[k] + '票' + (r.sweep && k === r.winIdx ? '，全票通过 +2' : '') + (r.idea[k] && ans[k] ? '，用了提示：减半' : '') + '）' },
           pts: r.gain[k] ? '+' + r.gain[k] + ' ' + who : ''
         });
       });
     });
     var pts = api.points(), best = null, top = 0;
     Object.keys(pts).forEach(function (id) { if (pts[id] > top) { top = pts[id]; best = id; } else if (pts[id] === top) best = null; });
-    api.finish({ title: best ? api.name(best) + ' is the funniest!' : 'Funniest answer', lines: lines });
+    api.finish({ title: best ? { en: api.name(best) + ' is the funniest!', zh: api.name(best) + '最搞笑！' } : { en: 'Funniest answer', zh: '最搞笑答案' }, lines: lines });
   }
 
   // ---------- Quick head to head (the classic mode, unchanged) ----------
@@ -248,6 +252,7 @@
         var opp = mine ? mine.w[mine.w[0] === pid ? 1 : 0] : null;
         var prev = g.ideas[pid] ? g.ideas[pid].text : null;
         var oppIdea = opp && g.ideas[opp] ? g.ideas[opp].text : null;
+        var IDEAS = ideas();
         var pool = IDEAS.filter(function (t) { return t !== prev && t !== oppIdea; });
         var t = pool[Math.floor(Math.random() * pool.length)] || IDEAS[0];
         g.ideas[pid] = { text: t, k: ((g.ideas[pid] && g.ideas[pid].k) || 0) + 1 };
@@ -366,11 +371,11 @@
     renderHost: function (v, R) {
       var h = '<div class="rg-funny host-game">';
       var LBL = ['A', 'B'];
-      var of = v.total > 1 && v.idx >= 0 ? '<div class="fn-of">Prompt ' + (v.idx + 1) + ' of ' + v.total + ' · 第' + (v.idx + 1) + '题</div>' : '';
+      var of = v.total > 1 && v.idx >= 0 ? '<div class="fn-of">' + PD.L('Prompt ' + (v.idx + 1) + ' of ' + v.total, '第' + (v.idx + 1) + '题，共' + v.total + '题') + '</div>' : '';
       if (v.step === 'write') {
-        h += '<div class="hg-row"><div class="hg-big"><span aria-hidden="true">✍️</span> Writers, write! · <span lang="zh-Hans">用手机写答案</span></div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
+        h += ('<div class="hg-row"><div class="hg-big"><span aria-hidden="true">✍️</span> ' + PD.L('Writers, write!', '用手机写答案') + '</div>') + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
           R.cue('🗳️', 'Others vote next', '其他人等一下投票', 'hg-line') +
-          '<div class="hg-count">✍️ Answers in: <b>' + v.done.length + '</b> / ' + v.writers.length + '</div>' +
+          '<div class="hg-count">✍️ ' + PD.L('Answers in: ', '已写：') + '<b>' + v.done.length + '</b> / ' + v.writers.length + '</div>' +
           '<div class="av-row">' + v.writers.map(function (id) {
             var done = v.done.indexOf(id) >= 0;
             return '<div class="av-tick' + (done ? ' done' : '') + (v.active.indexOf(id) < 0 ? ' off' : '') + '">' + R.av(id, 'm') +
@@ -378,16 +383,16 @@
           }).join('') + '</div>';
         return h + '</div>';
       }
-      if (!v.prompt) return h + '<div class="hg-big">Funniest answer · 最搞笑答案</div></div>';
+      if (!v.prompt) return h + ('<div class="hg-big">' + PD.L('Funniest answer', '最搞笑答案') + '</div></div>');
       h += of + '<div class="hg-prompt card fn-hprompt">' + R.bi(v.prompt, 'l') + '</div>';
       var res = v.res;
       if (v.step === 'reveal' && res && res.kind === 'jinx') {
-        h += '<div class="fn-banner pop">🙊 Jinx! 撞答案！</div>' +
+        h += '<div class="fn-banner pop">🙊 ' + PD.L('Jinx!', '撞答案！') + '</div>' +
           '<div class="fn-cards"><div class="fn-card win"><div class="fn-text">' + R.esc(v.answers[0]) + '</div>' +
-          '<div class="fn-by">' + R.av(v.authors[0], 's') + R.esc(R.name(v.authors[0])) + ' &amp; ' + R.av(v.authors[1], 's') + R.esc(R.name(v.authors[1])) + ' both wrote this!</div></div></div>' +
-          '<div class="hg-line" aria-label="Same answer: no vote, no points.">0 · <span lang="zh-Hans">答案一样，没有分</span></div>';
+          '<div class="fn-by">' + R.av(v.authors[0], 's') + R.esc(R.name(v.authors[0])) + PD.L(' &amp; ', '和') + R.av(v.authors[1], 's') + R.esc(R.name(v.authors[1])) + PD.L(' both wrote this!', '写了一样的！') + '</div></div></div>' +
+          '<div class="hg-line" aria-label="' + PD.L('Same answer: no vote, no points.', '答案一样：不投票，没有分。') + '">' + PD.L('0 · same answer, no points', '0 · 答案一样，没有分') + '</div>';
       } else if (v.step === 'reveal' && res && res.kind === 'none') {
-        h += '<div class="fn-banner">🤷 Nobody answered · 没人回答</div>';
+        h += ('<div class="fn-banner">🤷 ' + PD.L('Nobody answered', '没人回答') + '</div>');
       } else {
         h += '<div class="fn-cards">' + [0, 1].map(function (k) {
           var txt = v.answers[k];
@@ -395,36 +400,36 @@
           var win = rv && res.winIdx === k;
           var body = '<div class="fn-card' + (win ? ' win pop' : '') + (txt ? '' : ' none') + '"><span class="fn-tag">' + LBL[k] + '</span>' +
             (win ? '<span class="fn-crown" aria-hidden="true">' + R.crown() + '</span>' : '') +
-            '<div class="fn-text">' + (txt ? R.esc(txt) : '(no answer · 没有答案)') + '</div>';
+            '<div class="fn-text">' + (txt ? R.esc(txt) : (PD.L('(no answer)', '（没有答案）'))) + '</div>';
           if (rv) {
             body += '<div class="fn-foot"><span class="fn-by">' + R.av(v.authors[k], 's', { crown: win }) + R.esc(R.name(v.authors[k])) + '</span>' +
-              '<span class="fn-n">' + res.n[k] + ' vote' + (res.n[k] === 1 ? '' : 's') + '</span></div>' +
-              (res.gain[k] ? '<div class="fn-gain">+' + res.gain[k] + (res.idea[k] && txt ? ' (idea answer: half · 用了提示：减半)' : '') + '</div>' :
-                (res.idea[k] && txt && res.n[k] ? '<div class="fn-gain note">idea answer: half · 用了提示：减半</div>' : ''));
+              '<span class="fn-n">' + PD.L(res.n[k] + ' vote' + (res.n[k] === 1 ? '' : 's'), res.n[k] + '票') + '</span></div>' +
+              (res.gain[k] ? '<div class="fn-gain">+' + res.gain[k] + (res.idea[k] && txt ? PD.L(' (idea answer: half)', '（用了提示：减半）') : '') + '</div>' :
+                (res.idea[k] && txt && res.n[k] ? ('<div class="fn-gain note">' + PD.L('idea answer: half', '用了提示：减半') + '</div>') : ''));
           }
           return body + '</div>';
         }).join('') + '</div>';
         if (v.step === 'vote') {
-          h += '<div class="hg-row"><div class="hg-big"><span aria-hidden="true">🗳️</span> Vote! · <span lang="zh-Hans">用手机投票</span></div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
-            '<div class="hg-count">Votes in: <b>' + v.voted.length + '</b> / ' + v.expected.filter(function (id) { return v.active.indexOf(id) >= 0; }).length + '</div>' +
+          h += ('<div class="hg-row"><div class="hg-big"><span aria-hidden="true">🗳️</span> ' + PD.L('Vote!', '用手机投票') + '</div>') + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
+            '<div class="hg-count">' + PD.L('Votes in: ', '已投：') + '<b>' + v.voted.length + '</b> / ' + v.expected.filter(function (id) { return v.active.indexOf(id) >= 0; }).length + '</div>' +
             '<div class="av-row">' + v.expected.map(function (id) {
               var done = v.voted.indexOf(id) >= 0;
               return '<div class="av-tick' + (done ? ' done' : '') + (v.active.indexOf(id) < 0 ? ' off' : '') + '">' + R.av(id, 's') +
                 '<span class="av-n">' + R.esc(R.name(id)) + '</span><span class="tick">' + (done ? '✓' : '…') + '</span></div>';
-            }).join('') + '</div><div class="hg-line muted">🤫 Secret authors · <span lang="zh-Hans">揭晓前保密</span></div>';
+            }).join('') + ('</div><div class="hg-line muted">🤫 ' + PD.L('Secret authors', '揭晓前保密') + '</div>');
         } else if (v.step === 'drum') {
-          h += '<div class="hg-drum">🥁 Drumroll… 揭晓中</div>';
+          h += '<div class="hg-drum">🥁 ' + PD.L('Drumroll…', '揭晓中…') + '</div>';
         } else if (v.step === 'reveal' && res) {
           var line = '';
-          if (res.kind === 'default') line = '☝️ Only one answer: all votes · <span lang="zh-Hans">只有一个答案，全部票归它</span>';
-          else if (res.sweep) line = '<b>Sweep! 全票通过 +2</b>';
-          else if (res.tie) line = '🤝 Both keep votes · <span lang="zh-Hans">平局！</span>';
-          else if (res.winIdx < 0) line = '🤷 No votes · <span lang="zh-Hans">没有人投票</span>';
-          h += '<div class="fn-banner pop">' + (res.winIdx >= 0 ? '🎉 ' + R.esc(R.name(v.authors[res.winIdx])) + ' wins! · 赢了！' : (res.tie ? '🤝 Tie! 平局' : '')) + '</div>' +
+          if (res.kind === 'default') line = ('☝️ ' + PD.L('Only one answer: all votes', '只有一个答案，全部票归它'));
+          else if (res.sweep) line = '<b>' + PD.L('Sweep! +2', '全票通过 +2') + '</b>';
+          else if (res.tie) line = ('🤝 ' + PD.L('Both keep votes', '平局！'));
+          else if (res.winIdx < 0) line = ('🤷 ' + PD.L('No votes', '没有人投票'));
+          h += '<div class="fn-banner pop">' + (res.winIdx >= 0 ? '🎉 ' + R.esc(R.name(v.authors[res.winIdx])) + (' ' + PD.L('wins!', '赢了！')) : (res.tie ? '🤝 ' + PD.L('Tie!', '平局！') : '')) + '</div>' +
             (line ? '<div class="hg-line">' + line + '</div>' : '');
         }
       }
-      if (v.step === 'reveal') h += '<div class="hg-line muted"><span aria-label="' + (v.last ? 'Results next' : 'Next prompt in') + '">⏭ ⏱️</span> ' + R.timer(v.endAt) + '</div>';
+      if (v.step === 'reveal') h += '<div class="hg-line muted"><span aria-label="' + (v.last ? PD.L('Results next', '马上看结果') : PD.L('Next prompt in', '马上下一题')) + '">⏭ ⏱️</span> ' + R.timer(v.endAt) + '</div>';
       return h + '</div>';
     },
 
@@ -436,54 +441,54 @@
         if (v.writer && !v.mine) {
           var key = 'fnw' + (v.ideaK || 0);
           h += R.cue('✍️', 'Write something funny', '写搞笑答案', 'ph-task') + small +
-            '<form data-form="g:write" class="fn-form"><textarea name="v" data-keep="' + key + '" maxlength="' + MAX + '" rows="3" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Type in English or 中文" aria-label="Your funny answer">' +
+            '<form data-form="g:write" class="fn-form"><textarea name="v" data-keep="' + key + '" maxlength="' + MAX + '" rows="3" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="' + PD.L('Type in English or Chinese', '中文或英文都可以') + '" aria-label="' + PD.L('Your funny answer', '你的搞笑答案') + '">' +
             (v.ideaText ? R.esc(v.ideaText) : '') + '</textarea>' +
             '<div class="count-small"><span data-count-for="' + key + '">' + (v.ideaText ? chars(v.ideaText).length : 0) + '</span> / ' + MAX + '</div>' +
-            '<div class="form-msg" role="status">' + (v.bad ? 'Try another word 🙂 · 换个说法' : R.esc((R.ui && R.ui.msg) || '')) + '</div>' +
-            '<button type="submit" class="btn gold wide">🔒 Lock it in · 确定</button></form>' +
-            R.gbtn('💡 Need an idea? · 没灵感？', 'idea', '', 'ghost wide') +
-            '<div class="muted center fn-note" aria-label="Idea answers earn half points unless you change them.">💡 = ½ points · <span lang="zh-Hans">不改只得一半分</span></div>' +
+            '<div class="form-msg" role="status">' + (v.bad ? PD.L('Try another word 🙂', '换个说法') : R.esc((R.ui && R.ui.msg) || '')) + '</div>' +
+            ('<button type="submit" class="btn gold wide">🔒 ' + PD.L('Lock it in', '确定') + '</button></form>') +
+            R.gbtn(('💡 ' + PD.L('Need an idea?', '没灵感？')), 'idea', '', 'ghost wide') +
+            ('<div class="muted center fn-note" aria-label="' + PD.L('Idea answers earn half points unless you change them.', '用提示的答案不改只得一半分。') + '">💡 = ½ ' + PD.L('points', '分（不改的话）') + '</div>') +
             '<div class="center">' + R.timer(v.endAt) + '</div>';
         } else if (v.writer) {
-          h += small + R.locked('Locked in ✓ · 已提交', '“' + R.esc(v.mine) + '”' + (v.mineIdea ? ' · 💡 ½' : '')) +
-            '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ All in!') + '</div>' +
+          h += small + R.locked(PD.L('Locked in ✓', '已提交'), '“' + R.esc(v.mine) + '”' + (v.mineIdea ? ' · 💡 ½' : '')) +
+            '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ ' + PD.L('All in!', '都好了！')) + '</div>' +
             '<div class="center">' + R.timer(v.endAt) + '</div>';
         } else {
-          h += R.lookUp('✍️ ' + v.nWriters + ' writers are writing · 🗳️ <span lang="zh-Hans">准备投票</span>') +
-            '<div class="muted center">' + (v.left ? '✍️ ' + v.left : '✅ All in!') + ' · ⏱️ ' + R.timer(v.endAt) + '</div>';
+          h += R.lookUp('✍️ ' + PD.L(v.nWriters + ' writers are writing · 🗳️ next', v.nWriters + '人在写 · 🗳️ 准备投票')) +
+            '<div class="muted center">' + (v.left ? '✍️ ' + v.left : '✅ ' + PD.L('All in!', '都好了！')) + ' · ⏱️ ' + R.timer(v.endAt) + '</div>';
         }
         return h + '</div>';
       }
-      var of = v.total > 1 && v.idx >= 0 ? '<div class="muted center">Prompt ' + (v.idx + 1) + ' of ' + v.total + '</div>' : '';
+      var of = v.total > 1 && v.idx >= 0 ? '<div class="muted center">' + PD.L('Prompt ' + (v.idx + 1) + ' of ' + v.total, '第' + (v.idx + 1) + '题，共' + v.total + '题') + '</div>' : '';
       if (v.step === 'vote') {
         h += of + small;
         if (v.writer) {
-          h += R.locked('Your answer is up! · 你的答案在大屏幕上', v.mine ? '“' + R.esc(v.mine) + '” · 🚫🗳️' : '🤷') +
-            '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ All in!') + '</div>';
+          h += R.locked(PD.L('Your answer is up!', '你的答案在大屏幕上'), v.mine ? '“' + R.esc(v.mine) + '” · 🚫🗳️' : '🤷') +
+            '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ ' + PD.L('All in!', '都好了！')) + '</div>';
         } else if (v.myVote == null) {
           h += R.cue('🤭', 'Tap the funnier one', '选更好笑的', 'ph-task') +
             [0, 1].map(function (k) {
               return '<button type="button" class="choice fn-ans" data-act="g:vote" data-v="' + k + '"><span class="fn-tag">' + LBL[k] + '</span><span class="fn-atext">' + R.esc(v.answers[k] || '') + '</span></button>';
             }).join('');
         } else {
-          h += R.locked('Vote locked ✓ · 已投票', '🗳️ ' + LBL[v.myVote]) +
-            '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ All in!') + '</div>';
+          h += R.locked(PD.L('Vote locked ✓', '已投票'), '🗳️ ' + LBL[v.myVote]) +
+            '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ ' + PD.L('All in!', '都好了！')) + '</div>';
         }
         h += '<div class="center">' + R.timer(v.endAt) + '</div>';
       } else if (v.step === 'drum') {
         h += R.lookUp('🥁');
       } else if (v.step === 'reveal') {
-        if (v.kind === 'jinx') h += R.lookUp('🙊 Jinx! · <span lang="zh-Hans">撞答案！</span>');
-        else if (v.kind === 'none') h += R.lookUp('🤷 Nobody answered · <span lang="zh-Hans">没人回答</span>');
+        if (v.kind === 'jinx') h += R.lookUp(('🙊 ' + PD.L('Jinx!', '撞答案！')));
+        else if (v.kind === 'none') h += R.lookUp(('🤷 ' + PD.L('Nobody answered', '没人回答')));
         else if (v.writer) {
           h += '<div class="ph-result ' + (v.gain ? 'good' : '') + '">' +
-            (v.gain || !v.won ? R.ptsBig(v.gain) : '<div class="ph-big">🏆 You won!</div>') +
+            (v.gain || !v.won ? R.ptsBig(v.gain) : '<div class="ph-big">🏆 ' + PD.L('You won!', '你赢了！') + '</div>') +
             '<div>' + (v.mine ? '✍️ “' + R.esc(v.mine) + '”' : '🤷') + '</div>' +
-            (v.sweep ? '<div><b>Sweep! 全票通过 +2</b></div>' : '') + (v.half && v.gain ? '<div>💡 ½</div>' : '') + '</div>';
+            (v.sweep ? '<div><b>' + PD.L('Sweep! +2', '全票通过 +2') + '</b></div>' : '') + (v.half && v.gain ? '<div>💡 ½</div>' : '') + '</div>';
         } else {
-          h += R.lookUp(v.myVote != null ? '🗳️ ' + LBL[v.myVote] + (v.pickedWinner ? ' 🎉 · <span lang="zh-Hans">选中了！</span>' : '') : '👀');
+          h += R.lookUp(v.myVote != null ? '🗳️ ' + LBL[v.myVote] + (v.pickedWinner ? ' 🎉 · ' + PD.L('you picked the winner!', '选中了！') : '') : '👀');
         }
-        if (v.leader) h += R.gbtn(v.last ? '🏆 Results · 看结果' : '⏭ Next prompt · 下一题', 'next', String(v.idx), 'gold wide');
+        if (v.leader) h += R.gbtn(v.last ? ('🏆 ' + PD.L('Results', '看结果')) : ('⏭ ' + PD.L('Next prompt', '下一题')), 'next', String(v.idx), 'gold wide');
       } else {
         h += R.lookUp('');
       }
@@ -532,6 +537,7 @@
   }
   function pickJoke(g, avoid, prev) {
     var u = used(g).concat(avoid || []);
+    var IDEAS = ideas();
     var pool = IDEAS.filter(function (t) { return t !== prev && u.indexOf(t) < 0; });
     if (!pool.length) pool = IDEAS.filter(function (t) { return t !== prev && (avoid || []).indexOf(t) < 0; });
     if (!pool.length) pool = IDEAS.slice();
@@ -759,33 +765,40 @@
     g.finished = true;
     ['mode', 'w1', 'v1', 'drum', 'next', 'fw', 'fv'].forEach(function (t) { api.clearTimer(t); });
     var lines = [];
+    var none = { en: 'no points', zh: '没有分' };
     g.mu.forEach(function (m, i) {
-      var r = m.res, au = mAuthors(m), an = mAnswers(m), tag = 'Prompt ' + (i + 1) + ': ';
-      if (!r) { lines.push({ text: tag + api.name(au[0]) + ' vs ' + api.name(au[1]) + ': not played', pts: '' }); return; }
-      if (r.kind === 'none') { lines.push({ text: tag + 'no answers from ' + api.name(au[0]) + ' or ' + api.name(au[1]), pts: '' }); return; }
-      if (r.kind === 'jinx') { lines.push({ text: tag + 'Jinx! ' + api.name(au[0]) + ' & ' + api.name(au[1]) + ' both wrote ' + q(an[0].text), pts: 'no points' }); return; }
+      var r = m.res, au = mAuthors(m), an = mAnswers(m), tag = 'Prompt ' + (i + 1) + ': ', tz = '第' + (i + 1) + '题：';
+      var a0 = api.name(au[0]), a1 = api.name(au[1]);
+      if (!r) { lines.push({ text: { en: tag + a0 + ' vs ' + a1 + ': not played', zh: tz + a0 + '对' + a1 + '：没玩' }, pts: '' }); return; }
+      if (r.kind === 'none') { lines.push({ text: { en: tag + 'no answers from ' + a0 + ' or ' + a1, zh: tz + a0 + '和' + a1 + '都没写答案' }, pts: '' }); return; }
+      if (r.kind === 'jinx') { lines.push({ text: { en: tag + 'Jinx! ' + a0 + ' & ' + a1 + ' both wrote ' + q(an[0].text), zh: tz + '撞答案！' + a0 + '和' + a1 + '都写了' + q(an[0].text) }, pts: none }); return; }
       var order = r.winIdx === 1 ? [1, 0] : [0, 1];
       var parts = order.map(function (k) {
         var who = r.standin[k] ? 'the game (for ' + api.name(au[k]) + ')' : api.name(au[k]);
         return who + ' ' + (m.hid === k ? '(hidden by the VIP)' : q(an[k].text)) + ' (' + r.n[k] + ' vote' + (r.n[k] === 1 ? '' : 's') + (r.joke[k] ? ', game\u2019s joke: half' : '') + ')';
       });
+      var partsZh = order.map(function (k) {
+        var who = r.standin[k] ? '游戏（替' + api.name(au[k]) + '写）' : api.name(au[k]);
+        return who + ' ' + (m.hid === k ? '（被房主隐藏）' : q(an[k].text)) + '（' + r.n[k] + '票' + (r.joke[k] ? '，游戏的笑话：减半' : '') + '）';
+      });
       var pts = order.filter(function (k) { return r.gain[k]; }).map(function (k) { return '+' + r.gain[k] + ' ' + api.name(au[k]); }).join(', ');
-      lines.push({ text: tag + parts.join(' vs ') + (r.sweep ? ' \u00b7 sweep +1' : '') + (r.tie ? ' \u00b7 tie' : ''), pts: pts });
+      lines.push({ text: { en: tag + parts.join(' vs ') + (r.sweep ? ' \u00b7 sweep +1' : '') + (r.tie ? ' \u00b7 tie' : ''), zh: tz + partsZh.join(' 对 ') + (r.sweep ? ' \u00b7 全票通过 +1' : '') + (r.tie ? ' \u00b7 平局' : '') }, pts: pts });
     });
     var f = g.fin;
     if (f.res && f.cards && f.cards.length) {
       var order = f.cards.map(function (c, k) { return k; }).sort(function (a, b) { return f.res.n[b] - f.res.n[a]; });
       order.forEach(function (k) {
         var c = f.cards[k], nm = c.authors.map(api.name).join(' & ');
-        if (c.jinx) { lines.push({ text: 'Last laugh: Jinx! ' + nm + ' both wrote ' + q(c.text), pts: 'no points' }); return; }
-        if (c.hidden) { lines.push({ text: 'Last laugh: ' + nm + '\u2019s answer was hidden by the VIP', pts: '' }); return; }
-        lines.push({ text: 'Last laugh: ' + nm + ' ' + q(c.text) + ' ' + f.res.n[k] + ' vote' + (f.res.n[k] === 1 ? '' : 's') + (c.joke ? ' (game\u2019s joke: half)' : ''),
+        if (c.jinx) { lines.push({ text: { en: 'Last laugh: Jinx! ' + nm + ' both wrote ' + q(c.text), zh: '最后一笑：撞答案！' + nm + '都写了' + q(c.text) }, pts: none }); return; }
+        if (c.hidden) { lines.push({ text: { en: 'Last laugh: ' + nm + '\u2019s answer was hidden by the VIP', zh: '最后一笑：' + nm + '的答案被房主隐藏了' }, pts: '' }); return; }
+        lines.push({ text: { en: 'Last laugh: ' + nm + ' ' + q(c.text) + ' ' + f.res.n[k] + ' vote' + (f.res.n[k] === 1 ? '' : 's') + (c.joke ? ' (game\u2019s joke: half)' : ''),
+          zh: '最后一笑：' + nm + ' ' + q(c.text) + ' ' + f.res.n[k] + '票' + (c.joke ? '（游戏的笑话：减半）' : '') },
           pts: f.res.gain[k] ? '+' + f.res.gain[k] + ' ' + nm : '' });
       });
-    } else lines.push({ text: 'Last laugh: no answers this time', pts: '' });
+    } else lines.push({ text: { en: 'Last laugh: no answers this time', zh: '最后一笑：这次没有答案' }, pts: '' });
     var pts = api.points(), best = null, top = 0;
     Object.keys(pts).forEach(function (id) { if (pts[id] > top) { top = pts[id]; best = id; } else if (pts[id] === top) best = null; });
-    api.finish({ title: best ? api.name(best) + ' is the funniest!' : 'Funniest answer', lines: lines });
+    api.finish({ title: best ? { en: api.name(best) + ' is the funniest!', zh: api.name(best) + '最搞笑！' } : { en: 'Funniest answer', zh: '最搞笑答案' }, lines: lines });
   }
 
   // ---------- VIP: hide one answer per turn during a vote ----------
@@ -1052,91 +1065,91 @@
       if (v.step === 'w1') {
         var gotAll = 0, needAll = 0;
         v.need.forEach(function (n, i) { needAll += n; gotAll += v.got[i]; });
-        h += '<div class="fn-round">Round 1 · 第一轮</div>' +
-          '<div class="hg-row"><div class="hg-big"><span aria-hidden="true">✍️</span> Write! · <span lang="zh-Hans">用手机写答案</span></div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
+        h += ('<div class="fn-round">' + PD.L('Round 1', '第一轮') + '</div>') +
+          ('<div class="hg-row"><div class="hg-big"><span aria-hidden="true">✍️</span> ' + PD.L('Write!', '用手机写答案') + '</div>') + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
           R.cue('🤫', 'Secret prompts', '谁写哪题保密', 'hg-line') +
-          '<div class="hg-count">✍️ Answers in: <b>' + gotAll + '</b> / ' + needAll + '</div>' +
+          '<div class="hg-count">✍️ ' + PD.L('Answers in: ', '已写：') + '<b>' + gotAll + '</b> / ' + needAll + '</div>' +
           ticks(v.writers, function (id, i) { return v.got[i] >= v.need[i]; }, function (id, i) { return v.got[i] + '/' + v.need[i]; });
         return h + '</div>';
       }
       if (v.step === 'v1' || v.step === 'd1' || v.step === 'r1') {
         var res = v.step === 'r1' ? v.res : null;
-        h += '<div class="fn-of">Round 1 · Prompt ' + (v.idx + 1) + ' of ' + v.total + ' · 第' + (v.idx + 1) + '题</div>' +
+        h += '<div class="fn-of">' + PD.L('Round 1 · Prompt ' + (v.idx + 1) + ' of ' + v.total, '第一轮 · 第' + (v.idx + 1) + '题，共' + v.total + '题') + '</div>' +
           '<div class="hg-prompt card fn-hprompt">' + R.bi(v.prompt, 'l') + '</div>';
-        if (res && res.kind === 'none') return h + '<div class="fn-banner">🤷 Nobody answered · 没人回答</div></div>';
+        if (res && res.kind === 'none') return h + ('<div class="fn-banner">🤷 ' + PD.L('Nobody answered', '没人回答') + '</div></div>');
         if (res && res.kind === 'jinx') {
-          return h + '<div class="fn-banner pop">🙊 Jinx! 撞答案！</div><div class="fn-cards"><div class="fn-card win"><div class="fn-text">' + R.esc(v.answers[0]) + '</div>' +
-            '<div class="fn-by">' + R.av(v.authors[0], 's') + R.esc(R.name(v.authors[0])) + ' &amp; ' + R.av(v.authors[1], 's') + R.esc(R.name(v.authors[1])) + ' both wrote this!</div></div></div>' +
-            '<div class="hg-line" aria-label="Same answer: no vote, no points.">0 · <span lang="zh-Hans">答案一样，没有分</span></div>' + nextLine() + '</div>';
+          return h + '<div class="fn-banner pop">🙊 ' + PD.L('Jinx!', '撞答案！') + '</div><div class="fn-cards"><div class="fn-card win"><div class="fn-text">' + R.esc(v.answers[0]) + '</div>' +
+            '<div class="fn-by">' + R.av(v.authors[0], 's') + R.esc(R.name(v.authors[0])) + PD.L(' &amp; ', '和') + R.av(v.authors[1], 's') + R.esc(R.name(v.authors[1])) + PD.L(' both wrote this!', '写了一样的！') + '</div></div></div>' +
+            '<div class="hg-line" aria-label="' + PD.L('Same answer: no vote, no points.', '答案一样：不投票，没有分。') + '">' + PD.L('0 · same answer, no points', '0 · 答案一样，没有分') + '</div>' + nextLine() + '</div>';
         }
         h += '<div class="fn-cards">' + [0, 1].map(function (k) {
           var txt = v.answers[k], win = res && res.winIdx === k;
           var b = '<div class="fn-card' + (win ? ' win pop' : '') + (txt == null ? ' none' : '') + '"><span class="fn-tag">' + LBL[k] + '</span>' +
             (win ? '<span class="fn-crown" aria-hidden="true">' + R.crown() + '</span>' : '') +
-            '<div class="fn-text">' + (txt == null ? '🙈 Hidden by the VIP · 已被隐藏' : R.esc(txt)) + '</div>';
+            '<div class="fn-text">' + (txt == null ? ('🙈 ' + PD.L('Hidden by the VIP', '已被隐藏')) : R.esc(txt)) + '</div>';
           if (res) {
-            var by = res.standin[k] ? '🛟 The game\u2019s joke (for ' + R.esc(R.name(v.authors[k])) + ') · 游戏代写' : R.esc(R.name(v.authors[k]));
+            var by = res.standin[k] ? '🛟 ' + PD.L('The game\u2019s joke (for ' + R.esc(R.name(v.authors[k])) + ')', '游戏代写（替' + R.esc(R.name(v.authors[k])) + '）') : R.esc(R.name(v.authors[k]));
             b += '<div class="fn-foot"><span class="fn-by">' + R.av(v.authors[k], 's', { crown: win }) + by + '</span>' +
-              '<span class="fn-n">' + res.n[k] + ' vote' + (res.n[k] === 1 ? '' : 's') + '</span></div>' +
+              '<span class="fn-n">' + PD.L(res.n[k] + ' vote' + (res.n[k] === 1 ? '' : 's'), res.n[k] + '票') + '</span></div>' +
               (res.voters[k].length && res.kind === 'vote' ? '<div class="fn-voters">' + res.voters[k].map(function (id) { return R.av(id, 28); }).join('') + '</div>' : '') +
-              (res.gain[k] ? '<div class="fn-gain">+' + res.gain[k] + (res.joke[k] ? ' (🛟 game\u2019s joke: half · 游戏的笑话：减半)' : '') + '</div>' :
-                (res.joke[k] && res.n[k] ? '<div class="fn-gain note">🛟 game\u2019s joke: half · 游戏的笑话：减半</div>' : ''));
+              (res.gain[k] ? '<div class="fn-gain">+' + res.gain[k] + (res.joke[k] ? (' ' + PD.L('(🛟 game\u2019s joke: half)', '（🛟 游戏的笑话：减半）')) : '') + '</div>' :
+                (res.joke[k] && res.n[k] ? ('<div class="fn-gain note">🛟 ' + PD.L('game\u2019s joke: half', '游戏的笑话：减半') + '</div>') : ''));
           }
           return b + '</div>';
         }).join('') + '</div>';
         if (v.step === 'v1') {
-          h += '<div class="hg-row"><div class="hg-big"><span aria-hidden="true">🗳️</span> Vote! · <span lang="zh-Hans">用手机投票</span></div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
-            '<div class="hg-count">Votes in: <b>' + v.voted + '</b> / ' + v.need + '</div>' +
-            '<div class="hg-line muted">🤫 Secret until the reveal · <span lang="zh-Hans">揭晓前保密</span></div>';
+          h += ('<div class="hg-row"><div class="hg-big"><span aria-hidden="true">🗳️</span> ' + PD.L('Vote!', '用手机投票') + '</div>') + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
+            '<div class="hg-count">' + PD.L('Votes in: ', '已投：') + '<b>' + v.voted + '</b> / ' + v.need + '</div>' +
+            ('<div class="hg-line muted">🤫 ' + PD.L('Secret until the reveal', '揭晓前保密') + '</div>');
         } else if (v.step === 'd1') {
-          h += '<div class="hg-drum">🥁 Drumroll… 揭晓中</div>';
+          h += '<div class="hg-drum">🥁 ' + PD.L('Drumroll…', '揭晓中…') + '</div>';
         } else if (res) {
           var line = '';
-          if (res.kind === 'hidden') line = '🙈 One hidden: all votes to the other · <span lang="zh-Hans">另一个拿到所有票</span>';
-          else if (res.sweep) line = '<b>Sweep! 全票通过 +1</b>';
-          else if (res.tie) line = '🤝 Both keep votes · <span lang="zh-Hans">平局！</span>';
-          else if (res.winIdx < 0) line = '🤷 No votes · <span lang="zh-Hans">没有人投票</span>';
-          h += '<div class="fn-banner pop">' + (res.winIdx >= 0 ? '🎉 ' + (res.standin[res.winIdx] ? 'The game\u2019s joke wins! · 游戏赢了！' : R.esc(R.name(v.authors[res.winIdx])) + ' wins! · 赢了！') : (res.tie ? '🤝 Tie! 平局' : '')) + '</div>' +
+          if (res.kind === 'hidden') line = ('🙈 ' + PD.L('One hidden: all votes to the other', '另一个拿到所有票'));
+          else if (res.sweep) line = '<b>' + PD.L('Sweep! +1', '全票通过 +1') + '</b>';
+          else if (res.tie) line = ('🤝 ' + PD.L('Both keep votes', '平局！'));
+          else if (res.winIdx < 0) line = ('🤷 ' + PD.L('No votes', '没有人投票'));
+          h += '<div class="fn-banner pop">' + (res.winIdx >= 0 ? '🎉 ' + (res.standin[res.winIdx] ? PD.L('The game\u2019s joke wins!', '游戏赢了！') : R.esc(R.name(v.authors[res.winIdx])) + (' ' + PD.L('wins!', '赢了！'))) : (res.tie ? '🤝 ' + PD.L('Tie!', '平局！') : '')) + '</div>' +
             (line ? '<div class="hg-line">' + line + '</div>' : '') + nextLine();
         }
         return h + '</div>';
       }
       // final
-      h += '<div class="fn-final-t">🏮 ' + FINAL_NAME.en + ' · ' + FINAL_NAME.zh + ' <span class="fn-py">' + FINAL_NAME.py + '</span></div>' +
+      h += '<div class="fn-final-t">🏮 ' + PDR.zhSpan(R.esc(PD.t(FINAL_NAME))) + '</div>' +
         '<div class="hg-prompt card fn-hprompt">' + R.bi(v.prompt, v.step === 'fw' ? 'l' : 'm') + '</div>';
       if (v.step === 'fw') {
-        h += '<div class="hg-row"><div class="hg-big"><span aria-hidden="true">✍️</span> Everyone writes! · <span lang="zh-Hans">每人写一个答案</span></div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
+        h += ('<div class="hg-row"><div class="hg-big"><span aria-hidden="true">✍️</span> ' + PD.L('Everyone writes!', '每人写一个答案') + '</div>') + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
           R.cue('🗳️', '3 votes · ×2 points', '投3票，每票双倍', 'hg-line') +
-          '<div class="hg-count">✍️ Answers in: <b>' + v.done.length + '</b> / ' + v.writers.filter(function (id) { return v.active.indexOf(id) >= 0; }).length + '</div>' +
+          '<div class="hg-count">✍️ ' + PD.L('Answers in: ', '已写：') + '<b>' + v.done.length + '</b> / ' + v.writers.filter(function (id) { return v.active.indexOf(id) >= 0; }).length + '</div>' +
           ticks(v.writers, function (id) { return v.done.indexOf(id) >= 0; }, function () { return '✍️'; });
         return h + '</div>';
       }
-      if (!v.cards.length) return h + '<div class="fn-banner">🤷 No answers · 没有答案</div>' + nextLine() + '</div>';
+      if (!v.cards.length) return h + ('<div class="fn-banner">🤷 ' + PD.L('No answers', '没有答案') + '</div>') + nextLine() + '</div>';
       var fr = v.step === 'fr' ? v.res : null;
       h += '<div class="fn-fgrid' + (v.cards.length > 8 ? ' many' : '') + '">' + v.cards.map(function (c, k) {
         var win = fr && fr.win.indexOf(k) >= 0;
         var b = '<div class="fn-fcard' + (win ? ' win pop' : '') + (c.hidden || c.jinx ? ' none' : '') + '"><span class="fn-ftag">' + (k + 1) + '</span>' +
           (win ? '<span class="fn-crown" aria-hidden="true">' + R.crown() + '</span>' : '') +
-          '<div class="fn-ftext">' + (c.hidden ? '🙈 Hidden by the VIP · 已被隐藏' : R.esc(c.text)) + (c.jinx ? ' <b class="fn-jx">🙊 Jinx! 撞答案</b>' : '') + '</div>';
+          '<div class="fn-ftext">' + (c.hidden ? ('🙈 ' + PD.L('Hidden by the VIP', '已被隐藏')) : R.esc(c.text)) + (c.jinx ? ' <b class="fn-jx">🙊 ' + PD.L('Jinx!', '撞答案') + '</b>' : '') + '</div>';
         if (fr) {
           b += '<div class="fn-ffoot"><span class="fn-fby">' + v.authors[k].map(function (id) { return R.av(id, 26) + R.esc(R.name(id)); }).join(' &amp; ') + '</span>' +
-            '<span class="fn-fn">' + fr.n[k] + (fr.gain[k] ? ' · +' + fr.gain[k] : '') + '</span></div>' +
-            (v.joke[k] ? '<div class="fn-gain note">🛟 game\u2019s joke: half · 游戏的笑话</div>' : '');
+            '<span class="fn-fn" aria-label="' + PD.L(fr.n[k] + ' votes', fr.n[k] + '票') + '">' + fr.n[k] + (fr.gain[k] ? ' · +' + fr.gain[k] : '') + '</span></div>' +
+            (v.joke[k] ? ('<div class="fn-gain note">🛟 ' + PD.L('game\u2019s joke: half', '游戏的笑话：减半') + '</div>') : '');
         }
         return b + '</div>';
       }).join('') + '</div>';
       if (v.step === 'fv') {
-        h += '<div class="hg-row"><div class="hg-big"><span aria-hidden="true">🗳️</span> Pick 3 favorites! · <span lang="zh-Hans">每人投3个</span></div>' + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
-          '<div class="hg-count">🗳️ Done voting: <b>' + v.voted + '</b> / ' + v.need + ' · <span class="muted" aria-label="No voting for your own">🚫 own · 不能投自己</span></div>';
-      } else if (v.step === 'fd') h += '<div class="hg-drum">🥁 Drumroll… 揭晓中</div>';
+        h += ('<div class="hg-row"><div class="hg-big"><span aria-hidden="true">🗳️</span> ' + PD.L('Pick 3 favorites!', '每人投3个') + '</div>') + R.timer(v.endAt, { big: true, tick: true }) + '</div>' +
+          '<div class="hg-count">🗳️ ' + PD.L('Done voting: ', '已投完：') + '<b>' + v.voted + '</b> / ' + v.need + ' · <span class="muted" aria-label="' + PD.L('No voting for your own', '不能投自己') + '">🚫 ' + PD.L('not your own', '不能投自己') + '</span></div>';
+      } else if (v.step === 'fd') h += '<div class="hg-drum">🥁 ' + PD.L('Drumroll…', '揭晓中…') + '</div>';
       else if (fr) {
-        h += '<div class="fn-banner pop">' + (fr.win.length ? '🎉 ' + fr.win.map(function (k) { return v.authors[k].map(function (id) { return R.esc(R.name(id)); }).join(' &amp; '); }).join(', ') +
-          ' get' + (fr.win.length === 1 && v.authors[fr.win[0]].length === 1 ? 's' : '') + ' the last laugh! · 笑到最后！' : '🤷 No votes · 没有人投票') + '</div>' +
-          '<div class="hg-line muted">🗳️ +2 · <span lang="zh-Hans">每票 +2</span></div>' + nextLine();
+        var winners = fr.win.length ? fr.win.map(function (k) { return v.authors[k].map(function (id) { return R.esc(R.name(id)); }).join(PD.L(' &amp; ', '和')); }).join(PD.L(', ', '、')) : '';
+        h += '<div class="fn-banner pop">' + (fr.win.length ? '🎉 ' + PD.L(winners + ' get' + (fr.win.length === 1 && v.authors[fr.win[0]].length === 1 ? 's' : '') + ' the last laugh!', winners + '笑到最后！') : ('🤷 ' + PD.L('No votes', '没有人投票'))) + '</div>' +
+          '<div class="hg-line muted">🗳️ ' + PD.L('+2 per vote', '每票 +2') + '</div>' + nextLine();
       }
       return h + '</div>';
       function nextLine() {
-        return '<div class="hg-line muted"><span aria-label="' + (v.step === 'fr' ? 'Results in' : (v.last ? 'Last laugh next in' : 'Next prompt in')) + '">⏭ ⏱️</span> ' + R.timer(v.endAt) + '</div>';
+        return '<div class="hg-line muted"><span aria-label="' + (v.step === 'fr' ? PD.L('Results in', '马上看结果') : (v.last ? PD.L('Last laugh next in', '马上进入最后一笑') : PD.L('Next prompt in', '马上下一题'))) + '">⏭ ⏱️</span> ' + R.timer(v.endAt) + '</div>';
       }
     },
 
@@ -1144,100 +1157,100 @@
       var h = '<div class="rg-funny phone-game">', LBL = ['A', 'B'];
       var small = v.prompt ? '<div class="card ph-prompt fn-pprompt">' + R.bi(v.prompt, 'm') + '</div>' : '';
       function form(key) {
-        return '<form data-form="g:write" class="fn-form"><textarea name="v" data-keep="' + key + '" maxlength="' + MAX + '" rows="3" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Type in English or 中文" aria-label="Your funny answer">' +
+        return '<form data-form="g:write" class="fn-form"><textarea name="v" data-keep="' + key + '" maxlength="' + MAX + '" rows="3" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="' + PD.L('Type in English or Chinese', '中文或英文都可以') + '" aria-label="' + PD.L('Your funny answer', '你的搞笑答案') + '">' +
           (v.jokeText ? R.esc(v.jokeText) : '') + '</textarea>' +
           '<div class="count-small"><span data-count-for="' + key + '">' + (v.jokeText ? chars(v.jokeText).length : 0) + '</span> / ' + MAX + '</div>' +
-          '<div class="form-msg" role="status">' + (v.bad ? 'Try another word 🙂 · 换个说法' : R.esc((R.ui && R.ui.msg) || '')) + '</div>' +
-          '<button type="submit" class="btn gold wide">🔒 Lock it in · 确定</button></form>' +
-          R.gbtn('🛟 Give me a joke · 给我一个笑话', 'joke', '', 'ghost wide') +
-          '<div class="muted center fn-note" aria-label="The game\u2019s joke is marked as the game\u2019s and earns half, unless you change it.">🛟 = ½ points · <span lang="zh-Hans">不改只得一半分</span></div>';
+          '<div class="form-msg" role="status">' + (v.bad ? PD.L('Try another word 🙂', '换个说法') : R.esc((R.ui && R.ui.msg) || '')) + '</div>' +
+          ('<button type="submit" class="btn gold wide">🔒 ' + PD.L('Lock it in', '确定') + '</button></form>') +
+          R.gbtn(('🛟 ' + PD.L('Give me a joke', '给我一个笑话')), 'joke', '', 'ghost wide') +
+          ('<div class="muted center fn-note" aria-label="' + PD.L('The game\u2019s joke is marked as the game\u2019s and earns half, unless you change it.', '游戏给的笑话会标出来，不改只得一半分。') + '">🛟 = ½ ' + PD.L('points', '分（不改的话）') + '</div>');
       }
       function hideBox() {
         if (!v.canHide || !v.canHide.length) return '';
         var nm = function (k) { return v.step === 'v1' ? LBL[k] : String(k + 1); };
         if (v.hideAsk != null) {
-          return '<div class="fn-vip card"><b>VIP: hide answer ' + nm(v.hideAsk) + ' for everyone? · 隐藏这个答案？</b><br><small>0 points · 1 per turn · 只能隐藏一个</small>' +
-            '<div class="row">' + R.gbtn('🙈 Yes, hide it · 隐藏', 'hide', String(v.hideAsk), 'primary') + R.gbtn('No · 不了', 'hidecancel', '', 'ghost') + '</div></div>';
+          return '<div class="fn-vip card"><b>' + PD.L('VIP: hide answer ' + nm(v.hideAsk) + ' for everyone?', '房主：对所有人隐藏答案' + nm(v.hideAsk) + '？') + '</b><br><small>' + PD.L('0 points · 1 per turn', '0分 · 每轮只能隐藏一个') + '</small>' +
+            '<div class="row">' + R.gbtn(('🙈 ' + PD.L('Yes, hide it', '隐藏')), 'hide', String(v.hideAsk), 'primary') + R.gbtn(PD.L('No', '不了'), 'hidecancel', '', 'ghost') + '</div></div>';
         }
-        return '<div class="fn-vip"><div class="muted">⭐ VIP: hide unkind · <span lang="zh-Hans">隐藏不合适的</span></div><div class="row fn-vrow">' +
-          v.canHide.map(function (k) { return R.gbtn('🙈 Hide ' + nm(k), 'hideask', String(k), 'ghost small'); }).join('') + '</div></div>';
+        return ('<div class="fn-vip"><div class="muted">⭐ ' + PD.L('VIP: hide unkind', '隐藏不合适的') + '</div><div class="row fn-vrow">') +
+          v.canHide.map(function (k) { return R.gbtn('🙈 ' + PD.L('Hide ', '隐藏') + nm(k), 'hideask', String(k), 'ghost small'); }).join('') + '</div></div>';
       }
       if (v.step === 'w1') {
         if (v.writer && v.prompt) {
-          h += R.cue('✍️', 'Write something funny', '写搞笑答案', 'ph-task') + '<div class="muted center">Prompt ' + v.pos + ' of ' + v.nMine + '</div>' +
+          h += R.cue('✍️', 'Write something funny', '写搞笑答案', 'ph-task') + '<div class="muted center">' + PD.L('Prompt ' + v.pos + ' of ' + v.nMine, '第' + v.pos + '题，共' + v.nMine + '题') + '</div>' +
             small + form('fa' + v.mi + '_' + (v.jokeK || 0)) + '<div class="center">' + R.timer(v.endAt) + '</div>';
         } else if (v.writer) {
-          h += R.locked('All locked in ✓ · 都写好了', v.mine.map(function (a) { return '“' + R.esc(a.text) + '”' + (a.joke ? ' 🛟' : ''); }).join('<br>')) +
-            '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ All in!') + '</div><div class="center">' + R.timer(v.endAt) + '</div>';
+          h += R.locked(PD.L('All locked in ✓', '都写好了'), v.mine.map(function (a) { return '“' + R.esc(a.text) + '”' + (a.joke ? ' 🛟' : ''); }).join('<br>')) +
+            '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ ' + PD.L('All in!', '都好了！')) + '</div><div class="center">' + R.timer(v.endAt) + '</div>';
         } else {
-          h += R.lookUp('🗳️ You vote on every prompt · <span lang="zh-Hans">这轮你投票，决赛你也写</span>') +
+          h += R.lookUp(('🗳️ ' + PD.L('You vote on every prompt', '这轮你投票，决赛你也写'))) +
             '<div class="muted center">' + R.timer(v.endAt) + '</div>';
         }
         return h + '</div>';
       }
       if (v.step === 'v1' || v.step === 'd1' || v.step === 'r1') {
-        h += '<div class="muted center">Round 1 · Prompt ' + (v.idx + 1) + ' of ' + v.total + '</div>' + small;
+        h += '<div class="muted center">' + PD.L('Round 1 · Prompt ' + (v.idx + 1) + ' of ' + v.total, '第一轮 · 第' + (v.idx + 1) + '题，共' + v.total + '题') + '</div>' + small;
         if (v.step === 'v1') {
           if (v.writer) {
-            h += R.locked('Your answer is up! · 你的答案在大屏幕上', (v.mineText ? '“' + R.esc(v.mineText) + '” · ' : '🛟 · ') + '🚫🗳️ · <span lang="zh-Hans">这题你不能投</span>') +
-              '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ All in!') + '</div>';
+            h += R.locked(PD.L('Your answer is up!', '你的答案在大屏幕上'), (v.mineText ? '“' + R.esc(v.mineText) + '” · ' : '🛟 · ') + '🚫🗳️ · ' + PD.L('you can\'t vote on this one', '这题你不能投')) +
+              '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ ' + PD.L('All in!', '都好了！')) + '</div>';
           } else if (v.myVote == null) {
             h += R.cue('🤭', 'Tap the funnier one', '选更好笑的', 'ph-task') +
               [0, 1].map(function (k) {
-                if (v.answers[k] == null) return '<div class="choice fn-ans none"><span class="fn-tag">' + LBL[k] + '</span><span class="fn-atext">🙈 Hidden · 已隐藏</span></div>';
+                if (v.answers[k] == null) return '<div class="choice fn-ans none"><span class="fn-tag">' + LBL[k] + ('</span><span class="fn-atext">🙈 ' + PD.L('Hidden', '已隐藏') + '</span></div>');
                 return '<button type="button" class="choice fn-ans" data-act="g:vote" data-v="' + k + '"><span class="fn-tag">' + LBL[k] + '</span><span class="fn-atext">' + R.esc(v.answers[k]) + '</span></button>';
               }).join('') + hideBox();
           } else {
-            h += R.locked('Vote locked ✓ · 已投票', '🗳️ ' + LBL[v.myVote]) +
-              '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ All in!') + '</div>' + hideBox();
+            h += R.locked(PD.L('Vote locked ✓', '已投票'), '🗳️ ' + LBL[v.myVote]) +
+              '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ ' + PD.L('All in!', '都好了！')) + '</div>' + hideBox();
           }
           h += '<div class="center">' + R.timer(v.endAt) + '</div>';
         } else if (v.step === 'd1') h += R.lookUp('🥁');
         else {
-          if (v.kind === 'jinx') h += R.lookUp('🙊 Jinx! · <span lang="zh-Hans">撞答案！</span>');
-          else if (v.kind === 'none') h += R.lookUp('🤷 Nobody answered · <span lang="zh-Hans">没人回答</span>');
+          if (v.kind === 'jinx') h += R.lookUp(('🙊 ' + PD.L('Jinx!', '撞答案！')));
+          else if (v.kind === 'none') h += R.lookUp(('🤷 ' + PD.L('Nobody answered', '没人回答')));
           else if (v.writer) {
-            h += '<div class="ph-result ' + (v.gain ? 'good' : '') + '">' + (v.gain || !v.won ? R.ptsBig(v.gain) : '<div class="ph-big">🏆 You won!</div>') +
-              '<div>' + (v.standin ? '🛟 · <span lang="zh-Hans">游戏帮你写的</span>' : '✍️ “' + R.esc(v.mineText || '') + '”') + '</div>' +
-              (v.sweep ? '<div><b>Sweep! 全票通过 +1</b></div>' : '') + (v.half && v.gain ? '<div>🛟 ½</div>' : '') + '</div>';
-          } else h += R.lookUp(v.myVote != null ? '🗳️ ' + LBL[v.myVote] + (v.pickedWinner ? ' 🎉 · <span lang="zh-Hans">选中了！</span>' : '') : '👀');
-          if (v.leader) h += R.gbtn(v.last ? '🏮 Last laugh · 最后一笑' : '⏭ Next prompt · 下一题', 'next', String(v.idx), 'gold wide');
+            h += '<div class="ph-result ' + (v.gain ? 'good' : '') + '">' + (v.gain || !v.won ? R.ptsBig(v.gain) : '<div class="ph-big">🏆 ' + PD.L('You won!', '你赢了！') + '</div>') +
+              '<div>' + (v.standin ? '🛟 · ' + PD.L('the game wrote yours', '游戏帮你写的') : '✍️ “' + R.esc(v.mineText || '') + '”') + '</div>' +
+              (v.sweep ? '<div><b>' + PD.L('Sweep! +1', '全票通过 +1') + '</b></div>' : '') + (v.half && v.gain ? '<div>🛟 ½</div>' : '') + '</div>';
+          } else h += R.lookUp(v.myVote != null ? '🗳️ ' + LBL[v.myVote] + (v.pickedWinner ? ' 🎉 · ' + PD.L('you picked the winner!', '选中了！') : '') : '👀');
+          if (v.leader) h += R.gbtn(v.last ? ('🏮 ' + PD.L('Last laugh', '最后一笑')) : ('⏭ ' + PD.L('Next prompt', '下一题')), 'next', String(v.idx), 'gold wide');
         }
         return h + '</div>';
       }
-      h += '<div class="fn-final-p">🏮 ' + FINAL_NAME.en + ' · ' + FINAL_NAME.zh + '</div>' + small;
+      h += '<div class="fn-final-p">🏮 ' + PDR.zhSpan(R.esc(PD.t(FINAL_NAME))) + '</div>' + small;
       if (v.step === 'fw') {
         if (!v.mineText) {
           h += R.cue('✍️', 'Everyone writes!', '每人都写', 'ph-task') + form('ff_' + (v.jokeK || 0)) + '<div class="center">' + R.timer(v.endAt) + '</div>';
         } else {
-          h += R.locked('Locked in ✓ · 已提交', '“' + R.esc(v.mineText) + '”' + (v.mineJoke ? ' 🛟' : '')) +
-            '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ All in!') + '</div><div class="center">' + R.timer(v.endAt) + '</div>';
+          h += R.locked(PD.L('Locked in ✓', '已提交'), '“' + R.esc(v.mineText) + '”' + (v.mineJoke ? ' 🛟' : '')) +
+            '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ ' + PD.L('All in!', '都好了！')) + '</div><div class="center">' + R.timer(v.endAt) + '</div>';
         }
         return h + '</div>';
       }
       if (v.step === 'fv') {
-        if (!v.voter) h += R.locked('Nothing to vote for · 没有可以投的', '👀 · <span lang="zh-Hans">看大屏幕</span>');
+        if (!v.voter) h += R.locked(PD.L('Nothing to vote for', '没有可以投的'), '👀 · ' + PD.L('look up', '看大屏幕'));
         else if (!v.locked) {
           var got = v.myVotes.length;
           h += R.cue('🗳️', 'Pick ' + v.cap + ' favorite' + (v.cap === 1 ? '' : 's'), '选' + v.cap + '个最好笑的', 'ph-task') +
-            '<div class="fn-left" aria-label="Votes used: ' + got + ' of ' + v.cap + '">🗳️ <b>' + got + '</b> / ' + v.cap + '</div>' +
+            '<div class="fn-left" aria-label="' + PD.L('Votes used: ' + got + ' of ' + v.cap, '已投' + got + '票，共' + v.cap + '票') + '">🗳️ <b>' + got + '</b> / ' + v.cap + '</div>' +
             v.cards.map(function (c, k) {
               var on = v.myVotes.indexOf(k) >= 0;
-              var label = '<span class="fn-tag">' + (on ? '✓' : (k + 1)) + '</span><span class="fn-atext">' + (c.hidden ? '🙈 Hidden · 已隐藏' : R.esc(c.text)) +
-                (c.mine ? ' <small>(yours · 你的)</small>' : '') + (c.jinx ? ' <small>🙊 Jinx · 撞答案</small>' : '') + '</span>';
+              var label = '<span class="fn-tag">' + (on ? '✓' : (k + 1)) + '</span><span class="fn-atext">' + (c.hidden ? ('🙈 ' + PD.L('Hidden', '已隐藏')) : R.esc(c.text)) +
+                (c.mine ? (' <small>' + PD.L('(yours)', '（你的）') + '</small>') : '') + (c.jinx ? (' <small>🙊 ' + PD.L('Jinx', '撞答案') + '</small>') : '') + '</span>';
               return c.ok ? '<button type="button" class="choice fn-ans' + (on ? ' on' : '') + '" data-act="g:fvote" data-v="' + k + '" aria-pressed="' + on + '">' + label + '</button>' : '<div class="choice fn-ans none">' + label + '</div>';
             }).join('') +
-            R.gbtn('🔒 Lock in my votes · 确定', 'flock', '', 'gold wide', got ? '' : ' disabled') + hideBox();
+            R.gbtn(('🔒 ' + PD.L('Lock in my votes', '确定')), 'flock', '', 'gold wide', got ? '' : ' disabled') + hideBox();
         } else {
-          h += R.locked('Votes locked ✓ · 已投票', v.myVotes.map(function (k) { return '#' + (k + 1); }).join(', ')) +
-            '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ All in!') + '</div>' + hideBox();
+          h += R.locked(PD.L('Votes locked ✓', '已投票'), v.myVotes.map(function (k) { return '#' + (k + 1); }).join(', ')) +
+            '<div class="muted center">' + (v.left ? '⏳ ' + v.left : '✅ ' + PD.L('All in!', '都好了！')) + '</div>' + hideBox();
         }
         return h + '<div class="center">' + R.timer(v.endAt) + '</div></div>';
       }
       if (v.step === 'fd') return h + R.lookUp('🥁') + '</div>';
       if (v.step === 'fr') {
-        h += v.myCard >= 0 ? '<div class="ph-result ' + (v.gain ? 'good' : '') + '">' + R.ptsBig(v.gain) + '<div>' + (v.won ? '🎉 You got the last laugh! · <span lang="zh-Hans">你笑到最后！</span>' : '✍️ #' + (v.myCard + 1)) + '</div></div>' : R.lookUp('👀');
-        if (v.leader) h += R.gbtn('🏆 Results · 看结果', 'next', 'f', 'gold wide');
+        h += v.myCard >= 0 ? '<div class="ph-result ' + (v.gain ? 'good' : '') + '">' + R.ptsBig(v.gain) + '<div>' + (v.won ? ('🎉 ' + PD.L('You got the last laugh!', '你笑到最后！')) : '✍️ #' + (v.myCard + 1)) + '</div></div>' : R.lookUp('👀');
+        if (v.leader) h += R.gbtn(('🏆 ' + PD.L('Results', '看结果')), 'next', 'f', 'gold wide');
         return h + '</div>';
       }
       return h + R.lookUp('') + '</div>';
@@ -1257,21 +1270,21 @@
     quick: { en: 'Quick head to head', zh: '快速对决', py: 'kuàisù duìjué' }
   };
   function modeHost(v, R) {
-    return '<div class="rg-funny host-game"><div class="hg-big"><span aria-hidden="true">🎲</span> How do we play? · <span lang="zh-Hans">怎么玩？</span></div>' +
-      '<div class="fn-modes"><div class="fn-mode card on"><div class="fn-mt">✍️ ' + MODES.all.en + ' · ' + MODES.all.zh + '</div>' +
-      '<div class="hg-line" aria-label="Round 1: two people answer each prompt, everyone else votes. Then the Last laugh final: everyone writes and votes for 3 favorites. About 3 minutes.">Pairs write, all vote · 🏮 final · ⏱️ ~3 min</div></div>' +
-      '<div class="fn-mode card"><div class="fn-mt">⚡ ' + MODES.quick.en + ' · ' + MODES.quick.zh + '</div>' +
-      '<div class="hg-line" aria-label="Up to 3 pairs write once, no final. About 2 minutes.">Pairs write once · ⏱️ ~2 min · <span lang="zh-Hans">没有决赛</span></div></div></div>' +
-      '<div class="hg-line">📱 ' + R.esc(R.leaderName()) + ' picks · ' + R.readyClock(v.endAt, { label: 'Everyone writes starts by itself in' }) + '</div></div>';
+    return ('<div class="rg-funny host-game"><div class="hg-big"><span aria-hidden="true">🎲</span> ' + PD.L('How do we play?', '怎么玩？') + '</div>') +
+      '<div class="fn-modes"><div class="fn-mode card on"><div class="fn-mt">✍️ ' + PDR.zhSpan(R.esc(PD.t(MODES.all))) + '</div>' +
+      '<div class="hg-line" aria-label="' + PD.L('Round 1: two people answer each prompt, everyone else votes. Then the Last laugh final: everyone writes and votes for 3 favorites. About 3 minutes.', '第一轮：每题两人写，其他人投票。然后是“最后一笑”决赛：人人都写，每人投3个最喜欢的。大约3分钟。') + '">' + PD.L('Pairs write, all vote · 🏮 final · ⏱️ ~3 min', '两人写，大家投 · 🏮 决赛 · ⏱️ 约3分钟') + '</div></div>' +
+      '<div class="fn-mode card"><div class="fn-mt">⚡ ' + PDR.zhSpan(R.esc(PD.t(MODES.quick))) + '</div>' +
+      '<div class="hg-line" aria-label="' + PD.L('Up to 3 pairs write once, no final. About 2 minutes.', '最多3组各写一次，没有决赛。大约2分钟。') + '">' + PD.L('Pairs write once · ⏱️ ~2 min', '两人各写一次 · ⏱️ 约2分钟') + '</div></div></div>' +
+      '<div class="hg-line">📱 ' + PD.L(R.esc(R.leaderName()) + ' picks', R.esc(R.leaderName()) + '来选') + ' · ' + R.readyClock(v.endAt, { label: PD.L('Everyone writes starts by itself in', '马上自动开始“人人都写”') }) + '</div></div>';
   }
   function modePhone(v, R) {
     var h = '<div class="rg-funny phone-game">';
     if (v.canPick) {
-      h += R.cue('🎲', 'How do we play?', '怎么玩？', 'ph-task') + (v.leader ? '' : '<div class="muted">⭐ VIP: pick for ' + R.esc(v.leaderName) + '</div>') +
-        R.gbtn('✍️ ' + MODES.all.en + ' · ' + MODES.all.zh + '<br><small>🏮 final · ~3 min</small>', 'mode', 'all', 'gold wide') +
-        R.gbtn('⚡ ' + MODES.quick.en + ' · ' + MODES.quick.zh + '<br><small>1 round · ~2 min</small>', 'mode', 'quick', 'ghost wide') +
-        '<div class="muted center" aria-label="Everyone writes starts by itself in">⏱️ ' + R.timer(v.endAt) + '</div>';
-    } else h += R.lookUp('🎲 ' + R.esc(v.leaderName) + ' is picking how to play');
+      h += R.cue('🎲', 'How do we play?', '怎么玩？', 'ph-task') + (v.leader ? '' : '<div class="muted">⭐ ' + PD.L('VIP: pick for ' + R.esc(v.leaderName), '房主：帮' + R.esc(v.leaderName) + '选') + '</div>') +
+        R.gbtn('✍️ ' + R.esc(PD.t(MODES.all)) + '<br><small>' + PD.L('🏮 final · ~3 min', '🏮 决赛 · 约3分钟') + '</small>', 'mode', 'all', 'gold wide') +
+        R.gbtn('⚡ ' + R.esc(PD.t(MODES.quick)) + '<br><small>' + PD.L('1 round · ~2 min', '1轮 · 约2分钟') + '</small>', 'mode', 'quick', 'ghost wide') +
+        '<div class="muted center" aria-label="' + PD.L('Everyone writes starts by itself in', '马上自动开始“人人都写”') + '">⏱️ ' + R.timer(v.endAt) + '</div>';
+    } else h += R.lookUp('🎲 ' + PD.L(R.esc(v.leaderName) + ' is picking how to play', R.esc(v.leaderName) + '在选玩法'));
     return h + '</div>';
   }
 

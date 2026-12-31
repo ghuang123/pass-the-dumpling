@@ -6,7 +6,7 @@
   PD.roomRules.charades = {
     intro: [
       { en: 'Speed charades: act out as many words as you can in {t:90} seconds, with no talking. Only the actor\'s phone shows the word.', zh: '快速比划：{t:90}秒内不说话，表演越多越好。只有表演的人手机上有词。' },
-      { en: 'Or Classic charades 经典比划: one title or phrase (成语, movie, song, book, saying) in {t:120} seconds, with the classic hand signals. The big screen shows the cheat sheet.', zh: '或者经典比划：{t:120}秒内用经典手势表演一个题目（成语、电影、歌曲、书或短语）。大屏幕显示手势表。' }
+      { en: 'Or Classic charades: one title or phrase (idiom, movie, song, book, saying) in {t:120} seconds, with the classic hand signals. The big screen shows the cheat sheet.', zh: '或者经典比划：{t:120}秒内用经典手势表演一个题目（成语、电影、歌曲、书或短语）。大屏幕显示手势表。' }
     ],
     steps: [
       { en: 'The leader picks Speed round or Classic charades, then a category, on their phone. Only the leader\'s phone shows the word.', zh: '主持人在手机上选“快速比划”或“经典比划”，再选类别。只有主持人的手机显示词。' },
@@ -32,13 +32,13 @@
       { en: 'Classic: guessed in time: +2 to the actor and +2 to whoever got it. Time runs out, or a foul: no points.', zh: '经典比划：时间内猜中：表演的人+2，猜中的人+2。时间到或犯规：没有分。' }
     ],
     edge: [
-      { en: 'The actor talks or says the word? Tap Foul 犯规: that word is out, no points. Up to 3 fouls a turn, then use Skip.', zh: '表演的人说话或说出了词？点“犯规”：这个词作废，没有分。一次最多3次，用完后请点“跳过”。' },
-      { en: 'Tapped Got it! by mistake? On the name list, pick Nobody (back to the word). Picked the wrong person? Tap Oops 撤销: the points come off.', zh: '误点了“猜对了”？在名单上选“没有人”（回到这个词）。选错了人？点“撤销”：分数会扣回来。' },
+      { en: 'The actor talks or says the word? Tap Foul: that word is out, no points. Up to 3 fouls a turn, then use Skip.', zh: '表演的人说话或说出了词？点“犯规”：这个词作废，没有分。一次最多3次，用完后请点“跳过”。' },
+      { en: 'Tapped Got it! by mistake? On the name list, pick Nobody (back to the word). Picked the wrong person? Tap Oops: the points come off.', zh: '误点了“猜对了”？在名单上选“没有人”（回到这个词）。选错了人？点“撤销”：分数会扣回来。' },
       { en: 'Two people shout it at once? The actor picks who they heard first.', zh: '两个人同时喊出来？由表演的人选先听到的那个。' },
       { en: 'Time runs out while you pick who guessed? That guess still counts.', zh: '正在选谁猜对时时间到了？这次仍然算分。' },
       { en: 'Classic: don\'t know the title? Skip, new one: free, once a turn, before or in the first 20 seconds. The clock starts over.', zh: '经典比划：不会演？“换一个”：免费，每轮一次，开始前或前20秒内。换题后重新计时。' },
       { en: 'Classic: talked, mouthed or wrote it in the air? Tap Foul and confirm: the turn ends with no points. Wrong pick? Oops on the reveal.', zh: '经典比划：说话、做口型或在空中写字？点“犯规”并确认：本轮结束，没有分。选错人？在揭晓时点“撤销”。' },
-      { en: 'Classic: a 成语 is 4 characters, so show 4. Act in English or Chinese and show the count for that language.', zh: '经典比划：成语是4个字，就比4。用英文或中文表演，比出那种语言的词数。' }
+      { en: 'Classic: a Chinese idiom is 4 characters, so show 4. Act in English or Chinese and show the count for that language.', zh: '经典比划：成语是4个字，就比4。用英文或中文表演，比出那种语言的词数。' }
     ],
     short: [
       { en: 'Pick Speed or Classic, then a category, and tap Start. Only you see the word. Act it out, no sounds!', zh: '选快速或经典，再选类别，点开始。只有你看得到词。不出声，表演出来！' },

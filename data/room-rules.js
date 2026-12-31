@@ -132,8 +132,8 @@
       { en: 'Get the most guesses over 3 rounds. Round 3 counts double, and clearing the whole bowl earns the bonus.', zh: '三轮里猜对越多越好。第3轮分数加倍，整碗全猜对还有奖励。' }
     ],
     edge: [
-      { en: 'The leader says the word or breaks the round\'s rule? Tap Foul 犯规: that word is out for this round, no points.', zh: '主持人说出了词或违反了本轮规则？点“犯规”：这个词本轮作废，没有分。' },
-      { en: 'Tapped Got it! by mistake? On the name list, pick Nobody. Already picked someone? Tap Oops 撤销: the points come off and the word goes back in.', zh: '误点了“猜对了”？在名单上选“没有人”。已经选了人？点“撤销”：分数扣回，这个词放回去。' },
+      { en: 'The leader says the word or breaks the round\'s rule? Tap Foul: that word is out for this round, no points.', zh: '主持人说出了词或违反了本轮规则？点“犯规”：这个词本轮作废，没有分。' },
+      { en: 'Tapped Got it! by mistake? On the name list, pick Nobody. Already picked someone? Tap Oops: the points come off and the word goes back in.', zh: '误点了“猜对了”？在名单上选“没有人”。已经选了人？点“撤销”：分数扣回，这个词放回去。' },
       { en: 'Time runs out while you pick who guessed? That guess still counts. If it was the last word in the bowl, the +2 bonus counts too.', zh: '正在选谁猜对时时间到了？这次仍然算分。如果是碗里最后一个词，2分奖励也算。' },
       { en: 'In round 2, use the same one-word clue every time a word comes back.', zh: '第2轮里，同一个词再出现时，要用同一个提示词。' }
     ],
@@ -167,8 +167,8 @@
     edge: [
       { en: 'Two people shout it at once? The Buzz order on the big screen helps; the hummer picks who was first.', zh: '两个人同时喊出来？看大屏幕上的抢答顺序，由哼歌的人选谁先说的。' },
       { en: 'Nobody gets it in {t:40} seconds? No points. The title shows, then the next song.', zh: '{t:40}秒没人猜出来？没有分。显示歌名，然后下一首。' },
-      { en: 'Tapped Got it! by mistake? Pick "Nobody, keep humming": the clock picks up where it stopped. Picked the wrong person? Tap Oops 撤销 and pick again.', zh: '误点了“猜对了”？选“没有人，继续”：计时从停下的地方继续。选错了人？点“撤销”重新选。' },
-      { en: 'Swapped and still don\'t know it? Or sang a real word? Tap Skip 跳过. That uses up the song.', zh: '换了还是不会？或者唱出了歌词？点“跳过”，这首就用掉了。' }
+      { en: 'Tapped Got it! by mistake? Pick "Nobody, keep humming": the clock picks up where it stopped. Picked the wrong person? Tap Oops and pick again.', zh: '误点了“猜对了”？选“没有人，继续”：计时从停下的地方继续。选错了人？点“撤销”重新选。' },
+      { en: 'Swapped and still don\'t know it? Or sang a real word? Tap Skip. That uses up the song.', zh: '换了还是不会？或者唱出了歌词？点“跳过”，这首就用掉了。' }
     ],
     short: [
       { en: 'Pick an era. Only your phone shows the song: hum it, no words.', zh: '选年代。只有你的手机显示歌名：只哼不唱。' },
@@ -187,17 +187,17 @@
       { en: '3 questions about the leader. Everyone answers at the same time on their own phone: {t:60} seconds for all 3, plus {t:20} for each typed question.', zh: '3个关于主持人的问题。大家同时用自己的手机回答：3题一共{t:60}秒，每道写答案的题再加{t:20}秒。' },
       { en: 'Multiple choice: the leader secretly taps their TRUE answer, everyone else guesses which one. None fit? Something else: nobody can match that one.', zh: '选择题：主持人秘密选出自己真正的答案，其他人猜是哪一个。都不对？选“其他”：这一题谁都猜不中。' },
       { en: 'Typed ✍️: the leader types their real answer, everyone else types what they think the leader wrote.', zh: '写答案题 ✍️：主持人写下自己真正的答案，其他人写出觉得主持人会写的答案。' },
-      { en: 'Reveal, one question at a time. Multiple choice: counts first, then the true answer and who matched. Typed: the leader\'s answer, then each guess, and the leader marks it ✓ close enough 差不多 or ✗ on their phone.', zh: '一题一题揭晓。选择题：先看每个答案几个人选，再看真答案和谁猜中了。写答案题：先看主持人的答案，再一个个看猜测，主持人在手机上判“差不多”✓ 或 ✗。' },
+      { en: 'Reveal, one question at a time. Multiple choice: counts first, then the true answer and who matched. Typed: the leader\'s answer, then each guess, and the leader marks it ✓ close enough or ✗ on their phone.', zh: '一题一题揭晓。选择题：先看每个答案几个人选，再看真答案和谁猜中了。写答案题：先看主持人的答案，再一个个看猜测，主持人在手机上判“差不多”✓ 或 ✗。' },
       { en: 'The leader tells the story behind each answer.', zh: '主持人讲讲每个答案背后的故事。' }
     ],
     leader: [
       { en: 'On your phone, pick how to play, then answer each question about YOU. Be honest!', zh: '在手机上选玩法，然后回答每个关于你的问题。要诚实！' },
       { en: 'Typed: keep it short (1 to 3 words). At the reveal you mark each guess ✓ close enough or ✗. Same idea in English or Chinese? Your call.', zh: '写答案题：简短就好（1到3个词）。揭晓时你来判每个猜测：差不多 ✓ 或 ✗。中英文意思一样？你说了算。' },
-      { en: 'None of the 4 choices fit? Tap Something else 其他 and tell us at the reveal. After each reveal, tell the story.', zh: '4个选项都不对？点“其他”，揭晓时告诉大家。每题揭晓后讲讲故事。' }
+      { en: 'None of the 4 choices fit? Tap Something else and tell us at the reveal. After each reveal, tell the story.', zh: '4个选项都不对？点“其他”，揭晓时告诉大家。每题揭晓后讲讲故事。' }
     ],
     others: [
       { en: 'On your phone, guess what the leader would say, for all 3 questions: tap a choice, or type it.', zh: '在手机上猜主持人会怎么答，3题都要答：点选项，或写答案。' },
-      { en: 'Think about the leader, not yourself. Typed: English or 中文 is fine. No idea? Tap I don\'t know 不知道.', zh: '想想主持人，而不是你自己。写答案题：中文英文都可以。完全不知道？点“不知道”。' }
+      { en: 'Think about the leader, not yourself. Typed: English or Chinese is fine. No idea? Tap I don\'t know.', zh: '想想主持人，而不是你自己。写答案题：中文英文都可以。完全不知道？点“不知道”。' }
     ],
     dont: [
       { en: 'No talking about your answers until the reveal.', zh: '揭晓之前不要说自己的答案。' },
@@ -237,10 +237,10 @@
     steps: [
       { en: 'The leader picks how to play: Everyone writes (2 rounds), or Quick head to head (up to 3 pairs and the leader always writes, one round, {t:60} seconds to write, {t:25} seconds to vote). No pick? Everyone writes starts by itself.', zh: '主持人选玩法：人人都写（两轮），或快速对决（最多3组，主持人一定要写，只有一轮，写{t:60}秒，投票{t:25}秒）。没选的话，自动开始“人人都写”。' },
       { en: 'Round 1: up to 4 prompts, two writers on each. With 3 or 4 players everyone answers 2 prompts. With 9 or more, 8 writers take turns across the night.', zh: '第一轮：最多4题，每题两个人写。3到4人时每人写2题。9人以上时，每次轮流8个人写。' },
-      { en: 'Write on your own phone: {t:60} seconds for all your prompts. Stuck? Tap Give me a joke 给我一个笑话.', zh: '在自己的手机上写：所有题目一共{t:60}秒。想不出来？点“给我一个笑话”。' },
+      { en: 'Write on your own phone: {t:60} seconds for all your prompts. Stuck? Tap Give me a joke.', zh: '在自己的手机上写：所有题目一共{t:60}秒。想不出来？点“给我一个笑话”。' },
       { en: 'One prompt at a time, the big screen shows the two answers as A and B, with no names. Everyone who didn\'t write it votes on their phone. {t:20} seconds.', zh: '一题一题来，大屏幕显示两个答案A和B，不显示名字。没写这题的人在手机上投票。{t:20}秒。' },
       { en: 'Reveal: the votes, who voted for which, and who wrote what.', zh: '揭晓：票数、谁投了哪个，还有是谁写的。' },
-      { en: 'Last laugh 最后一笑: everyone answers the same prompt ({t:45} seconds). All the answers show with no names. Everyone picks 3 favorites, never their own ({t:30} seconds). Every vote counts double.', zh: '最后一笑：每个人回答同一个题目（{t:45}秒）。所有答案不显示名字。每人选3个最好笑的，不能投自己（{t:30}秒）。每票双倍分。' }
+      { en: 'Last laugh: everyone answers the same prompt ({t:45} seconds). All the answers show with no names. Everyone picks 3 favorites, never their own ({t:30} seconds). Every vote counts double.', zh: '最后一笑：每个人回答同一个题目（{t:45}秒）。所有答案不显示名字。每人选3个最好笑的，不能投自己（{t:30}秒）。每票双倍分。' }
     ],
     leader: [
       { en: 'Pick Everyone writes or Quick on your phone. Then you write too, like everyone.', zh: '在手机上选“人人都写”或“快速对决”。然后你也和大家一样写。' },
@@ -259,7 +259,7 @@
       { en: 'Round 1: +1 for every vote your answer gets.', zh: '第一轮：答案每得一票 +1 分。' },
       { en: 'Sweep: every vote, with 3 or more votes: +1 bonus.', zh: '全票：拿到全部的票，且至少3票：额外 +1 分。' },
       { en: 'Last laugh: +2 for every vote.', zh: '最后一笑：每得一票 +2 分。' },
-      { en: 'Give me a joke 给我一个笑话 left unchanged: it shows as the game\'s joke and earns half, rounded down.', zh: '用了“给我一个笑话”而且没改：显示为游戏的笑话，分数减半，向下取整。' },
+      { en: 'Give me a joke left unchanged: it shows as the game\'s joke and earns half, rounded down.', zh: '用了“给我一个笑话”而且没改：显示为游戏的笑话，分数减半，向下取整。' },
       { en: 'Quick head to head: +1 per vote, +2 for a sweep with 2 or more voters. Need an idea? left unchanged: half.', zh: '快速对决：每票 +1，至少2人投票且全票再 +2。用了“没灵感？”不改：减半。' }
     ],
     win: [

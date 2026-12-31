@@ -846,3 +846,19 @@ details.more .more-in { margin-top: 10px; display: flex; flex-direction: column;
 .game-dots span [aria-hidden] { font-size: 1.2em; }
 @media (max-width: 380px) { .pic-en { font-size: 15px; } .pic-zh { font-size: 14px; } .pic-row { gap: 6px; } }
 @media (prefers-reduced-motion: reduce) { details.more > summary::before { transition: none; } }
+
+/* ---- One language at a time: EN | 中文 pill (laptop top bar, phone header, join screen, start page) ---- */
+.lang-pill { display: inline-flex; flex: none; align-items: center; gap: 2px; padding: 3px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, .8); border: 1px solid var(--glass-line); box-shadow: 0 2px 6px rgba(46, 98, 84, .12); }
+.lang-pill button { min-width: 48px; min-height: 40px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--jade-700); font: 800 15px var(--font); cursor: pointer; }
+.lang-pill button[lang="zh-Hans"] { font-family: var(--zh); }
+.lang-pill button.on { background: var(--jade-700); color: #fff; }
+.lang-pill button:focus-visible { outline: 3px solid var(--jade-500); outline-offset: 1px; }
+.ph-top .lang-pill { margin-left: auto; }
+.ph-top .lang-pill button { min-height: 44px; min-width: 46px; padding: 0 9px; font-size: 14px; }
+.join-head .lang-pill { margin-left: auto; }
+.land .land-lang { align-self: flex-end; }
+.host .hh .lang-pill button { min-height: 36px; font-size: 14px; }
+/* Chinese screens: Chinese fonts everywhere (Latin names still fall back to the Latin stack inside). */
+html[lang="zh-Hans"] body { font-family: var(--zh); }
+html[lang="zh-Hans"] .title, html[lang="zh-Hans"] .h-title, html[lang="zh-Hans"] .h-kicker, html[lang="zh-Hans"] .ph-big,
+html[lang="zh-Hans"] .hg-big, html[lang="zh-Hans"] .winner-title, html[lang="zh-Hans"] .land-title, html[lang="zh-Hans"] .hh-title { font-family: var(--zh-head); font-weight: 400; }

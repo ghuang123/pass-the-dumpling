@@ -32,6 +32,9 @@
 
   var PD = window.PD;
   if (!PD) return;
+  // One language at a time (EN or 中文): PD.L from core.js picks the side; English if core.js isn't loaded.
+  function tr(en, zh) { return PD.L ? PD.L(en, zh) : en; }
+  function zhAttr() { return PD.lang === 'zh' ? ' lang="zh-Hans"' : ''; }
   var FLAVOR = 'room'; // 'room' | 'onephone' : the only line that differs between the two copies
   var DB_NAME = FLAVOR === 'room' ? 'ptd-room-avatars' : 'pd-avatars';
   var esc = PD.esc || function (s) { return String(s == null ? '' : s); };
@@ -547,19 +550,19 @@
     var list = FIGS_BY_STYLE[m.style] || FIGS_BY_STYLE.neutral;
     var tpx = opts.compact ? 48 : 56;
     return '<div class="av-pick' + (opts.compact ? ' av-pick-compact' : '') + '">' +
-      '<div class="av-sec">Body style · <span lang="zh-Hans">体型</span> <span class="av-py">tǐxíng</span></div>' +
-      '<div class="av-styles" role="group" aria-label="Body style · 体型">' + STYLE_KEYS.map(function (k) {
-        return '<button class="chip av-opt av-style" type="button" data-pickstyle="' + k + '" aria-pressed="' + (m.style === k) + '">' +
-          STYLES[k].en + ' <span lang="zh-Hans">' + STYLES[k].zh + '</span></button>';
+      '<div class="av-sec"' + zhAttr() + '>' + tr('Body style', '体型') + '</div>' +
+      '<div class="av-styles" role="group" aria-label="' + tr('Body style', '体型') + '">' + STYLE_KEYS.map(function (k) {
+        return '<button class="chip av-opt av-style" type="button" data-pickstyle="' + k + '" aria-pressed="' + (m.style === k) + '"' + zhAttr() + '>' +
+          tr(STYLES[k].en, STYLES[k].zh) + '</button>';
       }).join('') + '</div>' +
-      '<div class="av-sec">Outfit · <span lang="zh-Hans">服装</span> <span class="av-py">fúzhuāng</span></div>' +
-      '<div class="av-figs" role="group" aria-label="Outfit · 服装">' + list.map(function (f) {
+      '<div class="av-sec"' + zhAttr() + '>' + tr('Outfit', '服装') + '</div>' +
+      '<div class="av-figs" role="group" aria-label="' + tr('Outfit', '服装') + '">' + list.map(function (f) {
         var L = figLabel(f);
+        var nm = tr(L.en, L.zh); // the hanbok keeps its Korean name 한복 in both languages
         return '<button class="av-fig" type="button" data-pickfig="' + f + '" aria-pressed="' + (m.fig === f) + '" aria-label="' +
-          esc(L.en + (L.ko ? ' ' + L.ko : '') + ' · ' + L.zh + ' · ' + L.py) + '">' +
+          esc(nm + (L.ko ? ' ' + L.ko : '')) + '">' +
           avatarHTML({ id: m.id, name: m.name, outfit: BODIES[f].c, acc: 'none', fig: f, style: m.style }, tpx, { bob: false, thumb: true }) +
-          '<span class="av-fig-n" aria-hidden="true">' + esc(L.en) + (L.ko ? ' <span lang="ko">' + L.ko + '</span>' : '') +
-          '<span class="av-fig-zh" lang="zh-Hans">' + esc(L.zh) + '</span></span></button>';
+          '<span class="av-fig-n" aria-hidden="true"' + zhAttr() + '>' + esc(nm) + (L.ko ? ' <span lang="ko">' + L.ko + '</span>' : '') + '</span></button>';
       }).join('') + '</div></div>';
   }
   // Returns { style, fig, outfit (matching colour) } after a tap on the picker.
@@ -989,24 +992,24 @@
     function mainView() {
       var has = !!get(id);
       ov.innerHTML =
-        '<div class="av-ed-card" role="dialog" aria-modal="true" aria-label="Figurine for ' + esc(m.name) + '">' +
+        '<div class="av-ed-card" role="dialog" aria-modal="true" aria-label="' + tr('Figurine for ' + esc(m.name), esc(m.name) + '的小人像') + '">' +
         '<div class="av-ed-top"><div class="title">' + esc(m.name) + '</div>' +
-        '<button class="av-ed-x" type="button" data-avx="close" aria-label="Close · 关闭">&times;</button></div>' +
-        '<div class="av-small">Make your figurine · <span lang="zh-Hans">做你的小人像</span> · zuò nǐ de xiǎo rénxiàng</div>' +
+        '<button class="av-ed-x" type="button" data-avx="close" aria-label="' + tr('Close', '关闭') + '">&times;</button></div>' +
+        '<div class="av-small"' + zhAttr() + '>' + tr('Make your figurine', '做你的小人像') + '</div>' +
         '<div class="av-ed-prev">' + avatarHTML(m, 124, { label: true }) + '</div>' +
         '<div class="av-file-row">' +
-        '<label class="btn primary av-file">Take a selfie · 自拍<input type="file" accept="image/*" capture="user" data-avfile="cam" aria-label="Take a selfie · 自拍"></label>' +
-        '<label class="btn ghost av-file">Choose a photo · 选照片<input type="file" accept="image/*" data-avfile="lib" aria-label="Choose a photo · 选照片"></label>' +
+        '<label class="btn primary av-file">' + tr('Take a selfie', '自拍') + '<input type="file" accept="image/*" capture="user" data-avfile="cam" aria-label="' + tr('Take a selfie', '自拍') + '"></label>' +
+        '<label class="btn ghost av-file">' + tr('Choose a photo', '选照片') + '<input type="file" accept="image/*" data-avfile="lib" aria-label="' + tr('Choose a photo', '选照片') + '"></label>' +
         '</div>' +
-        '<div class="av-small">We cut your face out right here on this phone. The photo never goes online. · 在手机上自动抠出你的脸，照片不会上传。</div>' +
-        (has ? '<button class="btn ghost wide" type="button" data-avx="rmphoto">Remove photo · 删除照片</button>' : '') +
+        '<div class="av-small"' + zhAttr() + '>' + tr('We cut your face out right here on this phone. The photo never goes online.', '在手机上自动抠出你的脸，照片不会上传。') + '</div>' +
+        (has ? '<button class="btn ghost wide" type="button" data-avx="rmphoto">' + tr('Remove photo', '删除照片') + '</button>' : '') +
         pickerHTML(m) +
-        '<div class="av-sec">New Year extra · <span lang="zh-Hans">新年小物</span></div>' +
+        '<div class="av-sec"' + zhAttr() + '>' + tr('New Year extra', '新年小物') + '</div>' +
         '<div class="av-accs">' + ACC_KEYS.map(function (k) {
-          return '<button class="chip av-acc" type="button" data-avacc="' + k + '" aria-pressed="' + (m.acc === k) + '">' + ACCS[k].en + ' <span lang="zh-Hans">' + ACCS[k].zh + '</span></button>';
+          return '<button class="chip av-acc" type="button" data-avacc="' + k + '" aria-pressed="' + (m.acc === k) + '"' + zhAttr() + '>' + tr(ACCS[k].en, ACCS[k].zh) + '</button>';
         }).join('') + '</div>' +
         '<div class="av-msg" role="status">' + esc(msg) + '</div>' +
-        '<button class="btn gold wide" type="button" data-avx="close">Done · 好了</button>' +
+        '<button class="btn gold wide" type="button" data-avx="close">' + tr('Done', '好了') + '</button>' +
         '</div>';
       msg = '';
       wireMain();
@@ -1034,7 +1037,7 @@
         if (b.hasAttribute('data-avacc')) { PD.sfx && PD.sfx('tap'); changeMeta('acc', b.getAttribute('data-avacc')); mainView(); return; }
         var a = b.getAttribute('data-avx');
         if (a === 'close') { PD.sfx && PD.sfx('tap'); close(); return; }
-        if (a === 'rmphoto') { PD.sfx && PD.sfx('skip'); remove(id); msg = 'Photo removed. · 照片已删除。'; mainView(); return; }
+        if (a === 'rmphoto') { PD.sfx && PD.sfx('skip'); remove(id); msg = tr('Photo removed.', '照片已删除。'); mainView(); return; }
       });
       var inputs = ov.querySelectorAll('[data-avfile]');
       for (var i = 0; i < inputs.length; i++) {
@@ -1044,16 +1047,16 @@
           var f = this.files && this.files[0];
           this.value = '';
           if (!f) return;
-          if (f.type && !/^image\//.test(f.type)) { msg = 'That file isn\'t a photo. Try another one. · 这不是照片。'; mainView(); return; }
-          var el = ov.querySelector('.av-msg'); if (el) el.textContent = 'Opening photo… · 打开照片…';
+          if (f.type && !/^image\//.test(f.type)) { msg = tr('That file isn\'t a photo. Try another one.', '这不是照片，换一张试试。'); mainView(); return; }
+          var el = ov.querySelector('.av-msg'); if (el) el.textContent = tr('Opening photo…', '打开照片…');
           readFileImage(f).then(function (img) {
             if (closed) return;
             var work;
-            try { work = toWorkCanvas(img, 1400, 0); } catch (e) { msg = 'Couldn\'t open that photo. Try another one. · 打不开这张照片。'; mainView(); return; }
+            try { work = toWorkCanvas(img, 1400, 0); } catch (e) { msg = tr('Couldn\'t open that photo. Try another one.', '打不开这张照片，换一张试试。'); mainView(); return; }
             cutView(img, work, 0, 'selfie');
           }, function () {
             if (closed) return;
-            msg = 'Couldn\'t open that photo. Try another one. · 打不开这张照片。';
+            msg = tr('Couldn\'t open that photo. Try another one.', '打不开这张照片，换一张试试。');
             mainView();
           });
         });
@@ -1064,12 +1067,12 @@
     function cutView(img, work, turns, which) {
       var done = false;
       ov.innerHTML =
-        '<div class="av-ed-card" role="dialog" aria-modal="true" aria-label="Cutting out your face">' +
-        '<div class="av-ed-top"><div class="title">Cutting you out… · 抠图中…</div>' +
-        '<button class="av-ed-x" type="button" data-avc="skip" aria-label="Skip · 跳过">&times;</button></div>' +
+        '<div class="av-ed-card" role="dialog" aria-modal="true" aria-label="' + tr('Cutting out your face', '正在抠出你的脸') + '">' +
+        '<div class="av-ed-top"><div class="title"' + zhAttr() + '>' + tr('Cutting you out…', '抠图中…') + '</div>' +
+        '<button class="av-ed-x" type="button" data-avc="skip" aria-label="' + tr('Skip', '跳过') + '">&times;</button></div>' +
         '<div class="av-busy">' + avatarHTML(m, 96, { bob: false }) +
-        '<div class="av-small">Finding your face and hair, right on this phone. The first time takes a few seconds to get the cutter. · 正在手机上找你的脸和头发，第一次要几秒钟。</div></div>' +
-        '<button class="btn ghost wide" type="button" data-avc="skip">Skip, fit it by hand · 跳过，手动调整</button>' +
+        '<div class="av-small"' + zhAttr() + '>' + tr('Finding your face and hair, right on this phone. The first time takes a few seconds to get the cutter.', '正在手机上找你的脸和头发，第一次要几秒钟。') + '</div></div>' +
+        '<button class="btn ghost wide" type="button" data-avc="skip">' + tr('Skip, fit it by hand', '跳过，手动调整') + '</button>' +
         '</div>';
       focusX();
       ov.querySelector('.av-ed-card').addEventListener('click', function (ev) {
@@ -1077,7 +1080,7 @@
         if (!b || done) return;
         done = true;
         PD.sfx && PD.sfx('tap');
-        adjustView(img, work, turns, null, 'Fit your face in the circle. · 把脸放进圆圈。');
+        adjustView(img, work, turns, null, tr('Fit your face in the circle.', '把脸放进圆圈。'));
       });
       autoCut(work, which).then(function (cut) {
         if (done || closed) return;
@@ -1088,8 +1091,8 @@
         done = true;
         var why = String(e && e.message || '');
         adjustView(img, work, turns, null, why === 'noface' || why === 'nomask'
-          ? 'Couldn\'t find a face in that photo, so fit it by hand. · 没找到脸，请手动调整。'
-          : 'The auto cutout didn\'t load (offline or an older phone), so fit it by hand. · 自动抠图没加载，请手动调整。');
+          ? tr('Couldn\'t find a face in that photo, so fit it by hand.', '没找到脸，请手动调整。')
+          : tr('The auto cutout didn\'t load (offline or an older phone), so fit it by hand.', '自动抠图没加载（没网络或手机较旧），请手动调整。'));
       });
     }
 
@@ -1098,21 +1101,21 @@
       var view = cut ? 'cut' : 'round';
       var paint = true;
       ov.innerHTML =
-        '<div class="av-ed-card" role="dialog" aria-modal="true" aria-label="Fit your head">' +
-        '<div class="av-ed-top"><div class="title">Fit your head · 调整头像</div>' +
-        '<button class="av-ed-x" type="button" data-avc="cancel" aria-label="Cancel · 取消">&times;</button></div>' +
-        '<div class="av-small">Drag to move. Pinch or slide to zoom. · 拖动、缩放，把头放进框里。</div>' +
-        '<div class="av-adj"><div class="av-stage"><canvas aria-label="Your photo in the head frame"></canvas></div><div class="av-adj-prev" aria-hidden="true"></div></div>' +
-        '<div class="av-zoom"><span aria-hidden="true">−</span><input type="range" min="25" max="600" value="100" aria-label="Zoom · 缩放"><span aria-hidden="true">+</span></div>' +
+        '<div class="av-ed-card" role="dialog" aria-modal="true" aria-label="' + tr('Fit your head', '调整头像') + '">' +
+        '<div class="av-ed-top"><div class="title"' + zhAttr() + '>' + tr('Fit your head', '调整头像') + '</div>' +
+        '<button class="av-ed-x" type="button" data-avc="cancel" aria-label="' + tr('Cancel', '取消') + '">&times;</button></div>' +
+        '<div class="av-small"' + zhAttr() + '>' + tr('Drag to move. Pinch or slide to zoom.', '拖动、缩放，把头放进框里。') + '</div>' +
+        '<div class="av-adj"><div class="av-stage"><canvas aria-label="' + tr('Your photo in the head frame', '头像框里的照片') + '"></canvas></div><div class="av-adj-prev" aria-hidden="true"></div></div>' +
+        '<div class="av-zoom"><span aria-hidden="true">−</span><input type="range" min="25" max="600" value="100" aria-label="' + tr('Zoom', '缩放') + '"><span aria-hidden="true">+</span></div>' +
         '<div class="av-opts">' +
-          '<button class="chip av-opt" type="button" data-avc="v-cut"' + (cut ? '' : ' disabled') + '>✂️ Cutout · 抠图</button>' +
-          '<button class="chip av-opt" type="button" data-avc="v-round">⭕ Round photo · 圆形</button>' +
-          '<button class="chip av-opt" type="button" data-avc="paint">🎨 Watercolor tint · 水彩</button>' +
-          (cut && cut.engine === 'selfie' ? '<button class="chip av-opt" type="button" data-avc="sharper">✨ Sharper hair cutout · 更精细</button>' : '') +
+          '<button class="chip av-opt" type="button" data-avc="v-cut"' + (cut ? '' : ' disabled') + '>✂️ ' + tr('Cutout', '抠图') + '</button>' +
+          '<button class="chip av-opt" type="button" data-avc="v-round">⭕ ' + tr('Round photo', '圆形') + '</button>' +
+          '<button class="chip av-opt" type="button" data-avc="paint">🎨 ' + tr('Watercolor tint', '水彩') + '</button>' +
+          (cut && cut.engine === 'selfie' ? '<button class="chip av-opt" type="button" data-avc="sharper">✨ ' + tr('Sharper hair cutout', '更精细的头发抠图') + '</button>' : '') +
         '</div>' +
         '<div class="av-msg" role="status"></div>' +
-        '<div class="av-row"><button class="btn ghost av-rot" type="button" data-avc="rotate" aria-label="Rotate photo · 旋转">↻</button>' +
-        '<button class="btn gold" type="button" data-avc="save">Save my head · 保存</button></div>' +
+        '<div class="av-row"><button class="btn ghost av-rot" type="button" data-avc="rotate" aria-label="' + tr('Rotate photo', '旋转照片') + '">↻</button>' +
+        '<button class="btn gold" type="button" data-avc="save">' + tr('Save my head', '保存头像') + '</button></div>' +
         '</div>';
       var stage = ov.querySelector('.av-stage');
       var canvas = stage.querySelector('canvas');
@@ -1122,7 +1125,7 @@
       function say(t) { if (msgEl) msgEl.textContent = t || ''; }
       say(note);
       var g = canvas.getContext && canvas.getContext('2d');
-      if (!g) { msg = 'This browser can\'t crop photos. · 这个浏览器不能裁剪照片。'; mainView(); return; }
+      if (!g) { msg = tr('This browser can\'t crop photos.', '这个浏览器不能裁剪照片。'); mainView(); return; }
       var dpr = Math.min(3, window.devicePixelRatio || 1);
       var S = 300;
       try { var r = stage.getBoundingClientRect(); if (r && r.width > 50) S = r.width; } catch (e) { /* ignore */ }
@@ -1304,16 +1307,16 @@
         if (a === 'paint') { PD.sfx && PD.sfx('tap'); paint = !paint; setView(view); return; }
         if (a === 'sharper') {
           busy = true; b.disabled = true;
-          say('Getting the sharper cutter (a bigger download, about 16 MB)… · 下载更精细的抠图工具…');
+          say(tr('Getting the sharper cutter (a bigger download, about 16 MB)…', '正在下载更精细的抠图工具（约16 MB）…'));
           autoCut(work, 'multi').then(function (c2) {
             busy = false;
             if (closed) return;
             cut = c2; if (b.parentNode) b.parentNode.removeChild(b);
-            say('Sharper cutout ready. · 好了！'); setView('cut');
+            say(tr('Sharper cutout ready.', '更精细的抠图好了！')); setView('cut');
           }, function () {
             busy = false;
             if (closed) return;
-            say('The sharper cutter didn\'t load. Keeping this one. · 没加载，保留现在的。');
+            say(tr('The sharper cutter didn\'t load. Keeping this one.', '精细抠图没加载，保留现在的。'));
           });
           return;
         }
@@ -1323,20 +1326,20 @@
           try { work = toWorkCanvas(img, 1400, turns); } catch (e) { return; }
           if (!cut) { setView('round'); return; }
           busy = true;
-          say('Cutting again… · 重新抠图…');
+          say(tr('Cutting again…', '重新抠图…'));
           autoCut(work, cut.engine).then(function (c2) { busy = false; if (closed) return; cut = c2; say(''); setView('cut'); },
-            function () { busy = false; if (closed) return; cut = null; var vc = ov.querySelector('[data-avc="v-cut"]'); if (vc) vc.disabled = true; say('Couldn\'t find a face this way up. Fit it by hand. · 请手动调整。'); setView('round'); });
+            function () { busy = false; if (closed) return; cut = null; var vc = ov.querySelector('[data-avc="v-cut"]'); if (vc) vc.disabled = true; say(tr('Couldn\'t find a face this way up. Fit it by hand.', '这个方向找不到脸，请手动调整。')); setView('round'); });
           return;
         }
         if (a === 'save') {
           b.disabled = true;
           var out;
           try { out = exportHead(); } catch (e) { out = ''; }
-          if (!out) { b.disabled = false; say('Couldn\'t save that photo. Try another one. · 保存不了，换一张。'); return; }
+          if (!out) { b.disabled = false; say(tr('Couldn\'t save that photo. Try another one.', '保存不了，换一张试试。')); return; }
           PD.sfx && PD.sfx('good');
           set(id, out).then(function (kept) {
             if (closed) return;
-            msg = kept ? 'Looking good! · 好看！' : 'Saved for this session only — this browser won\'t keep photos after you close it. · 只保存到这次。';
+            msg = kept ? tr('Looking good!', '好看！') : tr('Saved for this session only — this browser won\'t keep photos after you close it.', '只保存到这次，关掉浏览器后照片不会保留。');
             mainView();
           });
         }

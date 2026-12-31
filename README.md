@@ -29,6 +29,8 @@ python3 -m http.server 8000        # or: npx serve
 3. Everyone scans the QR code (or opens the site and types the 4-letter code), types a name, optionally takes a
    selfie, and joins. The first phone in is the **VIP** (Start, turn order, settings). The host screen has the
    same controls behind ⚙.
+4. **Language:** tap **EN | 中文** (laptop top bar, phone header, join screen). Each screen shows one language only.
+   The laptop's choice sets the big screen; each phone picks its own. Every device remembers its choice.
 
 **How the connection works:** PeerJS 1.5.4 (loaded from unpkg, cdnjs fallback) uses its free public broker only
 to introduce each phone to the host screen (peer id `ptd-<CODE>`); after that, data goes device to device over
@@ -76,7 +78,7 @@ it when the room ends or the tab closes.
 | `js/theme.js` | the watercolor scenery behind every screen (background per screen, drifting art, celebration charms) |
 | `art/` | the hand-painted watercolor art: backgrounds, mascot poses, figurine bodies, floating pieces |
 | `css/room.css` | components, host layout (laptop / TV, landscape; fits 1280×720 with no scrolling) and phone layout (360 px+) |
-| `js/core.js` | shared helpers from the one-phone build (bilingual text, mascot, draw history, sound) + room registry |
+| `js/core.js` | shared helpers from the one-phone build (one-language text helpers PD.L / PD.t, mascot, draw history, sound) + room registry |
 | `js/avatar.js` | the one-phone bobblehead/selfie avatars, plus memory-only heads for other players |
 | `js/qr.js` | built-in QR encoder (byte mode, v1–10, level M; verified module-for-module against a reference encoder) |
 | `js/transport.js` | `peer` (PeerJS), `local` (BroadcastChannel), `loopback` (tests) behind one tiny connection interface |
