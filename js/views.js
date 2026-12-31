@@ -230,6 +230,7 @@
     var watchers = v.players.filter(function (p) { return p.watcher; }).length;
     var connected = ps.filter(function (p) { return p.connected; }).length;
     var vip = R.player(v.vip);
+    var joining = Math.max(0, Math.min(v.joining || 0, v.maxP - ps.length));
     return '<div class="lobby">' +
       '<div class="lobby-join card">' +
       PDR.cue('📷', 'Scan', '扫一扫', 'lj-step') +
@@ -240,13 +241,16 @@
       '</div>' +
       '<div class="lobby-side">' +
       ('<div class="ls-head"><div class="title"><span aria-hidden="true">👋</span> ' + PD.L('Who\'s here', '谁来了') + '</div><div class="ls-count" aria-label="') + PD.L(ps.length + ' of ' + v.maxP, ps.length + '/' + v.maxP + '人') + '">' + ps.length + ' / ' + v.maxP + '</div></div>' +
-      (ps.length ? '<div class="lobby-avs' + (ps.length > 8 ? ' many' : '') + '">' + ps.map(function (p, i) {
+      (ps.length || joining ? '<div class="lobby-avs' + (ps.length + joining > 8 ? ' many' : '') + '">' + ps.map(function (p, i) {
         return '<div class="lobby-av pop' + (p.connected ? '' : ' off') + '">' + R.av(p, 'm') + '<div class="la-n"><span class="seat">' + (i + 1) + '</span>' + esc(p.name) + '</div>' +
           (p.id === v.vip ? '<div class="badge vip">' + PD.L('VIP', '房主') + '</div>' : '') + (p.connected ? '' : ('<div class="badge off" aria-label="' + PD.L('reconnecting', '重连中') + '">📶…</div>')) + '</div>';
-      }).join('') + '</div>' : '<div class="lobby-empty">' + R.mascot('happy', 'mascot') + PDR.cue('📱', 'Waiting…', '等人') + '</div>') +
+      }).join('') + new Array(joining + 1).join('<div class="lobby-av joining" aria-label="' + PD.L('Someone is getting ready on their phone', '有人正在手机上准备') + '"><div class="lj-ghost" aria-hidden="true">✍️</div><div class="la-n">' + PD.L('Getting ready…', '准备中…') + '</div></div>') +
+      '</div>' : '<div class="lobby-empty">' + R.mascot('happy', 'mascot') + PDR.cue('📱', 'Waiting…', '等人') + '</div>') +
       (watchers ? '<div class="muted" aria-label="' + PD.L(watchers + ' watching', watchers + '人在看') + '">+ ' + watchers + ' 👀</div>' : '') +
       '<div class="ls-foot">' +
-      (connected < v.minP ? '<div class="need"><span aria-hidden="true">👥</span> ' + PD.L('Need ' + v.minP, '至少' + v.minP + '人') + '</div>'
+      (connected < v.minP ? '<div class="need"><span aria-hidden="true">👥</span> ' + PD.L('Need ' + v.minP, '至少' + v.minP + '人') + '</div>'+
+          '<div class="need-hint">📱 ' + (vip ? PD.L('⭐ ' + esc(vip.name) + ' is the VIP and taps Start on their phone', '⭐ 房主' + esc(vip.name) + '在手机上点开始')
+            : PD.L('The first phone in is the ⭐ VIP and taps Start on their phone', '第一个加入的是⭐房主，在手机上点开始')) + '</div>'
         : '<div class="need ok">' + (vip ? '⭐ ' + PD.L(esc(vip.name) + ' starts', '由' + esc(vip.name) + '开始') : ('✅ ' + PD.L('Ready!', '好了'))) + '</div>' + R.btn(('▶ ' + PD.L('Everybody\'s in!', '开始')), 'start', '', 'primary')) +
       '<div class="muted" aria-label="' + PD.L(v.settings.laps + ' lap' + (v.settings.laps > 1 ? 's' : '') + ', about ' + (Math.max(ps.length, v.minP) * v.settings.laps * 2 + 5) + ' minutes, timers ' + esc(v.settings.timers) + (v.settings.locked ? ', room locked' : ''),
         v.settings.laps + '轮，约' + (Math.max(ps.length, v.minP) * v.settings.laps * 2 + 5) + '分钟，' + (v.settings.timers === 'extended' ? '加时' : '正常计时') + (v.settings.locked ? '，房间已锁' : '')) + '">🔁 ' + v.settings.laps + ' · ⏱️ ~' + (Math.max(ps.length, v.minP) * v.settings.laps * 2 + 5) + PD.L(' min', '分钟') + (v.settings.timers === 'extended' ? ' · ⏳ +50%' : '') + (v.settings.locked ? ' · 🔒' : '') + '</div>' +

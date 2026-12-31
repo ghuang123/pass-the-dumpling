@@ -506,6 +506,7 @@
     function attach(conn) {
       var rec = { conn: conn, pid: null, last: '', lastSeen: now() };
       conns[conn.id] = rec;
+      dirty = true; // the TV shows phones that are still setting up (lobby "getting ready" tiles)
       conn.onMessage(function (m) {
         if (destroyed) return;
         rec.lastSeen = now();
@@ -515,9 +516,16 @@
       conn.onClose(function () {
         if (conns[conn.id] !== rec) return;
         delete conns[conn.id];
-        if (rec.pid) markGone(rec.pid, rec);
+        if (rec.pid) markGone(rec.pid, rec); else dirty = true;
         if (dirty) flush();
       });
+      if (dirty) flush();
+    }
+
+    function joiningCount() { // phones connected but not joined yet (filling in name / look)
+      var c = 0;
+      for (var k in conns) if (!conns[k].pid) c++;
+      return c;
     }
 
     function connFor(pid) {
@@ -915,6 +923,7 @@
       var n = S.night;
       v.sfx = copy(S.sfx);
       v.games = PDR.games.map(gameMeta);
+      v.joining = S.phase === 'lobby' ? joiningCount() : 0;
       v.eligible = eligibleGames().map(function (d) { return d.id; });
       if (S.phase === 'spin' && S.spin) v.spin = copy(S.spin);
       if (S.phase === 'rules' && S.rulesInfo) v.rules = { game: gameMeta(PDR.getGame(S.rulesInfo.game)), short: S.rulesInfo.short };

@@ -185,6 +185,12 @@ body.no-fs .fs-btn { display: none; }
 .ls-foot { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .need { font: 700 var(--host-name) var(--font-head); }
 .need.ok { color: var(--good-text); }
+.need-hint { font-size: var(--host-body); font-weight: 700; opacity: .8; }
+.lobby-av.joining { opacity: .6; border: 2px dashed currentColor; box-shadow: none; }
+.lobby-av.joining .la-n { white-space: normal; font-size: var(--host-body); }
+.lj-ghost { font-size: 2.6em; line-height: 1.4; animation: lj-pulse 1.6s ease-in-out infinite; }
+@keyframes lj-pulse { 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .lj-ghost { animation: none; } }
 
 /* rules */
 .big-rules { font-size: var(--host-body); text-align: left; max-width: 1000px; }
